@@ -357,7 +357,7 @@ class Card {
     const t = Math.floor(S.time / 60); text('TIME', 16, 114, '#8a7a9a'); textR(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, W - 16, 114);
     const own = CRESTS.filter(c => fl(c.flag));
     text(own.length > 1 ? 'CRESTS' : 'CREST', 16, 130, '#8a7a9a');
-    const cg = own.length > 6 ? 14 : own.length > 4 ? 16 : 20, c0 = own.length > 6 ? 58 : own.length > 4 ? 66 : 70;
+    const cg = own.length > 7 ? 13 : own.length > 6 ? 14 : own.length > 4 ? 16 : 20, c0 = own.length > 7 ? 56 : own.length > 6 ? 58 : own.length > 4 ? 66 : 70;
     if (own.length) own.forEach((c, i) => drawCrest(c0 + i * cg, 126, 1, c)); else text('none yet', 70, 130, '#b0a6bc');
   }
 }

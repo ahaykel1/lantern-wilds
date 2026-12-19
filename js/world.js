@@ -305,6 +305,7 @@ function frameOf(e) { if (!e.mv) return e.bumpT && G.time - e.bumpT < 0.2 ? (e.p
 function canWalk(x, y, e) {
   const M = World.map; if (x < 0 || y < 0 || x >= M.w || y >= M.h) return false;
   if (M.solid[y * M.w + x] && !(M.pass && M.pass(x, y))) return false;
+  if (M.blockAt && M.blockAt(x, y)) return false; // gates and doors that open while you watch
   if (World.npcs.some(n => n !== e && n.x === x && n.y === y)) return false;
   if (e !== World.p && World.p.x === x && World.p.y === y) return false;
   if (World.items.some(i => i.x === x && i.y === y)) return false;
@@ -515,6 +516,7 @@ function shadeWorld(M, cx, cy, others) {
   lightHole(x, px + 8 - cx, py + 6 - cy, (PO.lightR || 46) + Math.sin(G.time * 7) * 1.2 + Math.sin(G.time * 2.3));
   for (const [lx, ly, r, ch, O, ph] of M.lights) { if (ch === 'l' && !(O.lit ? O.lit() : true)) continue; const X = lx - cx, Y = ly - cy; if (X < -r || Y < -r || X > W + r || Y > H + r) continue; lightHole(x, X, Y, r + Math.sin(G.time * 3 + ph) * 0.8); }
   for (const n of World.npcs.concat(others)) if (n.glow) { const [nx, ny] = rpos(n); lightHole(x, nx + 8 - cx, ny + 2 - cy, n.glow); }
+  if (M.glows) for (const [gx, gy, r] of M.glows()) lightHole(x, gx - cx, gy - cy, r + Math.sin(G.time * 5 + gx) * 0.9);
   x.globalCompositeOperation = 'source-over';
   ctx.drawImage(c, 0, 0);
 }
@@ -548,6 +550,7 @@ function drawDark(a, M, cx, cy) {
   lightHole(x, px + 8 - cx, py + 6 - cy, (M.lightR || 46) + Math.sin(G.time * 7) * 1.2 + Math.sin(G.time * 2.3));
   for (const [lx, ly, r, ch, O, ph] of M.lights) { if (ch === 'l' && !lit) continue; const X = lx - cx, Y = ly - cy; if (X < -r || Y < -r || X > W + r || Y > H + r) continue; lightHole(x, X, Y, r + Math.sin(G.time * 3 + ph) * 0.8); }
   for (const n of World.npcs) if (n.glow) { const [nx, ny] = rpos(n); lightHole(x, nx + 8 - cx, ny + 2 - cy, n.glow); }
+  if (M.glows) for (const [gx, gy, r] of M.glows()) lightHole(x, gx - cx, gy - cy, r + Math.sin(G.time * 5 + gx) * 0.9); // braziers, lava
   x.globalCompositeOperation = 'source-over';
   ctx.drawImage(c, 0, 0);
 }
