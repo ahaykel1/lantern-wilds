@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lantern Wilds</title>
+<meta name="claude:search" content="Lantern Wilds is an original top-down creature-collecting RPG in expressive pixel art, set inside a handheld-console frame with an on-screen D-pad and A and B buttons for phones. Choose a partner wildling, explore villages, trails and a forest, battle wild creatures and tamers in turn-based fights, catch them with lanterns and win the Trial Keeper's crest. A retro monster-tamer adventure in the spirit of classic 8-bit handheld RPGs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#2b2338;--shell:#ece1c8;--shell2:#d6c5a0;--acc:#e8693a;--scr:clamp(200px,min(calc(100vw - 64px),calc(100dvh - 330px)),470px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#14302b radial-gradient(110% 70% at 50% 28%,#2d5f50 0%,#173a33 55%,#0d211d 100%) fixed;color:#efe6d2;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0) max(12px,env(safe-area-inset-right,0)) env(safe-area-inset-bottom,0) max(12px,env(safe-area-inset-left,0));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+claude-header{display:flex;align-items:center;gap:10px;width:min(100%,460px);min-height:40px;padding:6px 4px}
+#logo{font:13px/1 "Press Start 2P",monospace;color:#ffd58a;letter-spacing:0;flex:1;white-space:nowrap}
+#logo i{display:inline-block;width:10px;height:13px;margin-right:9px;vertical-align:-2px;border-radius:3px 3px 4px 4px;background:radial-gradient(circle at 50% 60%,#fff6c0 0 30%,#ffb340 60%,#e8693a 100%);box-shadow:0 0 12px 3px rgba(255,180,70,.55)}
+main{position:relative;width:min(100%,calc(var(--scr) + 52px));background:linear-gradient(160deg,#f4ead3 0%,var(--shell) 45%,var(--shell2) 100%);border-radius:22px 22px 54px 22px;padding:14px 14px 16px;box-shadow:0 2px 0 #fff8 inset,0 -4px 0 #0002 inset,0 18px 40px #0008}
+#bezel{background:linear-gradient(180deg,#3a3446,#2a2533);border-radius:10px 10px 30px 10px;padding:12px 12px 8px;box-shadow:0 2px 0 #0004 inset}
+#screen{display:block;width:var(--scr);height:var(--scr);max-width:100%;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;border-radius:3px;touch-action:none;cursor:pointer}
+#lbl{display:flex;align-items:center;gap:8px;margin-top:8px;font:10px/1 "Press Start 2P",monospace;color:#a79fbb;letter-spacing:.5px}
+#lbl b{width:8px;height:8px;border-radius:50%;background:#ff8a3a;box-shadow:0 0 8px #ff8a3a}
+#ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:16px 6px 0;touch-action:none}
+#pad{position:relative;width:132px;height:132px;justify-self:start;touch-action:none;cursor:pointer}
+#pad i{position:absolute;width:44px;height:44px;background:#34303d;box-shadow:0 4px 0 #1d1a23,0 6px 10px #0004}
+#pad .u{left:44px;top:0;border-radius:8px 8px 0 0}#pad .d{left:44px;top:88px;border-radius:0 0 8px 8px}
+#pad .l{left:0;top:44px;border-radius:8px 0 0 8px}#pad .r{left:88px;top:44px;border-radius:0 8px 8px 0}
+#pad .c{left:44px;top:44px;box-shadow:0 4px 0 #1d1a23}
+#pad .c::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#2a2631;box-shadow:0 1px 0 #fff1}
+#pad i:not(.c)::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border:7px solid transparent;transform:translate(-50%,-50%)}
+#pad .u::after{border-bottom-color:#5c5668;margin-top:-4px}#pad .d::after{border-top-color:#5c5668;margin-top:4px}
+#pad .l::after{border-right-color:#5c5668;margin-left:-4px}#pad .r::after{border-left-color:#5c5668;margin-left:4px}
+#pad[data-d=up] .u,#pad[data-d=down] .d,#pad[data-d=left] .l,#pad[data-d=right] .r{background:#2a2631;transform:translateY(2px);box-shadow:0 2px 0 #1d1a23}
+#ab{position:relative;width:140px;height:116px;justify-self:end;transform:rotate(-18deg)}
+#ab button{position:absolute;width:58px;height:58px;border-radius:50%;border:0;font:14px/1 "Press Start 2P",monospace;color:#fff6e6;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:rotate(18deg)}
+#bA{right:0;top:12px;background:radial-gradient(circle at 35% 30%,#ff9a62,var(--acc) 60%,#b9452a);box-shadow:0 5px 0 #8a3220,0 8px 14px #0005}
+#bB{left:6px;top:46px;background:radial-gradient(circle at 35% 30%,#9db6e8,#5b7fbf 60%,#3d5a96);box-shadow:0 5px 0 #2f4677,0 8px 14px #0005}
+#ab button.on{transform:rotate(18deg) translateY(3px);box-shadow:0 2px 0 #0006}
+#sys{grid-column:1/-1;display:flex;justify-content:center;gap:22px;padding-top:14px}
+#sys button{min-width:74px;height:26px;border:0;border-radius:13px;background:#8c8299;color:#f4eee2;font:9px/1 "Press Start 2P",monospace;box-shadow:0 3px 0 #5d5568;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 12px}
+#sys button.on{transform:translateY(2px);box-shadow:0 1px 0 #5d5568}
+#sys button[aria-pressed=false]{background:#6d6578;color:#cfc6dc}
+#grill{position:absolute;right:26px;bottom:26px;width:44px;height:30px;background:repeating-linear-gradient(115deg,transparent 0 5px,#0000002e 5px 8px);border-radius:6px;pointer-events:none;opacity:.8}
+button:focus-visible,#screen:focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
+#keys{margin:12px 0 0;font-size:13px;color:#d9d0bccc;text-align:center;max-width:460px}
+#keys b{color:#ffd58a;font-weight:600}
+@media (pointer:coarse){#keys{display:none}}
+@media (max-height:640px){#ctl{padding-top:10px}#pad{transform:scale(.86);transform-origin:left center}#sys{padding-top:6px}}
+</style>
+</head>
+<body>
+<claude-header><span id="logo"><i></i>Lantern Wilds</span></claude-header>
+<main>
+  <div id="bezel">
+    <canvas id="screen" width="176" height="176" tabindex="0" aria-label="Game screen"></canvas>
+    <div id="lbl"><b></b>LANTERN WILDS</div>
+  </div>
+  <div id="ctl">
+    <div id="pad" aria-label="Direction pad"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+    <div id="ab"><button id="bB" aria-label="B button">B</button><button id="bA" aria-label="A button">A</button></div>
+    <div id="sys"><button id="bM">MENU</button><button id="bS" aria-pressed="true">SOUND</button></div>
+  </div>
+  <div id="grill"></div>
+</main>
+<p id="keys"><b>Arrows/WASD</b> move · <b>Z/Enter</b> A · <b>X/Esc</b> B (hold to run) · <b>M</b> menu</p>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/chapter2.js"></script>
+<script src="js/chapter3.js"></script>
+<script src="js/chapter4.js"></script>
+<script src="js/clothes.js"></script>
+<script src="js/fishing.js"></script>
+<script src="js/wildlings.js"></script>
+<script src="js/transfer.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

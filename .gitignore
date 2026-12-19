@@ -1,0 +1,6 @@
+# personal copies (they hold your own save)
+offline/
+# screenshots made while building
+previews/
+/*.png
+node_modules/
