@@ -335,7 +335,7 @@ innHeal = async function () {
   M.pass = (x, y) => M.rows[y][x] === 'v' && fl('ch2');
   M.warps.push({ x: 25, y: 11, to: 'deepwood', tx: 1, ty: 12, dir: 'right' });
   M.use = Object.assign(M.use || {}, { '22,11': () => say(fl('ch2') ? 'DEEP WHISPERWOOD|The glowing vines have withered away. A dark trail winds east, toward Duskhollow.' : 'DEEP WHISPERWOOD|The trail ahead is swallowed by thick, glowing vines. Not even lantern light gets through.') });
-  MAPS.whisper.npcs.push({ id: 'wwelder', look: 'elder', x: 23, y: 10, dir: 'down', cond: () => fl('ch2') && !fl('morrow'), talk: async () => say("Those vines grew here for a hundred years. Last night they just... crumbled.|The trail beyond is pitch dark. Keep your lantern lit, and stay close to the glowing mushrooms.") });
+  MAPS.whisper.npcs.push({ id: 'wwelder', look: 'elder', x: 22, y: 10, dir: 'right', cond: () => fl('ch2') && !fl('morrow'), talk: async () => say("Those vines grew here for a hundred years. Last night they just... crumbled.|The trail beyond is pitch dark. Keep your lantern lit, and stay close to the glowing mushrooms.") });
 }
 
 /* ---------- the maps ---------- */
