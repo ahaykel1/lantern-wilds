@@ -925,7 +925,6 @@ async function fameEnter() {
   setf('ch5'); saveGame();
   await fade(1, 600);
   const roll = scene(Credits); await fade(0, 500); await roll;
-  await scene(Banner, { ch: 5, crests: CRESTS.map(c => c.flag), text: 'You are the Lightbearer! Your team shines in the Hall of First Light. To be continued!' });
   await fameLeave();
 }
 async function fameLeave() {
@@ -974,17 +973,6 @@ class Credits {
     });
     if (this.rt > 1 && Math.floor(G.time * 2) % 2) textO('PRESS A', 60, 118, '#ffd58a', '#3a1f10');
   }
-}
-
-/* ---------- the trainer card remembers ---------- */
-{
-  const cd = Card.prototype.draw;
-  Card.prototype.draw = function () {
-    cd.call(this); if (!fl('ch5')) return;
-    // a Lightbearer's card turns gold, with the First Flame in the corner
-    card(12, 20, W - 24, 16, '#d8962a'); text('LIGHTBEARER', 20, 24, '#fff');
-    flameAt(ctx, W - 34, 26, Math.floor(G.time * 6), 0.7);
-  };
 }
 
 async function junoEnd() {

@@ -186,6 +186,7 @@ async function rivalOne() {
   await say("IVY: Head north along the Mossy Trail to Fernwick. Keeper Bram runs the trial hall there.|Earn his crest and you'll be a true tamer!");
   faceTo(j, World.p); await say("JUNO: See you on the trail, {P}! Next time, I'm winning!");
   await walkTo(j, j.x, 7); await walkTo(j, 6, 7); await walkTo(j, 6, 8); hide('juno'); Snd.sfx('door');
+  if (typeof sloaneTheft === 'function') await sloaneTheft();
   setf('rival1'); saveGame();
 }
 async function rivalTwo(talked) {
@@ -208,7 +209,6 @@ async function talkBram() {
   setf('bram'); Snd.jingle('crest'); await say('{P} received the MOSS CREST!');
   await say("BRAM: With that crest, the Fernwick shop will sell you Sun Lanterns.|And good news: the crews just cleared the rockslide. The north road is open!|Head through the north gate to Quarry Pass. Your real journey starts now.");
   saveGame();
-  await scene(Banner, { ch: 1, crest: 'bram', text: "You earned the Moss Crest! Fernwick's north gate is open. Chapter 2 awaits!" });
 }
 async function gateTalk() {
   const g = npc('guard'); if (g) faceTo(g, World.p);

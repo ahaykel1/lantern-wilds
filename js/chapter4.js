@@ -677,7 +677,7 @@ function shootingStars() {
 // the Folded Sky's floor is star-glass, so signs and crystals there stand on glass
 {
   const g0 = groundT;
-  groundT = function (c, M, x, y, X, Y) { if (M.ground === 'E') return starGlass(c, X, Y, x, y, nbOf(M, x, y, 'EOKS')); return g0(c, M, x, y, X, Y); };
+  groundT = function (c, M, x, y, X, Y) { if (M.ground === 'E') return starGlass(c, X, Y, x, y, nbOf(M, x, y, 'EOKSQ')); return g0(c, M, x, y, X, Y); };
 }
 
 Object.assign(MAPS, {
@@ -808,7 +808,7 @@ MAPS.rift = {
     { id: 'rfg2', look: 'grunt', x: 2, y: 3, dir: 'right', cond: () => !fl('t_rfg2'), tamer: { name: ch4g, team: [['excavole', 47], ['solarisk', 47]], sight: 2, flag: 't_rfg2', music: 'gloam', reward: 1600, intro: "GRUNT: Admin Quill said to guard this island! I think. Was it this one?", lose: "GRUNT: Guarding failed. Totally failed.", then: async () => { await say("GRUNT: The left rift on this island goes somewhere important. Don't tell anyone I told you."); hide('rfg2'); } } },
     { id: 'quill', look: 'quill', x: 10, y: 9, dir: 'down', cond: () => fl('rift_open') && !fl('q_rift'), talk: () => quillRift() },
     { id: 'vesper', look: 'vesper', x: 9, y: 4, dir: 'up', cond: () => fl('rift_open') && !fl('orrerix_taken') },
-    { id: 'orrerix', spr: 'orrerix', x: 9, y: 2, dir: 'down', glow: 36, cond: () => (!fl('orrerix_taken') || fl('ch4')) && !fl('orrerix_gone') && !fl('orrerix_caught'), talk: () => talkOrrerix() }]
+    { id: 'orrerix', spr: 'orrerix', x: 9, y: 2, dir: 'down', glow: 36, cond: () => !fl('orrerix_taken'), talk: () => talkOrrerix() }]
 };
 
 /* ---------- Gloam Keep, a fortress folded away where no map can find it ---------- */
@@ -1016,6 +1016,7 @@ async function starIntro() {
   await say("Starwatch. The town sits so high on the ridge that the stars seem to hang just over the rooftops.|A great white dome crowns the town. Its slit is open to the sky.");
 }
 async function talkVega() {
+  if (fl('ch4') && !fl('orrerix_caught') && !fl('orrerix_gone')) return say("VEGA: The Folded Sky has closed, {P}. But look at the peak behind the observatory! Something up there is shining like a whole constellation.|I've unbolted the back door. The old Star Stair will take you to the top.");
   if (fl('vega')) return say(fl('rift_open') ? "VEGA: The observatory, {P}! The sky is open. Right, right, left, right!" : "VEGA: Meet me at the observatory. Whatever the Gloam are planning, they'll try it tonight.");
   await say("VEGA: Hm? Oh! A challenger. Sorry, I was counting. Four thousand and twelve... I'm Vega, Keeper of Starwatch.|My wildlings are made of starlight. They're very old, and very bright. Shall we?");
   const r = await fight({ trainer: { name: 'Keeper Vega', look: 'vega', team: [['lumote', 46], ['stormoth', 47], ['astrelle', 49]], lose: 'VEGA: A new star in the sky. Oh, wait. That was you.' }, bg: 'stars', music: 'boss', reward: 3800 });
@@ -1062,12 +1063,12 @@ async function obsEnter() {
 }
 async function useScope() {
   if (!fl('vega') || !fl('rift_open')) { if ((await ask('The great telescope points at the night sky. Look through it?', ['YES', 'NO'])) === 0) await starView(); return; }
-  if (fl('ch4') && (fl('orrerix_gone') || fl('orrerix_caught'))) {
-    if (!fl('sky_whole')) { setf('sky_whole'); await say("The telescope points at the spot where the sky once tore.|It's whole again... and something new is glittering right along the seam."); }
+  if (fl('ch4')) {
+    if (!fl('sky_whole')) { setf('sky_whole'); await say("The telescope points at the spot where the sky once tore.|It's whole again. The Folded Sky has closed for good.|But high on the peak behind the observatory, something is glittering. It looks almost like a temple."); }
     if ((await ask('Look through the telescope?', ['YES', 'NO'])) === 0) await starView();
     return;
   }
-  const r = await ask(fl('ch4') ? 'A faint fold of light still shimmers in the lens. Look through the telescope?' : 'The tear in the sky fills the lens. Look through the telescope?', ['YES', 'NO']);
+  const r = await ask('The tear in the sky fills the lens. Look through the telescope?', ['YES', 'NO']);
   if (r !== 0) return;
   Snd.sfx('warp'); await tween(600, t => World.wave = t * 5); await fade(1, 300, '#e8e0ff'); World.wave = null;
   World.load('rift', 9, 17, 'up'); await wait(200); await fade(0, 600); G.fade.c = '#000'; saveGame();
@@ -1170,21 +1171,27 @@ async function vesperFinale() {
   await say("Vesper throws the great lever. The Unlit Engine roars to life!|Its black hands spin backward, faster and faster. The hours begin to unwind!");
   await tween(1400, t => { World.wave = t * 3; World.tint = `rgba(150,105,50,${(t * 0.38).toFixed(2)})`; });
   // the rewind: the hours roll back... to Vesper's own worst one
-  await say("The Keep fades away around you. Wind. Rain. You're standing on a dark hillside in a storm.|A little girl with silver hair is lost in the rain, crying. A tiny Lumote glows beside her.");
-  const girl = spawn({ id: 'girl', look: 'vkid', alpha: 0.6, x: 6, y: 9, dir: 'right' }), lum = spawn({ id: 'lio', spr: 'lumote', alpha: 0.7, x: 8, y: 9, dir: 'down', glow: 40 });
-  await wait(600);
+  const vp = await vesperPast();
+  await say("The Keep fades away. Wind. Rain. A dark hillside in a storm, years and years ago.|A little girl with silver hair is lost in the rain, crying. A tiny Lumote glows beside her.");
   await say("VESPER: ...No. Not this hour. Anything but this one!");
-  await say("The little Lumote's light grows brighter... and brighter... until the whole hillside glows like morning.|The girl follows the light all the way home. And the Lumote's glow... slowly fades away.");
-  await tween(1600, t => lum.alpha = 0.7 * (1 - t * 0.85));
-  await say("VESPER: Lio... my Lumote. It burned out its own light to lead me home. Because I was its partner. Because of the bond.|I swore no wildling would ever have to do that again.");
-  await say("In the last flicker of its light, the little Lumote turns back to the girl.|It isn't afraid. It isn't sad. It's smiling.");
-  await tween(800, t => lum.alpha = 0.1 + t * 0.6);
+  vp.go('walk');
+  await say("The little Lumote's light grows brighter... and brighter...|...until the whole hillside glows like morning. Step by step, the girl follows it home.");
+  vp.go('dawn'); await wait(1800);
+  await say("At the village gate, the sun comes up. And the Lumote's glow flickers...|...and slowly fades away.");
+  await wait(1500);
+  await say("VESPER: Lio... my Lumote. It burned out its own light to lead me home.|Because I was its partner. Because of the bond.");
+  vp.go('grown'); await wait(3600);
+  await say("Years later, on a rainy street, a young woman puts out a lantern with her bare hand.|VESPER: I swore no wildling would ever have to do that again.");
+  vp.go('smile'); await wait(1400);
+  await say("But the hours keep turning back... to the very last flicker of Lio's light.|The little Lumote turns back to the girl. It isn't afraid. It isn't sad. It's smiling.");
   await say("VESPER: ...It was happy. It wasn't the lantern that made it stay.|It stayed because it wanted to.");
   await say("VESPER: ...Stop. STOP THE ENGINE!");
+  await vesperPastEnd(vp);
+  Snd.stop();
   if (q) await emote(q, '!');
   await say("Quill throws himself at the lever and wrenches it back!");
-  await tween(900, t => { girl.alpha = 0.6 * (1 - t); lum.alpha = 0.7 * (1 - t); World.wave = 3 * (1 - t); World.tint = `rgba(150,105,50,${(0.38 * (1 - t)).toFixed(2)})`; });
-  hide('girl'); hide('lio'); World.wave = null; World.tint = null; ENGINE = 0;
+  await tween(900, t => { World.wave = 3 * (1 - t); World.tint = `rgba(150,105,50,${(0.38 * (1 - t)).toFixed(2)})`; });
+  World.wave = null; World.tint = null; ENGINE = 0;
   Snd.sfx('super');
   if (a) a.chain = null; if (o) o.chain = null;
   await fade(0.8, 100, '#ffffff'); await fade(0, 500); G.fade.c = '#000';
@@ -1214,11 +1221,10 @@ async function ch4End() {
   await say("VESPER: ...Lantern-bearer. Thank you. For not letting me forget Lio.|Its light led me home once. I think, maybe, it just did it again.");
   await vanish('vesperE', 'quillE', 'mottE', 'vegaE');
   faceTo(ju, p); faceTo(p, ju);
-  await say("JUNO: We did it, {P}! The Gloam is finished. For real this time!|Aeonyx and Orrerix went home, I think. The Keeper of Hours back to its ruins, and the Keeper of Places to the Folded Sky.");
-  await say("JUNO: If you go to see them... be careful. If they faint, I don't think they'll ever come back. You'd have to catch them.|Vega said the telescope will still take you up to the Folded Sky. And the dial-stones in Hourwell should be ticking again!");
+  await say("JUNO: We did it, {P}! The Gloam is finished. For real this time!|Aeonyx went home to its ruins in Hourwell, I think. The dial-stones there should be ticking again!");
+  await say("JUNO: And Orrerix... the Folded Sky closed up behind it. Vega says there's an old stair behind the observatory, though.|She's been staring at something glittering on top of the peak all night. Maybe that's where it went?");
   hide('junoE');
   setf('ch4'); saveGame();
-  await scene(Banner, { ch: 4, crests: ['bram', 'nerys', 'tessa', 'soren', 'morrow', 'ocher', 'sunniva', 'vega'], text: 'The Unlit Engine is broken, Vesper has found her light, and the Gloam is no more! Aeonyx and Orrerix are waiting... Chapter 5 awaits!' });
 }
 async function junoEpilogue() {
   await say("JUNO: Eight crests, two legends, and one very weird clock. What a chapter, huh?|I'm going to go tell Ivy everything. Again. She's going to need a bigger notebook!");
@@ -1228,7 +1234,7 @@ async function junoEpilogue() {
 async function legendFight(id, lv, bg, flagC, flagG, lines) {
   const n = npc(id);
   await say(lines.meet);
-  const r = await ask(`If ${SPECIES[id].n} faints, it will fade from the world forever. Challenge ${SPECIES[id].n}?`, ['YES', 'NO']);
+  const r = await ask(`${SPECIES[id].n} gazes at you. A moment like this will only come once. Challenge ${SPECIES[id].n}?`, ['YES', 'NO']);
   if (r !== 0) return say(lines.wait);
   const res = await fight({ wild: mkMon(id, lv), bg, music: 'legend2', intro: lines.intro });
   if (res === 'caught') { hide(id); setf(flagC); saveGame(); return say(lines.caught); }
@@ -1251,7 +1257,7 @@ async function talkAeonyx() {
 async function talkOrrerix() {
   if (!fl('ch4')) return say("Orrerix drifts slowly through the air, the night sky rippling across its back.");
   return legendFight('orrerix', 50, 'stars', 'orrerix_caught', 'orrerix_gone', {
-    meet: "Orrerix swims slowly at the heart of the Folded Sky, the tiny worlds on its ring circling round it. The stars all around you seem to lean in closer.",
+    meet: "Orrerix swims slowly above the great orrery, the tiny worlds on its ring circling round it. Its song fills the whole temple, and the stars all around seem to lean in closer.",
     wait: 'Orrerix sings softly and keeps swimming, patient as the stars.',
     intro: 'Orrerix folded space around you!',
     caught: 'The lantern fills with tiny circling stars. The Keeper of Places has found its place: with you.',

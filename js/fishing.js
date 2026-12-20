@@ -2,7 +2,7 @@
 /* ================= Rillmouth harbor: moored boats and the lighthouse beam ================= */
 function drawHarbor(c, cx, cy) {
   const b = t => Math.round(Math.sin(G.time * 1.7 + t) * 1);
-  boat(c, 19 * 16 - cx - 2, 6 * 16 - cy + 2 + b(0), '#d8603a', '#f6f1e6');
+  // (Ned's red skiff, the LAMPLIGHT, is drawn by boat.js wherever it's tied up)
   boat(c, 20 * 16 - cx + 4, 3 * 16 - cy + 6 + b(1.3), '#3f7fd0', '#f6f1e6');
   boat(c, 21 * 16 - cx, 10 * 16 - cy + 2 + b(2.1), '#f6f1e6', '#3f7fd0', '#f6efe0');
   boat(c, 3 * 16 - cx, -2 * 16 - cy + 6 + b(0.7), '#4fae46', '#f2c443', '#f2c443');

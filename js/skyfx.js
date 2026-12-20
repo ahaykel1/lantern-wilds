@@ -60,7 +60,7 @@ for (let b = 0; b < 9; b++) {
   for (let s = 0; s < 9; s++) { a += (hash(b, s + 2, 61) - 0.5) * 1.1; const L = 6 + hash(b, s + 20, 61) * 7; x += Math.cos(a) * L; y += Math.sin(a) * L * 0.6; pts.push([x, y]); }
   CRACKS.push(pts);
 }
-function drawCracks(c, k, t) {
+function drawSkyCracks(c, k, t) {
   if (k <= 0) return;
   c.save(); c.lineCap = 'round';
   for (const [pass, col, lw] of [[0, 'rgba(160,110,255,.55)', 3], [1, '#ffffff', 1]]) {
@@ -113,7 +113,7 @@ class SkyTear {
     ctx.strokeStyle = `rgba(255,220,140,${(0.35 * Math.min(1, this.align * 1.5)).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath();
     LANTERN_STARS.forEach(([x, y], i) => { if (i < lit) i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
     LANTERN_STARS.forEach(([x, y], i) => star4(ctx, x, y, i < lit ? 2 + (Math.sin(t * 5 + i) > 0.6 ? 1 : 0) : 1, i < lit ? '#fff3c0' : '#8a88c8'));
-    drawCracks(ctx, this.crack, t);
+    drawSkyCracks(ctx, this.crack, t);
     drawTear(ctx, 88, 44, 160, 24, this.open, t, 3);
     // stars and dust pulled up into the tear
     if (this.open > 0.2) {
@@ -174,7 +174,7 @@ function tornSky(c, cx) {
   const k = t / 2.1, n = Math.floor(k), a = k - n;
   if (a < 0.35) { const x0 = 20 + hash(n, 1, 43) * (W - 40), q = a / 0.35; for (let j = 0; j < 9; j++) { c.fillStyle = j ? `rgba(220,190,255,${((1 - j / 9) * (1 - q)).toFixed(2)})` : '#ffffff'; c.fillRect(Math.round(x0 - q * 20 + j * 2), Math.round(20 + q * 90 - j * 4), 2, 2); } }
   // the tear itself, hanging over the town
-  c.save(); c.translate(off, -20); drawCracks(c, 1, t); c.restore();
+  c.save(); c.translate(off, -20); drawSkyCracks(c, 1, t); c.restore();
   drawTear(c, 88 + off, 22, 236, 16, 1, t, 7);
 }
 {

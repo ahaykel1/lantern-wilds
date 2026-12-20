@@ -173,37 +173,39 @@ const CH_UP = [
   '...kpppkkpppk...',
   '...kpppkkpppk...',
   '...kbbbkkbbbk...'];
-const CH_SIDE = [
-  '....kkkkkk......',
-  '..kkhhhhhhkk....',
-  '.khhhhhhhLLhk...',
-  'khhhhhhhLLhhhk..',
-  'khhhhhhhhhhhhhk.',
-  'kHhhhhhhhhhhhhhk',
-  'khHhHhhhhHhhhhHk',
-  'kHssHsshHhhhhHk.',
-  'kssssssShhhhhHk.',
-  'ksEwsssSShhhHk..',
-  'ksewsssSShhhHk..',
-  '.kssmssShhhk....',
-  '..kSSSSSkhhk....',
-  '....kkSSkkk.....',
-  '....kwcccck.....',
-  '....kcccCck.....',
-  '....kcsscck.....',
-  '....kgssggk.....',
-  '....kpppppk.....',
-  '....kpppppk.....',
-  '....kpppppk.....',
-  '...kbbbbbbk.....'];
+// side view (facing left; right is the mirror). Head rows 0-12, then a torso built per frame from SIDE_T
+const CH_SIDE_HEAD = [
+  '.....kkkkkk.....',
+  '...kkhhhhhhkk...',
+  '..khhhhhhhLLhk..',
+  '.khhhhhhhLLhhhk.',
+  '.khhhhhhhhhhhhhk',
+  'khhhhhhhhhhhhhhk',
+  'khHhhHhhhhhhhHhk',
+  'kHssHssHhhhhHhhk',
+  '.ksssssshhhhhHhk',
+  '.ksEwssshsShhHk.',
+  'kssewsssSkShhHk.',
+  '.ksmssssSShhHk..',
+  '..kSSSSSkkhhk...'];
+// torso rows 13-17 for stand, stride A (arm back) and stride B (arm forward).
+// F front edge, N neck, A upper arm, a forearm, H hem or belt, X hand
+const SIDE_T = [
+  ['....kFNNcccck...', '...kFccccccCk...', '...kFcckAAkCk...', '...kFcckaakCk...', '...kHHHkXXHCk...'],
+  ['....kFNNcccck...', '...kFccccccCk...', '...kFccckAAkk...', '...kFcccckaak...', '...kHHHHHkXXk...'],
+  ['....kFNNcccck...', '...kFccccccCk...', '...kFkAAkccCk...', '...kFkaakccCk...', '...kHkXXkHHCk...']];
+const SIDE_LEGS = [
+  ['....kppppppk....', '....kpppppPk....', '....kpppppPk....', '...kbbbbbbbk....'],
+  ['....kppppppk....', '...kpppkPPPk....', '..kpppk.kPPPk...', '..kbbbk..kbbbk..'],
+  ['....kppppppk....', '...kPPPkpppk....', '..kPPPk.kpppk...', '..kbbbk..kbbbk..']];
+const sideTop = (fi, m) => SIDE_T[fi].map(r => r.replace(/[FNAaHX]/g, ch => m[ch] || ch));
+const SIDE_BASE = { F: 'w', N: 'S', A: 'C', a: 'C', H: 'g', X: 's' };
 const rowsWith = (f, rep) => f.map((r, i) => rep[i] != null ? rep[i] : r);
 const WALK_FB = { 17: '.ksskggggggkcck.', 19: '...kpppkkpppk...', 20: '...kpppkkbbbk...', 21: '...kbbbk.kkk....' };
 const CH_FR = {
   down: [CH_DOWN, rowsWith(CH_DOWN, WALK_FB)],
   up: [CH_UP, rowsWith(CH_UP, WALK_FB)],
-  left: [CH_SIDE,
-    rowsWith(CH_SIDE, { 16: '....kcCccck.....', 17: '....kgggssk.....', 19: '...kppk.kPPk....', 20: '..kppk...kPPk...', 21: '.kbbk.....kbbk..' }),
-    rowsWith(CH_SIDE, { 16: '...kscCccck.....', 17: '....kgggggk.....', 19: '...kPPk.kppk....', 20: '..kPPk...kppk...', 21: '.kbbk.....kbbk..' })]
+  left: [0, 1, 2].map(fi => [...CH_SIDE_HEAD, ...sideTop(fi, SIDE_BASE), ...SIDE_LEGS[fi]])
 };
 const SKIN = { a: ['#f6cda5', '#d99d74'], b: ['#dba57a', '#b47a52'], c: ['#a56b48', '#7c4a30'], g: ['#cfc6dc', '#9d92b6'] };
 const LOOKS = {
@@ -330,44 +332,50 @@ const TOP_ART = {
   jacket: { hem: 'g',
     down: ['..kkSSssssSSkk..', '...kciiSSiick...', '..kccCiiiiCcck..', '.kcckcCiiCckcck.', '.kcckcccccckcck.', '.ksskggggggkssk.'],
     up: ['..kkSHHHHHHSkk..', '...kcccSSccck...', '..kcccccccccck..', '.kcckcCccCckcck.', '.kcckcccccckcck.', '.ksskggggggkssk.'],
-    left: ['..kSSSSSkhhk....', '....kkSSkkk.....', '....kicccck.....', '....kcccCck.....', '....kcsscck.....', '....kgssggk.....'] },
+    side: { F: 'i', H: 'g' } },
   tee: { hem: 'c', short: true,
     down: ['..kkSSssssSSkk..', '...kccCSSCcck...', '..kcccccccccck..', '.kCckcccccckcCk.', '.ksskcccccckssk.', '.ksskCCCCCCkssk.'],
     up: ['..kkSHHHHHHSkk..', '...kcccSSccck...', '..kcccccccccck..', '.kCckcccccckcCk.', '.ksskcccccckssk.', '.ksskCCCCCCkssk.'],
-    left: ['..kSSSSSkhhk....', '....kkSSkkk.....', '....kcccCck.....', '....kccCcCk.....', '....kcsscck.....', '....kCssCCk.....'] },
+    side: { F: 'c', a: 's', H: 'C' } },
   longtee: { hem: 'c',
     down: ['..kkSSssssSSkk..', '...kccCSSCcck...', '..kcccccccccck..', '.kcckcccccckcck.', '.kCCkcccccckCCk.', '.ksskCCCCCCkssk.'],
     up: ['..kkSHHHHHHSkk..', '...kcccSSccck...', '..kcccccccccck..', '.kcckcccccckcck.', '.kCCkcccccckCCk.', '.ksskCCCCCCkssk.'],
-    left: ['..kSSSSSkhhk....', '....kkSSkkk.....', '....kcccCck.....', '....kccCcCk.....', '....kcCCcck.....', '....kCssCCk.....'] },
+    side: { F: 'c', H: 'C' } },
   hoodie: { hem: 'C',
     down: ['..kcSSssssSSck..', '..kccCiSSiCcck..', '..kccCicciCcck..', '.kcckcccccckcck.', '.kcckCCCCCCkcck.', '.ksskCccccCkssk.'],
     up: ['..kkcCCCCCCckk..', '..kcCcccccccCk..', '..kccCCCCCCcck..', '.kcckcccccckcck.', '.kcckcccccckcck.', '.ksskCCCCCCkssk.'],
-    left: ['..kSSSSSkcck....', '....kkSSkcCk....', '....kicccCck....', '....kcccCcck....', '....kcCCccck....', '....kCssCCCk....'] }
+    side: { F: 'c', H: 'C', r12: '?????????kcCk???', r13: '....kiSkcCCCk...' } }
 };
+// side overlays: the shared side torso, recoloured per top (rows 12-17; '?' keeps the head above)
+for (const st in TOP_ART) {
+  const A = TOP_ART[st], m = Object.assign({}, SIDE_BASE, A.side);
+  const fr = [0, 1, 2].map(fi => { const t = sideTop(fi, m); if (m.r13) t[0] = m.r13; return [m.r12 || '????????????????', ...t]; });
+  A.left = fr[0]; A.lw = [fr[1], fr[2]];
+}
 // hats: rows from the top of the head
 const HAT_ART = {
   cap: { down: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttaatttTk..', '.kttttaatttttTk.', 'kTTTTTTTTTTTTTTk', 'kkkkkkkkkkkkkkkk'],
     up: ['.....kkkkkk.....', '...kkttttttkk...', '..ktttttttttTk..', '.kttttttttttttk.', 'kTTTTTTaaTTTTTTk'],
-    left: ['....kkkkkk......', '..kkttttttkk....', '.kttttttttTTk...', 'kttttttttttTTk..', 'TTTTTTkTTTTTTTk.', 'kkkkk???????????'] },
+    left: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTTk..', '.kttttaattttTTk.', 'TTTTTTTTTTTTTTTk', 'kkkkkk??????????'] },
   beanie: { down: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
     up: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
-    left: ['....kkkkkk......', '..kkttttttkk....', '.kttttttttTtk...', 'kTtTtTtTtTtTtk..', 'kTTTTTTTTTTTTTk.'] },
+    left: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', '.kTTTTTTTTTTTTTk'] },
   pom: { down: ['......kaak......', '...kkkkaakkkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
     up: ['......kaak......', '...kkkkaakkkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
-    left: ['.....kaak.......', '..kkkkaakkk.....', '.kttttttttTtk...', 'kTtTtTtTtTtTtk..', 'kTTTTTTTTTTTTTk.'] },
+    left: ['......kaak......', '...kkkkaakkkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', '.kTTTTTTTTTTTTTk'] },
   sunhat: { down: ['....kkkkkkkk....', '...kttttttttk...', '..kaaaaaaaaaak..', 'kkttttttttttttkk', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'],
     up: ['....kkkkkkkk....', '...kttttttttk...', '..kaaaaaaaaaak..', 'kkttttttttttttkk', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'],
-    left: ['...kkkkkkkk.....', '..kttttttttk....', '..kaaaaaaaak....', 'kkttttttttttkkk.', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'] },
+    left: ['....kkkkkkkk....', '...kttttttttk...', '..kaaaaaaaaaak..', 'kkttttttttttttkk', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'] },
   sailor: { down: ['................', '....kkkkkkkk....', '..kkttttttttkk..', '.kttttttttttttk.', 'kaaaaaaaaaaaaaak'],
     up: ['................', '....kkkkkkkk....', '..kkttttttttkk..', '.kttttttttttttk.', 'kaaaaaaaaaaaaaak'],
-    left: ['................', '...kkkkkkkk.....', '.kkttttttttkk...', 'kttttttttttttk..', 'kaaaaaaaaaaaaak.'] }
+    left: ['................', '....kkkkkkkk....', '..kkttttttttkk..', '.kttttttttttttk.', 'kaaaaaaaaaaaaaak'] }
 };
 // glasses: rows starting at row y ('?' keeps)
 const GLS_ART = {
   specs: { down: [8, ['????GG????GG????', '???G??GGGG??G???', '???G??G??G??G???']],
-    left: [8, ['??GG????????????', '?G??GGGG????????', '?G??G???????????']] },
+    left: [8, ['???GG???????????', '??G??GGGG???????', '??G??G??????????']] },
   shades: { down: [9, ['???ljllGGljll???', '???llll??llll???']],
-    left: [9, ['?ljlGGGG????????', '?lll????????????']] },
+    left: [9, ['??ljlGGGG???????', '??lll???????????']] },
   goggles: { down: [3, ['???kkkk??kkkk???', 'kGGkjlkGGkjlkGGk', 'kGGkllkGGkllkGGk', '???kkkk??kkkk???']],
     up: [4, ['kGGGGGGGGGGGGGGk', 'kGGGGGGGGGGGGGGk']],
     left: [3, ['kkkk????????????', 'jlkGGGGGGGGGGGGk', 'llkGGGGGGGGGGGGk', 'kkkk????????????']] }
@@ -380,22 +388,17 @@ function dressRows(base, d, fi, fit) {
   const top = WEAR[fit.top], bot = WEAR[fit.bottom], hat = fit.hat && WEAR[fit.hat], gl = fit.glasses && WEAR[fit.glasses];
   if (top) {
     const A = TOP_ART[top.st] || TOP_ART.jacket;
-    overlay(rows, 12, A[d]);
+    overlay(rows, 12, d === 'left' && fi > 0 ? A.lw[fi - 1] : A[d]);
     if (top.pat === 'stripe') for (const y of [14, 16]) rows[y] = rows[y].map(ch => ch === 'c' ? 'i' : ch);
     if (top.pat === 'zig') for (let x = 0; x < 16; x++) { if (rows[14][x] === 'c' && x % 2 === 0) rows[14][x] = 'i'; if (rows[15][x] === 'c' && x % 2 === 1) rows[15][x] = 'i'; }
     if (top.pat === 'dot' && d === 'down') { rows[15][7] = 'i'; rows[15][8] = 'i'; rows[14][8] = 'i'; }
     if (top.pat === 'sun' && d === 'down') { rows[15][7] = 'i'; rows[15][8] = 'i'; rows[16][7] = 'i'; rows[16][8] = 'i'; rows[14][6] = 'i'; rows[14][9] = 'i'; }
     if (fi > 0 && d !== 'left') { rows[17][12] = rows[16][12]; rows[17][13] = rows[16][13]; }
-    if (fi > 0 && d === 'left') {
-      const h = A.hem, sl = A.short ? 's' : 'c';
-      if (fi === 1) { overlay(rows, 16, ['....kcC' + sl + 'cck.....', '....k' + h + h + h + 'ssk.....']); if (top.st === 'hoodie') rows[16][10] = 'c', rows[16][11] = 'k'; }
-      else { overlay(rows, 16, ['...ks' + (A.short ? 'sC' : 'cC') + 'ccck.....', '....k' + h + h + h + h + h + 'k.....']); if (top.st === 'hoodie') rows[16][10] = 'c', rows[16][11] = 'k'; }
-    }
   }
   if (bot) {
     if (bot.st === 'shorts') rows[20] = rows[20].map(ch => ch === 'p' ? 's' : ch === 'P' ? 'S' : ch);
     if (bot.pat === 'dots') for (const y of [18, 19]) for (let x = 0; x < 16; x++) if (rows[y][x] === 'p' && (x + y) % 3 === 0) rows[y][x] = 'u';
-    if (bot.pat === 'pocket') for (const [x, y] of d === 'left' ? [[7, 19], [8, 19]] : [[4, 19], [11, 19]]) if (rows[y][x] === 'p') rows[y][x] = 'u';
+    if (bot.pat === 'pocket') for (const [x, y] of d === 'left' ? [[5, 19], [6, 19]] : [[4, 19], [11, 19]]) if (rows[y][x] === 'p') rows[y][x] = 'u';
   }
   if (hat) { const H = HAT_ART[hat.st]; if (H) overlay(rows, 0, H[d]); }
   if (gl) { const G = GLS_ART[gl.st]; if (G && G[d]) overlay(rows, G[d][0], G[d][1]); }

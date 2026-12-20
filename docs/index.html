@@ -618,37 +618,39 @@ const CH_UP = [
   '...kpppkkpppk...',
   '...kpppkkpppk...',
   '...kbbbkkbbbk...'];
-const CH_SIDE = [
-  '....kkkkkk......',
-  '..kkhhhhhhkk....',
-  '.khhhhhhhLLhk...',
-  'khhhhhhhLLhhhk..',
-  'khhhhhhhhhhhhhk.',
-  'kHhhhhhhhhhhhhhk',
-  'khHhHhhhhHhhhhHk',
-  'kHssHsshHhhhhHk.',
-  'kssssssShhhhhHk.',
-  'ksEwsssSShhhHk..',
-  'ksewsssSShhhHk..',
-  '.kssmssShhhk....',
-  '..kSSSSSkhhk....',
-  '....kkSSkkk.....',
-  '....kwcccck.....',
-  '....kcccCck.....',
-  '....kcsscck.....',
-  '....kgssggk.....',
-  '....kpppppk.....',
-  '....kpppppk.....',
-  '....kpppppk.....',
-  '...kbbbbbbk.....'];
+// side view (facing left; right is the mirror). Head rows 0-12, then a torso built per frame from SIDE_T
+const CH_SIDE_HEAD = [
+  '.....kkkkkk.....',
+  '...kkhhhhhhkk...',
+  '..khhhhhhhLLhk..',
+  '.khhhhhhhLLhhhk.',
+  '.khhhhhhhhhhhhhk',
+  'khhhhhhhhhhhhhhk',
+  'khHhhHhhhhhhhHhk',
+  'kHssHssHhhhhHhhk',
+  '.ksssssshhhhhHhk',
+  '.ksEwssshsShhHk.',
+  'kssewsssSkShhHk.',
+  '.ksmssssSShhHk..',
+  '..kSSSSSkkhhk...'];
+// torso rows 13-17 for stand, stride A (arm back) and stride B (arm forward).
+// F front edge, N neck, A upper arm, a forearm, H hem or belt, X hand
+const SIDE_T = [
+  ['....kFNNcccck...', '...kFccccccCk...', '...kFcckAAkCk...', '...kFcckaakCk...', '...kHHHkXXHCk...'],
+  ['....kFNNcccck...', '...kFccccccCk...', '...kFccckAAkk...', '...kFcccckaak...', '...kHHHHHkXXk...'],
+  ['....kFNNcccck...', '...kFccccccCk...', '...kFkAAkccCk...', '...kFkaakccCk...', '...kHkXXkHHCk...']];
+const SIDE_LEGS = [
+  ['....kppppppk....', '....kpppppPk....', '....kpppppPk....', '...kbbbbbbbk....'],
+  ['....kppppppk....', '...kpppkPPPk....', '..kpppk.kPPPk...', '..kbbbk..kbbbk..'],
+  ['....kppppppk....', '...kPPPkpppk....', '..kPPPk.kpppk...', '..kbbbk..kbbbk..']];
+const sideTop = (fi, m) => SIDE_T[fi].map(r => r.replace(/[FNAaHX]/g, ch => m[ch] || ch));
+const SIDE_BASE = { F: 'w', N: 'S', A: 'C', a: 'C', H: 'g', X: 's' };
 const rowsWith = (f, rep) => f.map((r, i) => rep[i] != null ? rep[i] : r);
 const WALK_FB = { 17: '.ksskggggggkcck.', 19: '...kpppkkpppk...', 20: '...kpppkkbbbk...', 21: '...kbbbk.kkk....' };
 const CH_FR = {
   down: [CH_DOWN, rowsWith(CH_DOWN, WALK_FB)],
   up: [CH_UP, rowsWith(CH_UP, WALK_FB)],
-  left: [CH_SIDE,
-    rowsWith(CH_SIDE, { 16: '....kcCccck.....', 17: '....kgggssk.....', 19: '...kppk.kPPk....', 20: '..kppk...kPPk...', 21: '.kbbk.....kbbk..' }),
-    rowsWith(CH_SIDE, { 16: '...kscCccck.....', 17: '....kgggggk.....', 19: '...kPPk.kppk....', 20: '..kPPk...kppk...', 21: '.kbbk.....kbbk..' })]
+  left: [0, 1, 2].map(fi => [...CH_SIDE_HEAD, ...sideTop(fi, SIDE_BASE), ...SIDE_LEGS[fi]])
 };
 const SKIN = { a: ['#f6cda5', '#d99d74'], b: ['#dba57a', '#b47a52'], c: ['#a56b48', '#7c4a30'], g: ['#cfc6dc', '#9d92b6'] };
 const LOOKS = {
@@ -775,44 +777,50 @@ const TOP_ART = {
   jacket: { hem: 'g',
     down: ['..kkSSssssSSkk..', '...kciiSSiick...', '..kccCiiiiCcck..', '.kcckcCiiCckcck.', '.kcckcccccckcck.', '.ksskggggggkssk.'],
     up: ['..kkSHHHHHHSkk..', '...kcccSSccck...', '..kcccccccccck..', '.kcckcCccCckcck.', '.kcckcccccckcck.', '.ksskggggggkssk.'],
-    left: ['..kSSSSSkhhk....', '....kkSSkkk.....', '....kicccck.....', '....kcccCck.....', '....kcsscck.....', '....kgssggk.....'] },
+    side: { F: 'i', H: 'g' } },
   tee: { hem: 'c', short: true,
     down: ['..kkSSssssSSkk..', '...kccCSSCcck...', '..kcccccccccck..', '.kCckcccccckcCk.', '.ksskcccccckssk.', '.ksskCCCCCCkssk.'],
     up: ['..kkSHHHHHHSkk..', '...kcccSSccck...', '..kcccccccccck..', '.kCckcccccckcCk.', '.ksskcccccckssk.', '.ksskCCCCCCkssk.'],
-    left: ['..kSSSSSkhhk....', '....kkSSkkk.....', '....kcccCck.....', '....kccCcCk.....', '....kcsscck.....', '....kCssCCk.....'] },
+    side: { F: 'c', a: 's', H: 'C' } },
   longtee: { hem: 'c',
     down: ['..kkSSssssSSkk..', '...kccCSSCcck...', '..kcccccccccck..', '.kcckcccccckcck.', '.kCCkcccccckCCk.', '.ksskCCCCCCkssk.'],
     up: ['..kkSHHHHHHSkk..', '...kcccSSccck...', '..kcccccccccck..', '.kcckcccccckcck.', '.kCCkcccccckCCk.', '.ksskCCCCCCkssk.'],
-    left: ['..kSSSSSkhhk....', '....kkSSkkk.....', '....kcccCck.....', '....kccCcCk.....', '....kcCCcck.....', '....kCssCCk.....'] },
+    side: { F: 'c', H: 'C' } },
   hoodie: { hem: 'C',
     down: ['..kcSSssssSSck..', '..kccCiSSiCcck..', '..kccCicciCcck..', '.kcckcccccckcck.', '.kcckCCCCCCkcck.', '.ksskCccccCkssk.'],
     up: ['..kkcCCCCCCckk..', '..kcCcccccccCk..', '..kccCCCCCCcck..', '.kcckcccccckcck.', '.kcckcccccckcck.', '.ksskCCCCCCkssk.'],
-    left: ['..kSSSSSkcck....', '....kkSSkcCk....', '....kicccCck....', '....kcccCcck....', '....kcCCccck....', '....kCssCCCk....'] }
+    side: { F: 'c', H: 'C', r12: '?????????kcCk???', r13: '....kiSkcCCCk...' } }
 };
+// side overlays: the shared side torso, recoloured per top (rows 12-17; '?' keeps the head above)
+for (const st in TOP_ART) {
+  const A = TOP_ART[st], m = Object.assign({}, SIDE_BASE, A.side);
+  const fr = [0, 1, 2].map(fi => { const t = sideTop(fi, m); if (m.r13) t[0] = m.r13; return [m.r12 || '????????????????', ...t]; });
+  A.left = fr[0]; A.lw = [fr[1], fr[2]];
+}
 // hats: rows from the top of the head
 const HAT_ART = {
   cap: { down: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttaatttTk..', '.kttttaatttttTk.', 'kTTTTTTTTTTTTTTk', 'kkkkkkkkkkkkkkkk'],
     up: ['.....kkkkkk.....', '...kkttttttkk...', '..ktttttttttTk..', '.kttttttttttttk.', 'kTTTTTTaaTTTTTTk'],
-    left: ['....kkkkkk......', '..kkttttttkk....', '.kttttttttTTk...', 'kttttttttttTTk..', 'TTTTTTkTTTTTTTk.', 'kkkkk???????????'] },
+    left: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTTk..', '.kttttaattttTTk.', 'TTTTTTTTTTTTTTTk', 'kkkkkk??????????'] },
   beanie: { down: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
     up: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
-    left: ['....kkkkkk......', '..kkttttttkk....', '.kttttttttTtk...', 'kTtTtTtTtTtTtk..', 'kTTTTTTTTTTTTTk.'] },
+    left: ['.....kkkkkk.....', '...kkttttttkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', '.kTTTTTTTTTTTTTk'] },
   pom: { down: ['......kaak......', '...kkkkaakkkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
     up: ['......kaak......', '...kkkkaakkkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', 'kTTTTTTTTTTTTTTk'],
-    left: ['.....kaak.......', '..kkkkaakkk.....', '.kttttttttTtk...', 'kTtTtTtTtTtTtk..', 'kTTTTTTTTTTTTTk.'] },
+    left: ['......kaak......', '...kkkkaakkkk...', '..kttttttttTtk..', '.kTtTtTtTtTtTtk.', '.kTTTTTTTTTTTTTk'] },
   sunhat: { down: ['....kkkkkkkk....', '...kttttttttk...', '..kaaaaaaaaaak..', 'kkttttttttttttkk', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'],
     up: ['....kkkkkkkk....', '...kttttttttk...', '..kaaaaaaaaaak..', 'kkttttttttttttkk', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'],
-    left: ['...kkkkkkkk.....', '..kttttttttk....', '..kaaaaaaaak....', 'kkttttttttttkkk.', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'] },
+    left: ['....kkkkkkkk....', '...kttttttttk...', '..kaaaaaaaaaak..', 'kkttttttttttttkk', 'kTTTTTTTTTTTTTTk', '.kkkkkkkkkkkkkk.'] },
   sailor: { down: ['................', '....kkkkkkkk....', '..kkttttttttkk..', '.kttttttttttttk.', 'kaaaaaaaaaaaaaak'],
     up: ['................', '....kkkkkkkk....', '..kkttttttttkk..', '.kttttttttttttk.', 'kaaaaaaaaaaaaaak'],
-    left: ['................', '...kkkkkkkk.....', '.kkttttttttkk...', 'kttttttttttttk..', 'kaaaaaaaaaaaaak.'] }
+    left: ['................', '....kkkkkkkk....', '..kkttttttttkk..', '.kttttttttttttk.', 'kaaaaaaaaaaaaaak'] }
 };
 // glasses: rows starting at row y ('?' keeps)
 const GLS_ART = {
   specs: { down: [8, ['????GG????GG????', '???G??GGGG??G???', '???G??G??G??G???']],
-    left: [8, ['??GG????????????', '?G??GGGG????????', '?G??G???????????']] },
+    left: [8, ['???GG???????????', '??G??GGGG???????', '??G??G??????????']] },
   shades: { down: [9, ['???ljllGGljll???', '???llll??llll???']],
-    left: [9, ['?ljlGGGG????????', '?lll????????????']] },
+    left: [9, ['??ljlGGGG???????', '??lll???????????']] },
   goggles: { down: [3, ['???kkkk??kkkk???', 'kGGkjlkGGkjlkGGk', 'kGGkllkGGkllkGGk', '???kkkk??kkkk???']],
     up: [4, ['kGGGGGGGGGGGGGGk', 'kGGGGGGGGGGGGGGk']],
     left: [3, ['kkkk????????????', 'jlkGGGGGGGGGGGGk', 'llkGGGGGGGGGGGGk', 'kkkk????????????']] }
@@ -825,22 +833,17 @@ function dressRows(base, d, fi, fit) {
   const top = WEAR[fit.top], bot = WEAR[fit.bottom], hat = fit.hat && WEAR[fit.hat], gl = fit.glasses && WEAR[fit.glasses];
   if (top) {
     const A = TOP_ART[top.st] || TOP_ART.jacket;
-    overlay(rows, 12, A[d]);
+    overlay(rows, 12, d === 'left' && fi > 0 ? A.lw[fi - 1] : A[d]);
     if (top.pat === 'stripe') for (const y of [14, 16]) rows[y] = rows[y].map(ch => ch === 'c' ? 'i' : ch);
     if (top.pat === 'zig') for (let x = 0; x < 16; x++) { if (rows[14][x] === 'c' && x % 2 === 0) rows[14][x] = 'i'; if (rows[15][x] === 'c' && x % 2 === 1) rows[15][x] = 'i'; }
     if (top.pat === 'dot' && d === 'down') { rows[15][7] = 'i'; rows[15][8] = 'i'; rows[14][8] = 'i'; }
     if (top.pat === 'sun' && d === 'down') { rows[15][7] = 'i'; rows[15][8] = 'i'; rows[16][7] = 'i'; rows[16][8] = 'i'; rows[14][6] = 'i'; rows[14][9] = 'i'; }
     if (fi > 0 && d !== 'left') { rows[17][12] = rows[16][12]; rows[17][13] = rows[16][13]; }
-    if (fi > 0 && d === 'left') {
-      const h = A.hem, sl = A.short ? 's' : 'c';
-      if (fi === 1) { overlay(rows, 16, ['....kcC' + sl + 'cck.....', '....k' + h + h + h + 'ssk.....']); if (top.st === 'hoodie') rows[16][10] = 'c', rows[16][11] = 'k'; }
-      else { overlay(rows, 16, ['...ks' + (A.short ? 'sC' : 'cC') + 'ccck.....', '....k' + h + h + h + h + h + 'k.....']); if (top.st === 'hoodie') rows[16][10] = 'c', rows[16][11] = 'k'; }
-    }
   }
   if (bot) {
     if (bot.st === 'shorts') rows[20] = rows[20].map(ch => ch === 'p' ? 's' : ch === 'P' ? 'S' : ch);
     if (bot.pat === 'dots') for (const y of [18, 19]) for (let x = 0; x < 16; x++) if (rows[y][x] === 'p' && (x + y) % 3 === 0) rows[y][x] = 'u';
-    if (bot.pat === 'pocket') for (const [x, y] of d === 'left' ? [[7, 19], [8, 19]] : [[4, 19], [11, 19]]) if (rows[y][x] === 'p') rows[y][x] = 'u';
+    if (bot.pat === 'pocket') for (const [x, y] of d === 'left' ? [[5, 19], [6, 19]] : [[4, 19], [11, 19]]) if (rows[y][x] === 'p') rows[y][x] = 'u';
   }
   if (hat) { const H = HAT_ART[hat.st]; if (H) overlay(rows, 0, H[d]); }
   if (gl) { const G = GLS_ART[gl.st]; if (G && G[d]) overlay(rows, G[d][0], G[d][1]); }
@@ -2169,6 +2172,7 @@ async function rivalOne() {
   await say("IVY: Head north along the Mossy Trail to Fernwick. Keeper Bram runs the trial hall there.|Earn his crest and you'll be a true tamer!");
   faceTo(j, World.p); await say("JUNO: See you on the trail, {P}! Next time, I'm winning!");
   await walkTo(j, j.x, 7); await walkTo(j, 6, 7); await walkTo(j, 6, 8); hide('juno'); Snd.sfx('door');
+  if (typeof sloaneTheft === 'function') await sloaneTheft();
   setf('rival1'); saveGame();
 }
 async function rivalTwo(talked) {
@@ -2191,7 +2195,6 @@ async function talkBram() {
   setf('bram'); Snd.jingle('crest'); await say('{P} received the MOSS CREST!');
   await say("BRAM: With that crest, the Fernwick shop will sell you Sun Lanterns.|And good news: the crews just cleared the rockslide. The north road is open!|Head through the north gate to Quarry Pass. Your real journey starts now.");
   saveGame();
-  await scene(Banner, { ch: 1, crest: 'bram', text: "You earned the Moss Crest! Fernwick's north gate is open. Chapter 2 awaits!" });
 }
 async function gateTalk() {
   const g = npc('guard'); if (g) faceTo(g, World.p);
@@ -2592,24 +2595,37 @@ class Dex {
 
 /* ================= trainer card ================= */
 class Card {
-  constructor(res) { this.res = res; }
+  constructor(res) { this.res = res; if (!S.tid) S.tid = 10000 + Math.floor(Math.random() * 90000); }
   get opaque() { return true; }
   update() { if (P('a') || P('b') || I.tap) { Snd.sfx('back'); pop(this); this.res(); } }
   draw() {
+    const gold = fl('ch5'), lab = '#8a7a9a';
     ctx.fillStyle = '#2e5a6e'; ctx.fillRect(0, 0, W, H);
-    box(6, 14, W - 12, 148, '#fff3da');
-    card(12, 20, W - 24, 16, '#e8693a'); text('TAMER CARD', 20, 24, '#fff');
-    ctx.fillStyle = '#cfe8f2'; ctx.fillRect(16, 44, 40, 48); ctx.drawImage(charImg('player', 'down', 0), 20, 47, 32, CH_H * 2);
-    text('NAME', 64, 46, '#8a7a9a'); text(S.name, 64, 56);
-    text('COINS', 64, 70, '#8a7a9a'); text('¢' + S.coins, 64, 80);
-    const nc = DEX.filter(s => S.caught[s]).length;
-    text('JOURNAL', 16, 100, '#8a7a9a'); textR(`${nc} caught`, W - 16, 100);
-    const t = Math.floor(S.time / 60); text('TIME', 16, 114, '#8a7a9a'); textR(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, W - 16, 114);
-    const own = CRESTS.filter(c => fl(c.flag));
-    text(own.length > 1 ? 'CRESTS' : 'CREST', 16, 130, '#8a7a9a');
-    const cg = own.length > 7 ? 13 : own.length > 6 ? 14 : own.length > 4 ? 16 : 20, c0 = own.length > 7 ? 56 : own.length > 6 ? 58 : own.length > 4 ? 66 : 70;
-    if (own.length) own.forEach((c, i) => drawCrest(c0 + i * cg, 126, 1, c)); else text('none yet', 70, 130, '#b0a6bc');
+    for (let y = 0; y < H; y += 8) { ctx.fillStyle = '#33627a'; ctx.fillRect(0, y, W, 4); }
+    box(5, 5, W - 10, 166, '#fff3da');
+    // header: title and ID number (a Lightbearer's card turns gold, with the First Flame)
+    card(10, 10, W - 20, 16, gold ? '#d8962a' : '#e8693a'); text(gold ? 'LIGHTBEARER' : 'TAMER CARD', 15, 14, '#fff');
+    if (gold && typeof flameAt === 'function') flameAt(ctx, 103, 17, Math.floor(G.time * 6), 0.8);
+    textR(String(S.tid).slice(-5), W - 14, 14, '#ffe6c8');
+    // portrait in the current outfit
+    card(12, 31, 42, 50, '#cfe8f2', '#8fb4c4'); ctx.fillStyle = '#b8dcea'; ctx.fillRect(13, 64, 40, 16);
+    ctx.drawImage(charImg('player', 'down', 0), 17, 34, 32, CH_H * 2);
+    text('NAME', 60, 32, lab); text(S.name.slice(0, 13), 60, 42);
+    text('COINS', 60, 58, lab); text('¢' + S.coins, 60, 68);
+    // journal and time
+    const nc = DEX.filter(s => S.caught[s]).length, ns = DEX.filter(s => S.seen[s]).length, t = Math.floor(S.time / 60);
+    const row = (l, v, y) => { text(l, 12, y, lab); textR(v, W - 12, y); ctx.fillStyle = '#e6d6b4'; ctx.fillRect(12, y + 10, W - 24, 1); };
+    row('CAUGHT', String(nc), 86); row('SEEN', String(ns), 98); row('TIME', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 110);
+    // crest case: one socket per trial, filled as they are won
+    const own = CRESTS.filter(c => fl(c.flag)).length, n = CRESTS.length, gap = Math.min(19, Math.floor((W - 26) / n)), x0 = Math.round(W / 2 - (gap * (n - 1) + 16) / 2);
+    text('CRESTS', 12, 123, lab); textR(`${own}/${n}`, W - 12, 123);
+    card(9, 133, W - 18, 31, '#e9dcbc', '#c9b48a');
+    CRESTS.forEach((c, i) => fl(c.flag) ? drawCrest(x0 + i * gap, 138, 1, c) : crestSocket(x0 + i * gap, 138));
   }
+}
+function crestSocket(x, y) {
+  ctx.fillStyle = '#c9b48a'; ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.lineTo(x + 16, y + 6); ctx.lineTo(x + 14, y + 16); ctx.lineTo(x + 8, y + 21); ctx.lineTo(x + 2, y + 16); ctx.lineTo(x, y + 6); ctx.fill();
+  ctx.fillStyle = '#ddcda7'; ctx.beginPath(); ctx.moveTo(x + 8, y + 2); ctx.lineTo(x + 14, y + 7); ctx.lineTo(x + 12.5, y + 15); ctx.lineTo(x + 8, y + 19); ctx.lineTo(x + 3.5, y + 15); ctx.lineTo(x + 2, y + 7); ctx.fill();
 }
 
 /* ================= shop ================= */
@@ -3191,14 +3207,16 @@ const World = {
     const ents = [p, ...this.npcs, ...others.filter(o => !o.item && onScreen(o))].map(e => ({ e, r: rpos(e) })).sort((a, b) => a.r[1] - b.r[1]);
     for (const { e, r } of ents) {
       const X = Math.round(r[0] - cx), Y = Math.round(r[1] - cy);
-      if (X < -16 || Y < -24 || X > W || Y > H + 8) continue;
+      const big = e.big || 0; // a legend in its own home can be drawn at twice the size
+      if (X < -16 - big / 2 || Y < -24 || X > W + big / 2 || Y > H + 8 + big) continue;
       if (e.spr) {
-        const b = Math.round(Math.sin(G.time * 2.4) * 2);
-        ctx.fillStyle = 'rgba(20,10,40,.3)'; ctx.fillRect(X + 1, Y + 13, 14, 2); ctx.fillRect(X + 3, Y + 12, 10, 4);
-        ctx.globalAlpha = e.alpha == null ? 1 : e.alpha; ctx.drawImage(monSprite(e.spr, 32, e.flip ? 'flip' : ''), X - 8, Y - 22 + b); ctx.globalAlpha = 1;
+        const b = Math.round(Math.sin(G.time * 2.4) * 2), z = big || 32;
+        ctx.fillStyle = 'rgba(20,10,40,.3)'; if (big) { ctx.fillRect(X - 8, Y + 13, 32, 2); ctx.fillRect(X - 4, Y + 12, 24, 4); } else { ctx.fillRect(X + 1, Y + 13, 14, 2); ctx.fillRect(X + 3, Y + 12, 10, 4); }
+        ctx.globalAlpha = e.alpha == null ? 1 : e.alpha; ctx.drawImage(monSprite(e.spr, z, e.flip ? 'flip' : ''), X + 8 - z / 2, Y + 10 - z + b); ctx.globalAlpha = 1;
         if (e.emote) bubble(ctx, X, Y - 34, e.emote);
         continue;
       }
+      if (e === p && S.boat && typeof drawRider === 'function') { drawRider(ctx, X, Y, e); if (e.emote) bubble(ctx, X, Y - 23, e.emote); continue; }
       ctx.fillStyle = 'rgba(20,40,20,.24)'; ctx.fillRect(X + 3, Y + 12, 10, 3); ctx.fillRect(X + 2, Y + 13, 12, 1);
       const fr = frameOf(e), bob = fr && !e.mv?.jump ? 1 : 0;
       if (e.alpha != null) ctx.globalAlpha = e.alpha; ctx.drawImage(charImg(e.look, e.dir, fr), X, Y + 14 - CH_H + Math.round(r[2]) + bob); ctx.globalAlpha = 1;
@@ -4399,7 +4417,6 @@ async function beaconEvent() {
   await say("JUNO: I'm going to tell Warden Ivy everything. Keep training, {P}. Something tells me this is just the beginning.");
   await walk(j, 'down', 2, 0.16); hide('juno');
   setf('ch2'); saveGame();
-  await scene(Banner, { ch: 2, crests: ['bram', 'nerys', 'tessa', 'soren'], text: 'The Great Lantern shines again, but the Gloam escaped into the dark. Chapter 3 awaits!' });
 }
 
 </script>
@@ -4726,7 +4743,7 @@ const TOWNS = [
   { id: 'sandmere', n: 'Sandmere', at: ['sandmere', 5, 15], ok: () => fl('v_sandmere') }];
 {
   const load0 = World.load;
-  World.load = function (id, x, y, dir) { load0.call(this, id, x, y, dir); if (TOWNS.some(t => t.id === id)) setf('v_' + id); };
+  World.load = function (id, x, y, dir, seamless) { load0.call(this, id, x, y, dir, seamless); if (TOWNS.some(t => t.id === id)) setf('v_' + id); };
 }
 innHeal = async function () {
   const inn = World.map.name || 'Hearth Inn', coach = fl('ch2');
@@ -5281,7 +5298,6 @@ async function ch3End(caught) {
   await say(caught ? "JUNO: You... you actually caught it! {P}, that's incredible!" : "JUNO: It's gone... Wow. I guess some things just aren't meant to be held onto.");
   await say("JUNO: Vesper's still out there. But without Veilux, the Gloam's big plan is finished. For now.|Let's head home and tell Ivy everything. Whatever comes next, we'll face it together!");
   setf('ch3'); saveGame();
-  await scene(Banner, { ch: 3, crests: ['bram', 'nerys', 'tessa', 'soren', 'morrow', 'ocher'], text: caught ? 'Veilux is yours, and the ritual is broken! But Vesper escaped... Chapter 4 awaits!' : 'Veilux faded away, and the ritual is broken. But Vesper escaped... Chapter 4 awaits!' });
 }
 
 /* ---------- Duskhollow & Sandmere ---------- */
@@ -5323,12 +5339,18 @@ async function rivalFive(talked) {
   await walkTo(j, 22, 15); hide('juno'); saveGame();
 }
 async function talkOcher() {
-  if (fl('ocher')) return say("OCHER: Go on, kid! Veilmere Shrine is straight north. Whatever the Gloam is doing up there, put a stop to it!");
+  if (fl('ocher')) {
+    if (fl('den') && !fl('den_told') && !fl('sh_in')) { setf('den_told'); return say("OCHER: You're back! And that look says you found something.|...Stolen lantern light. Jars of it, poured into the shrine to wake that thing up. Vesper's plan, start to finish.|Right. My guards are standing down. Go on, kid. Veilmere Shrine is straight north. End this!"); }
+    if (!fl('den') && !fl('sh_in')) return say("OCHER: Coppervale, kid! The old smelter on Foundry Row, on the west side of the city.|Find out what the Gloam are filling those jars with. Fly there from any inn!");
+    return say("OCHER: Go on, kid! Veilmere Shrine is straight north. Whatever the Gloam is doing up there, put a stop to it!");
+  }
   await say("OCHER: Ha! A challenger! I'm Ocher, Keeper of Sandmere. Solid ground, solid team, solid heart!|My GROUND wildlings have weathered a hundred sandstorms. Let's see if you can shake 'em!");
   const r = await fight({ trainer: { name: 'Keeper Ocher', look: 'ocher', team: [['sandillo', 34], ['excavole', 35], ['armadune', 37]], lose: 'OCHER: Ha ha! You knocked the sand right out of my boots!' }, bg: 'canyon', music: 'boss', reward: 2900 });
   if (r !== 'win') return;
   setf('ocher'); Snd.jingle('crest'); await say('{P} received the DUNE CREST!');
-  await say("OCHER: You earned it! Now listen. Two nights ago, a pillar of violet light rose over Veilmere Shrine, north of town.|Hooded folks have been hauling glowing jars up that road. My guards have kept everyone else away.|But you? You're exactly who should go. The guards will let you through. Rest up first!");
+  await say("OCHER: You earned it! Now listen. Two nights ago, a pillar of violet light rose over Veilmere Shrine, north of town.|Hooded folks have been hauling glowing jars up that road. My guards have kept everyone else away.");
+  await say("OCHER: But those jars come from somewhere. My scouts trailed the carts west... all the way to Coppervale.|Keeper Tessa says lights have been moving in the old smelter on Foundry Row. Nobody's worked that place in twenty years.");
+  await say("OCHER: Before anyone walks up to that shrine, I want to know what's in those jars.|Find their den, shut it down, and come back. Fly there from any inn. Go on, kid!");
   saveGame();
 }
 
@@ -6013,7 +6035,7 @@ function shootingStars() {
 // the Folded Sky's floor is star-glass, so signs and crystals there stand on glass
 {
   const g0 = groundT;
-  groundT = function (c, M, x, y, X, Y) { if (M.ground === 'E') return starGlass(c, X, Y, x, y, nbOf(M, x, y, 'EOKS')); return g0(c, M, x, y, X, Y); };
+  groundT = function (c, M, x, y, X, Y) { if (M.ground === 'E') return starGlass(c, X, Y, x, y, nbOf(M, x, y, 'EOKSQ')); return g0(c, M, x, y, X, Y); };
 }
 
 Object.assign(MAPS, {
@@ -6144,7 +6166,7 @@ MAPS.rift = {
     { id: 'rfg2', look: 'grunt', x: 2, y: 3, dir: 'right', cond: () => !fl('t_rfg2'), tamer: { name: ch4g, team: [['excavole', 47], ['solarisk', 47]], sight: 2, flag: 't_rfg2', music: 'gloam', reward: 1600, intro: "GRUNT: Admin Quill said to guard this island! I think. Was it this one?", lose: "GRUNT: Guarding failed. Totally failed.", then: async () => { await say("GRUNT: The left rift on this island goes somewhere important. Don't tell anyone I told you."); hide('rfg2'); } } },
     { id: 'quill', look: 'quill', x: 10, y: 9, dir: 'down', cond: () => fl('rift_open') && !fl('q_rift'), talk: () => quillRift() },
     { id: 'vesper', look: 'vesper', x: 9, y: 4, dir: 'up', cond: () => fl('rift_open') && !fl('orrerix_taken') },
-    { id: 'orrerix', spr: 'orrerix', x: 9, y: 2, dir: 'down', glow: 36, cond: () => (!fl('orrerix_taken') || fl('ch4')) && !fl('orrerix_gone') && !fl('orrerix_caught'), talk: () => talkOrrerix() }]
+    { id: 'orrerix', spr: 'orrerix', x: 9, y: 2, dir: 'down', glow: 36, cond: () => !fl('orrerix_taken'), talk: () => talkOrrerix() }]
 };
 
 /* ---------- Gloam Keep, a fortress folded away where no map can find it ---------- */
@@ -6352,6 +6374,7 @@ async function starIntro() {
   await say("Starwatch. The town sits so high on the ridge that the stars seem to hang just over the rooftops.|A great white dome crowns the town. Its slit is open to the sky.");
 }
 async function talkVega() {
+  if (fl('ch4') && !fl('orrerix_caught') && !fl('orrerix_gone')) return say("VEGA: The Folded Sky has closed, {P}. But look at the peak behind the observatory! Something up there is shining like a whole constellation.|I've unbolted the back door. The old Star Stair will take you to the top.");
   if (fl('vega')) return say(fl('rift_open') ? "VEGA: The observatory, {P}! The sky is open. Right, right, left, right!" : "VEGA: Meet me at the observatory. Whatever the Gloam are planning, they'll try it tonight.");
   await say("VEGA: Hm? Oh! A challenger. Sorry, I was counting. Four thousand and twelve... I'm Vega, Keeper of Starwatch.|My wildlings are made of starlight. They're very old, and very bright. Shall we?");
   const r = await fight({ trainer: { name: 'Keeper Vega', look: 'vega', team: [['lumote', 46], ['stormoth', 47], ['astrelle', 49]], lose: 'VEGA: A new star in the sky. Oh, wait. That was you.' }, bg: 'stars', music: 'boss', reward: 3800 });
@@ -6398,12 +6421,12 @@ async function obsEnter() {
 }
 async function useScope() {
   if (!fl('vega') || !fl('rift_open')) { if ((await ask('The great telescope points at the night sky. Look through it?', ['YES', 'NO'])) === 0) await starView(); return; }
-  if (fl('ch4') && (fl('orrerix_gone') || fl('orrerix_caught'))) {
-    if (!fl('sky_whole')) { setf('sky_whole'); await say("The telescope points at the spot where the sky once tore.|It's whole again... and something new is glittering right along the seam."); }
+  if (fl('ch4')) {
+    if (!fl('sky_whole')) { setf('sky_whole'); await say("The telescope points at the spot where the sky once tore.|It's whole again. The Folded Sky has closed for good.|But high on the peak behind the observatory, something is glittering. It looks almost like a temple."); }
     if ((await ask('Look through the telescope?', ['YES', 'NO'])) === 0) await starView();
     return;
   }
-  const r = await ask(fl('ch4') ? 'A faint fold of light still shimmers in the lens. Look through the telescope?' : 'The tear in the sky fills the lens. Look through the telescope?', ['YES', 'NO']);
+  const r = await ask('The tear in the sky fills the lens. Look through the telescope?', ['YES', 'NO']);
   if (r !== 0) return;
   Snd.sfx('warp'); await tween(600, t => World.wave = t * 5); await fade(1, 300, '#e8e0ff'); World.wave = null;
   World.load('rift', 9, 17, 'up'); await wait(200); await fade(0, 600); G.fade.c = '#000'; saveGame();
@@ -6506,21 +6529,27 @@ async function vesperFinale() {
   await say("Vesper throws the great lever. The Unlit Engine roars to life!|Its black hands spin backward, faster and faster. The hours begin to unwind!");
   await tween(1400, t => { World.wave = t * 3; World.tint = `rgba(150,105,50,${(t * 0.38).toFixed(2)})`; });
   // the rewind: the hours roll back... to Vesper's own worst one
-  await say("The Keep fades away around you. Wind. Rain. You're standing on a dark hillside in a storm.|A little girl with silver hair is lost in the rain, crying. A tiny Lumote glows beside her.");
-  const girl = spawn({ id: 'girl', look: 'vkid', alpha: 0.6, x: 6, y: 9, dir: 'right' }), lum = spawn({ id: 'lio', spr: 'lumote', alpha: 0.7, x: 8, y: 9, dir: 'down', glow: 40 });
-  await wait(600);
+  const vp = await vesperPast();
+  await say("The Keep fades away. Wind. Rain. A dark hillside in a storm, years and years ago.|A little girl with silver hair is lost in the rain, crying. A tiny Lumote glows beside her.");
   await say("VESPER: ...No. Not this hour. Anything but this one!");
-  await say("The little Lumote's light grows brighter... and brighter... until the whole hillside glows like morning.|The girl follows the light all the way home. And the Lumote's glow... slowly fades away.");
-  await tween(1600, t => lum.alpha = 0.7 * (1 - t * 0.85));
-  await say("VESPER: Lio... my Lumote. It burned out its own light to lead me home. Because I was its partner. Because of the bond.|I swore no wildling would ever have to do that again.");
-  await say("In the last flicker of its light, the little Lumote turns back to the girl.|It isn't afraid. It isn't sad. It's smiling.");
-  await tween(800, t => lum.alpha = 0.1 + t * 0.6);
+  vp.go('walk');
+  await say("The little Lumote's light grows brighter... and brighter...|...until the whole hillside glows like morning. Step by step, the girl follows it home.");
+  vp.go('dawn'); await wait(1800);
+  await say("At the village gate, the sun comes up. And the Lumote's glow flickers...|...and slowly fades away.");
+  await wait(1500);
+  await say("VESPER: Lio... my Lumote. It burned out its own light to lead me home.|Because I was its partner. Because of the bond.");
+  vp.go('grown'); await wait(3600);
+  await say("Years later, on a rainy street, a young woman puts out a lantern with her bare hand.|VESPER: I swore no wildling would ever have to do that again.");
+  vp.go('smile'); await wait(1400);
+  await say("But the hours keep turning back... to the very last flicker of Lio's light.|The little Lumote turns back to the girl. It isn't afraid. It isn't sad. It's smiling.");
   await say("VESPER: ...It was happy. It wasn't the lantern that made it stay.|It stayed because it wanted to.");
   await say("VESPER: ...Stop. STOP THE ENGINE!");
+  await vesperPastEnd(vp);
+  Snd.stop();
   if (q) await emote(q, '!');
   await say("Quill throws himself at the lever and wrenches it back!");
-  await tween(900, t => { girl.alpha = 0.6 * (1 - t); lum.alpha = 0.7 * (1 - t); World.wave = 3 * (1 - t); World.tint = `rgba(150,105,50,${(0.38 * (1 - t)).toFixed(2)})`; });
-  hide('girl'); hide('lio'); World.wave = null; World.tint = null; ENGINE = 0;
+  await tween(900, t => { World.wave = 3 * (1 - t); World.tint = `rgba(150,105,50,${(0.38 * (1 - t)).toFixed(2)})`; });
+  World.wave = null; World.tint = null; ENGINE = 0;
   Snd.sfx('super');
   if (a) a.chain = null; if (o) o.chain = null;
   await fade(0.8, 100, '#ffffff'); await fade(0, 500); G.fade.c = '#000';
@@ -6550,11 +6579,10 @@ async function ch4End() {
   await say("VESPER: ...Lantern-bearer. Thank you. For not letting me forget Lio.|Its light led me home once. I think, maybe, it just did it again.");
   await vanish('vesperE', 'quillE', 'mottE', 'vegaE');
   faceTo(ju, p); faceTo(p, ju);
-  await say("JUNO: We did it, {P}! The Gloam is finished. For real this time!|Aeonyx and Orrerix went home, I think. The Keeper of Hours back to its ruins, and the Keeper of Places to the Folded Sky.");
-  await say("JUNO: If you go to see them... be careful. If they faint, I don't think they'll ever come back. You'd have to catch them.|Vega said the telescope will still take you up to the Folded Sky. And the dial-stones in Hourwell should be ticking again!");
+  await say("JUNO: We did it, {P}! The Gloam is finished. For real this time!|Aeonyx went home to its ruins in Hourwell, I think. The dial-stones there should be ticking again!");
+  await say("JUNO: And Orrerix... the Folded Sky closed up behind it. Vega says there's an old stair behind the observatory, though.|She's been staring at something glittering on top of the peak all night. Maybe that's where it went?");
   hide('junoE');
   setf('ch4'); saveGame();
-  await scene(Banner, { ch: 4, crests: ['bram', 'nerys', 'tessa', 'soren', 'morrow', 'ocher', 'sunniva', 'vega'], text: 'The Unlit Engine is broken, Vesper has found her light, and the Gloam is no more! Aeonyx and Orrerix are waiting... Chapter 5 awaits!' });
 }
 async function junoEpilogue() {
   await say("JUNO: Eight crests, two legends, and one very weird clock. What a chapter, huh?|I'm going to go tell Ivy everything. Again. She's going to need a bigger notebook!");
@@ -6564,7 +6592,7 @@ async function junoEpilogue() {
 async function legendFight(id, lv, bg, flagC, flagG, lines) {
   const n = npc(id);
   await say(lines.meet);
-  const r = await ask(`If ${SPECIES[id].n} faints, it will fade from the world forever. Challenge ${SPECIES[id].n}?`, ['YES', 'NO']);
+  const r = await ask(`${SPECIES[id].n} gazes at you. A moment like this will only come once. Challenge ${SPECIES[id].n}?`, ['YES', 'NO']);
   if (r !== 0) return say(lines.wait);
   const res = await fight({ wild: mkMon(id, lv), bg, music: 'legend2', intro: lines.intro });
   if (res === 'caught') { hide(id); setf(flagC); saveGame(); return say(lines.caught); }
@@ -6587,7 +6615,7 @@ async function talkAeonyx() {
 async function talkOrrerix() {
   if (!fl('ch4')) return say("Orrerix drifts slowly through the air, the night sky rippling across its back.");
   return legendFight('orrerix', 50, 'stars', 'orrerix_caught', 'orrerix_gone', {
-    meet: "Orrerix swims slowly at the heart of the Folded Sky, the tiny worlds on its ring circling round it. The stars all around you seem to lean in closer.",
+    meet: "Orrerix swims slowly above the great orrery, the tiny worlds on its ring circling round it. Its song fills the whole temple, and the stars all around seem to lean in closer.",
     wait: 'Orrerix sings softly and keeps swimming, patient as the stars.',
     intro: 'Orrerix folded space around you!',
     caught: 'The lantern fills with tiny circling stars. The Keeper of Places has found its place: with you.',
@@ -6912,7 +6940,7 @@ Object.assign(MAPS, {
 /* ================= Rillmouth harbor: moored boats and the lighthouse beam ================= */
 function drawHarbor(c, cx, cy) {
   const b = t => Math.round(Math.sin(G.time * 1.7 + t) * 1);
-  boat(c, 19 * 16 - cx - 2, 6 * 16 - cy + 2 + b(0), '#d8603a', '#f6f1e6');
+  // (Ned's red skiff, the LAMPLIGHT, is drawn by boat.js wherever it's tied up)
   boat(c, 20 * 16 - cx + 4, 3 * 16 - cy + 6 + b(1.3), '#3f7fd0', '#f6f1e6');
   boat(c, 21 * 16 - cx, 10 * 16 - cy + 2 + b(2.1), '#f6f1e6', '#3f7fd0', '#f6efe0');
   boat(c, 3 * 16 - cx, -2 * 16 - cy + 6 + b(0.7), '#4fae46', '#f2c443', '#f2c443');
@@ -8443,7 +8471,6 @@ async function fameEnter() {
   setf('ch5'); saveGame();
   await fade(1, 600);
   const roll = scene(Credits); await fade(0, 500); await roll;
-  await scene(Banner, { ch: 5, crests: CRESTS.map(c => c.flag), text: 'You are the Lightbearer! Your team shines in the Hall of First Light. To be continued!' });
   await fameLeave();
 }
 async function fameLeave() {
@@ -8492,17 +8519,6 @@ class Credits {
     });
     if (this.rt > 1 && Math.floor(G.time * 2) % 2) textO('PRESS A', 60, 118, '#ffd58a', '#3a1f10');
   }
-}
-
-/* ---------- the trainer card remembers ---------- */
-{
-  const cd = Card.prototype.draw;
-  Card.prototype.draw = function () {
-    cd.call(this); if (!fl('ch5')) return;
-    // a Lightbearer's card turns gold, with the First Flame in the corner
-    card(12, 20, W - 24, 16, '#d8962a'); text('LIGHTBEARER', 20, 24, '#fff');
-    flameAt(ctx, W - 34, 26, Math.floor(G.time * 6), 0.7);
-  };
 }
 
 async function junoEnd() {
@@ -8849,7 +8865,7 @@ const mvId = mv => { if (!MV_ID.size) for (const [k, v] of Object.entries(MV)) M
 const snap = () => { const c = mk(W, H); c.getContext('2d').drawImage(buf, 0, 0); return c; };
 // screen overlays that run for a while: { t0, d, draw(t) }
 // top: drawn over everything (the HUD and text box too), for effects that take over the whole screen
-function overlay(b, d, draw, top = false) { (b.ov = b.ov || []).push({ t0: G.time, d: d / 1000, draw, top }); return wait(d); }
+function fxOverlay(b, d, draw, top = false) { (b.ov = b.ov || []).push({ t0: G.time, d: d / 1000, draw, top }); return wait(d); }
 Battle.prototype.drawOv = function (top) {
   this.ov = this.ov.filter(o => { const t = (G.time - o.t0) / o.d; if (t >= 1) return false; if (o.top === top) o.draw(Math.max(0, t)); return true; });
 };
@@ -8866,7 +8882,7 @@ const SIG_FX = {
     tones([[520, 0, 0.5, 0.5], [260, 0.05, 0.9, 2], [390, 0.35, 0.6, 0.4]], 'sine', 0.12); Snd.sfx('ghost');
     // the screen creases into an accordion like a sheet of paper, squeezes shut, then springs open
     const img = snap(), n = 8, sw = W / n, stars = Array.from({ length: 40 }, (_, i) => [hash(i, 1, 7) * W, hash(i, 2, 7) * H]);
-    await overlay(b, 1300, t => {
+    await fxOverlay(b, 1300, t => {
       const f = Math.sin(Math.min(1, t * 1.2) * Math.PI), w = sw * (1 - 0.8 * f), x0 = (W - w * n) / 2, lift = f * 10;
       ctx.fillStyle = '#0c0626'; ctx.fillRect(0, 0, W, H);
       for (const [x, y] of stars) star4(ctx, x, y, 0, '#8a7ac8');
@@ -8885,7 +8901,7 @@ const SIG_FX = {
   // Veilux: panes of mirror glass circle it, then lock into place
   async mirrorveil(b, side, from) {
     tones([[1568, 0, 0.12], [2093, 0.08, 0.12], [2637, 0.16, 0.3]], 'sine', 0.07);
-    await overlay(b, 900, t => {
+    await fxOverlay(b, 900, t => {
       for (let i = 0; i < 6; i++) {
         const a = i * Math.PI / 3 + t * 5 * (1 - t * 0.6), r = 26 - t * 6, x = from[0] + Math.cos(a) * r, y = from[1] - 6 + Math.sin(a) * r * 0.55;
         ctx.fillStyle = '#1d1626'; ctx.fillRect(Math.round(x) - 4, Math.round(y) - 6, 9, 13);
@@ -8899,7 +8915,7 @@ const SIG_FX = {
   // Lumidrake: a roaring beam of starlight
   async starbreath(b, side, from, to) {
     Snd.sfx('dragon'); tones([[880, 0.1, 0.6, 1.5], [1320, 0.2, 0.5, 1.5]], 'square', 0.05);
-    await overlay(b, 1000, t => {
+    await fxOverlay(b, 1000, t => {
       const grow = Math.min(1, t * 3), fade = t > 0.75 ? 1 - (t - 0.75) * 4 : 1, x1 = from[0] + (to[0] - from[0]) * grow, y1 = from[1] - 8 + (to[1] - from[1] + 8) * grow;
       for (const [w, col] of [[9, '#2a2a8a'], [7, '#4a56d6'], [4, '#8af0e0'], [2, '#ffffff']]) {
         ctx.strokeStyle = col; ctx.globalAlpha = fade; ctx.lineWidth = w * (0.8 + Math.sin(t * 60) * 0.2); ctx.beginPath(); ctx.moveTo(from[0], from[1] - 8); ctx.lineTo(x1, y1); ctx.stroke();
@@ -8914,7 +8930,7 @@ const SIG_FX = {
   async wildgrowth(b, side, from, to) {
     Snd.sfx('leaf'); Snd.sfx('ground');
     const vines = Array.from({ length: 7 }, (_, i) => ({ x: to[0] - 24 + i * 8 + (Math.random() - 0.5) * 4, h: 34 + Math.random() * 22, ph: Math.random() * 6 }));
-    await overlay(b, 1100, t => {
+    await fxOverlay(b, 1100, t => {
       const g = Math.min(1, t * 1.6);
       for (const v of vines) {
         const top = to[1] + 26 - v.h * g;
@@ -8929,7 +8945,7 @@ const SIG_FX = {
   // Aeonyx: a great clock face appears and its hands spin backwards
   async rewind(b, side, from) {
     tones([[1046, 0, 0.1], [988, 0.12, 0.1], [880, 0.24, 0.1], [784, 0.36, 0.1], [698, 0.48, 0.1], [659, 0.6, 0.3]], 'triangle', 0.08);
-    await overlay(b, 1100, t => {
+    await fxOverlay(b, 1100, t => {
       ctx.fillStyle = `rgba(255,220,140,${0.25 * Math.sin(t * Math.PI)})`; ctx.fillRect(0, 0, W, H);
       const cx = from[0], cy = from[1] - 10, r = 26;
       ctx.globalAlpha = Math.sin(t * Math.PI); ctx.strokeStyle = '#e8b84a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
@@ -8945,7 +8961,7 @@ const SIG_FX = {
   // Aeonyx: everything stops. The colour drains out, a clock strikes, and the moment breaks
   async stillhour(b, side, from, to) {
     tones([[784, 0, 0.6], [784, 0.7, 0.6]], 'sine', 0.12);
-    await overlay(b, 1300, t => {
+    await fxOverlay(b, 1300, t => {
       const img = ctx.getImageData(0, 0, W, H), d = img.data, k = Math.min(1, t * 3);
       for (let i = 0; i < d.length; i += 4) { const g = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; d[i] = d[i] + (g * 0.85 - d[i]) * k; d[i + 1] = d[i + 1] + (g * 0.92 - d[i + 1]) * k; d[i + 2] = d[i + 2] + (g * 1.1 - d[i + 2]) * k; }
       ctx.putImageData(img, 0, 0);
@@ -8964,7 +8980,7 @@ const SIG_FX = {
   async riftrend(b, side, from, to) {
     tones([[110, 0, 1, 3], [164, 0.1, 0.9, 2.5]], 'sawtooth', 0.06); Snd.sfx('ghost');
     const pts = Array.from({ length: 9 }, (_, i) => [to[0] - 40 + i * 10, to[1] - 2 + (i % 2 ? -6 : 6) * (0.5 + Math.random() * 0.5)]);
-    await overlay(b, 1100, t => {
+    await fxOverlay(b, 1100, t => {
       const open = t < 0.7 ? Math.sin(t / 0.7 * Math.PI / 2) : 1 - (t - 0.7) / 0.3;
       ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
       for (const [x, y] of pts) ctx.lineTo(x, y - 14 * open);
@@ -8980,7 +8996,7 @@ const SIG_FX = {
   // Dialtle / Solistoise: a great stone sundial slams down from the sky
   async dialslam(b, side, from, to) {
     tones([[300, 0, 0.5, 0.4]], 'triangle', 0.15);
-    await overlay(b, 620, t => {
+    await fxOverlay(b, 620, t => {
       const y = -30 + (to[1] - 4 + 30) * Math.min(1, t * t * 1.6), cx = to[0];
       ctx.fillStyle = '#2a1f2a'; ctx.beginPath(); ctx.ellipse(cx, y, 24, 9, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#d8b478'; ctx.beginPath(); ctx.ellipse(cx, y - 1, 22, 7.5, 0, 0, 7); ctx.fill();
@@ -8994,7 +9010,7 @@ const SIG_FX = {
   // Conifur: a whole pine tree topples onto the target
   async timberfall(b, side, from, to) {
     Snd.sfx('leaf');
-    await overlay(b, 700, t => {
+    await fxOverlay(b, 700, t => {
       const a = -Math.min(1, t * t * 1.5) * 1.25, bx = to[0] + 28, by = to[1] + 24;
       ctx.save(); ctx.translate(bx, by); ctx.rotate(a);
       ctx.fillStyle = '#2a1f2a'; ctx.fillRect(-3, -60, 7, 60); ctx.fillStyle = '#8a5a34'; ctx.fillRect(-2, -60, 5, 60);
@@ -9009,7 +9025,7 @@ const SIG_FX = {
     Snd.sfx('iron'); tones([[600, 0, 0.5, 2], [900, 0.1, 0.4, 2]], 'square', 0.05);
     await b.lunge(side);
     const dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-    await overlay(b, 650, t => {
+    await fxOverlay(b, 650, t => {
       const u = Math.min(1, t * 1.5), hx0 = from[0] + dx * u, hy0 = from[1] - 6 + (dy + 6) * u;
       for (let k = 12; k >= 0; k--) {
         const r = 1 + k * 0.75, cx = hx0 - ux * k * 2.2, cy = hy0 - uy * k * 2.2;
@@ -9023,7 +9039,7 @@ const SIG_FX = {
   // Clankit / Bellwether: the toll of a great bell, in rings of sound
   async belltoll(b, side, from, to) {
     tones([[392, 0, 1.2], [784, 0, 0.9], [1175, 0.02, 0.6]], 'sine', 0.12);
-    await overlay(b, 900, t => {
+    await fxOverlay(b, 900, t => {
       const sw2 = Math.sin(t * 18) * 0.35 * (1 - t), bx = from[0], by = from[1] - 34;
       ctx.save(); ctx.translate(bx, by); ctx.rotate(sw2); ctx.globalAlpha = t > 0.8 ? (1 - t) * 5 : 1;
       ctx.fillStyle = '#2a1f2a'; ctx.beginPath(); ctx.moveTo(-8, 12); ctx.quadraticCurveTo(-8, -2, 0, -3); ctx.quadraticCurveTo(8, -2, 8, 12); ctx.closePath(); ctx.fill(); ctx.fillRect(-10, 11, 21, 3);
@@ -9038,7 +9054,7 @@ const SIG_FX = {
   async basaltcrush(b, side, from, to) {
     Snd.sfx('ground'); Snd.sfx('ember');
     const cols = Array.from({ length: 6 }, (_, i) => ({ x: to[0] - 25 + i * 10, h: 22 + ((i * 7) % 4) * 8, d: i * 0.06 }));
-    await overlay(b, 900, t => {
+    await fxOverlay(b, 900, t => {
       ctx.fillStyle = `rgba(255,110,40,${0.5 * Math.sin(t * Math.PI)})`; ctx.fillRect(to[0] - 34, to[1] + 22, 68, 6);
       for (const c of cols) { const g = Math.max(0, Math.min(1, (t - c.d) * 4)), h = c.h * g, y = to[1] + 26 - h; ctx.fillStyle = '#1d1626'; ctx.fillRect(c.x - 5, y - 1, 10, h + 1); ctx.fillStyle = '#3a3a4a'; ctx.fillRect(c.x - 4, y, 8, h); ctx.fillStyle = '#5a5a6e'; ctx.fillRect(c.x - 4, y, 3, h); ctx.fillStyle = '#ff8a3a'; ctx.fillRect(c.x - 4, y, 8, 1); }
     });
@@ -9048,7 +9064,7 @@ const SIG_FX = {
   // Wickfly / Lampyra: a cloud of firefly lights loops through the air and swarms the target
   async lightswarm(b, side, from, to) {
     tones([[1760, 0, 0.08], [2093, 0.1, 0.08], [1760, 0.2, 0.08], [2349, 0.3, 0.1]], 'square', 0.03);
-    await overlay(b, 1000, t => {
+    await fxOverlay(b, 1000, t => {
       for (let i = 0; i < 16; i++) { const u = Math.min(1, Math.max(0, t * 1.3 - i * 0.02)), a = i * 0.7 + t * 9; const x = from[0] + (to[0] - from[0]) * u + Math.cos(a) * 14 * (1 - u * 0.6), y = from[1] + (to[1] - from[1]) * u + Math.sin(a) * 10 * (1 - u * 0.6) - Math.sin(u * Math.PI) * 24; ctx.fillStyle = 'rgba(255,240,150,.35)'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 4, 4); ctx.fillStyle = i % 3 ? '#fff3a0' : '#c8ff8a'; ctx.fillRect(Math.round(x), Math.round(y), 2, 2); }
     });
     b.burst(to, ['#fff3a0', '#c8ff8a', '#ffffff'], 18, 60);
@@ -9763,7 +9779,7 @@ for (let b = 0; b < 9; b++) {
   for (let s = 0; s < 9; s++) { a += (hash(b, s + 2, 61) - 0.5) * 1.1; const L = 6 + hash(b, s + 20, 61) * 7; x += Math.cos(a) * L; y += Math.sin(a) * L * 0.6; pts.push([x, y]); }
   CRACKS.push(pts);
 }
-function drawCracks(c, k, t) {
+function drawSkyCracks(c, k, t) {
   if (k <= 0) return;
   c.save(); c.lineCap = 'round';
   for (const [pass, col, lw] of [[0, 'rgba(160,110,255,.55)', 3], [1, '#ffffff', 1]]) {
@@ -9816,7 +9832,7 @@ class SkyTear {
     ctx.strokeStyle = `rgba(255,220,140,${(0.35 * Math.min(1, this.align * 1.5)).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath();
     LANTERN_STARS.forEach(([x, y], i) => { if (i < lit) i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
     LANTERN_STARS.forEach(([x, y], i) => star4(ctx, x, y, i < lit ? 2 + (Math.sin(t * 5 + i) > 0.6 ? 1 : 0) : 1, i < lit ? '#fff3c0' : '#8a88c8'));
-    drawCracks(ctx, this.crack, t);
+    drawSkyCracks(ctx, this.crack, t);
     drawTear(ctx, 88, 44, 160, 24, this.open, t, 3);
     // stars and dust pulled up into the tear
     if (this.open > 0.2) {
@@ -9877,7 +9893,7 @@ function tornSky(c, cx) {
   const k = t / 2.1, n = Math.floor(k), a = k - n;
   if (a < 0.35) { const x0 = 20 + hash(n, 1, 43) * (W - 40), q = a / 0.35; for (let j = 0; j < 9; j++) { c.fillStyle = j ? `rgba(220,190,255,${((1 - j / 9) * (1 - q)).toFixed(2)})` : '#ffffff'; c.fillRect(Math.round(x0 - q * 20 + j * 2), Math.round(20 + q * 90 - j * 4), 2, 2); } }
   // the tear itself, hanging over the town
-  c.save(); c.translate(off, -20); drawCracks(c, 1, t); c.restore();
+  c.save(); c.translate(off, -20); drawSkyCracks(c, 1, t); c.restore();
   drawTear(c, 88 + off, 22, 236, 16, 1, t, 7);
 }
 {
@@ -10097,6 +10113,1502 @@ async function starView() {
   tones([[523, 0.1, 0.8], [784, 0.3, 0.8], [1046, 0.5, 1.2]], 'sine', 0.05);
   await fade(0, 500); await fin;
   await fade(1, 300); pop(sv); await fade(0, 400);
+}
+
+</script>
+<script>
+'use strict';
+/* ================= Sloane: the rival who took the third lantern ================= */
+// A loner from Cinderwick, a hill town whose beacon the Gloam snuffed out. She takes the lantern nobody picked,
+// fights the Gloam her own way, and crosses paths with you five times on the road.
+const THIRD_OF = { emberkit: 'sprigling', puddlop: 'emberkit', sprigling: 'puddlop' };
+const slLine = () => { const t = THIRD_OF[S.starter] || 'sprigling', a = SPECIES[t].evo[1], b = SPECIES[a].evo[1]; return [t, a, b]; };
+Object.assign(LOOKS, { sloane: npcLook('#a8303e', '#6a1a28', 'a', { top: 'jacket_night', bottom: 'pants_black' }) });
+Object.assign(SONGS, {
+  // her theme: E minor, driving and a little reckless
+  sloane: { bpm: 152, ch: [
+    { v: 0.05, s: 'E5 . G5 . B5 . A5 G5 | F#5 . D5 . E5 . . . | E5 . G5 . B5 . D6 . | C6 . B5 . A5 . F#5 . | G5 . E5 . C5 . E5 G5 | F#5 . D5 . B4 . D5 F#5 | E5 . G5 B5 E6 . D6 B5 | C6 . A5 . B5 . . .' },
+    { w: 'triangle', v: 0.17, s: 'E2 E2 E3 E2 E2 E2 E3 E2 | D2 D2 D3 D2 D2 D2 D3 D2 | C2 C2 C3 C2 C2 C2 C3 C2 | B1 B1 B2 B1 D2 D2 D3 D2 | C2 C2 C3 C2 C2 C2 C3 C2 | D2 D2 D3 D2 D2 D2 D3 D2 | E2 E2 E3 E2 G2 G2 G3 G2 | A1 A1 A2 A1 B1 B1 B2 B1' }] }
+});
+function slFight(team, lose) {
+  return fight({ trainer: { name: 'Sloane', look: 'sloane', team, lose }, music: 'sloane', bg: World.map.bg || 'field', reward: team[team.length - 1][1] * 45 });
+}
+// players who left Hollowbrook before she showed up meet her properly the first time
+async function slMeet() {
+  if (fl('sl_met')) return;
+  setf('sl_met');
+  if (!fl('sl0')) { setf('sl0'); await say(`SLOANE: You're Ivy's errand kid, right? Sloane. I'm the one who walked off with the lantern nobody picked from her table.|Yeah, that one. ${SPECIES[slLine()[0]].n}. It's mine now. We get along fine.`); }
+}
+
+/* ---------- Hollowbrook: the lantern nobody picked ---------- */
+async function sloaneTheft() {
+  if (fl('sl0')) return;
+  const [t] = slLine(), lx = { emberkit: 5, puddlop: 6, sprigling: 7 }[t], iv = npc('ivy');
+  Snd.sfx('door'); await wait(300);
+  const s = spawn({ id: 'sloane', look: 'sloane', x: 6, y: 8, dir: 'up' });
+  Snd.play('sloane');
+  await walkTo(s, 8, 8); await walkTo(s, 8, 4); await walkTo(s, lx, 4); s.dir = 'up'; await wait(300);
+  await say("IVY: Oh! Good morning. Can I help you with something?");
+  await say("???: Nope.");
+  setf('sl0'); Snd.sfx('pop'); await wait(200);
+  await say(`The girl lifts the last lantern off the table. ${SPECIES[t].n} blinks out at her.`);
+  await say("IVY: Excuse me! Those lanterns are for Hollowbrook's new tamers!");
+  faceTo(s, iv); await say("???: It's been sitting there all morning. Nobody picked it.");
+  faceTo(s, World.p); await emote(World.p, '!');
+  await say("???: So I'm picking it.|...What? You two got one. Don't look at me like I kicked your wildling.");
+  await walkTo(s, 8, 4); await walkTo(s, 8, 8); await walkTo(s, 6, 8); Snd.sfx('door'); hide('sloane');
+  Snd.play(World.map.music);
+  faceTo(World.p, iv); faceTo(iv, World.p);
+  await say("IVY: ...Well! I never.|{P}, if you run into that girl on your travels, keep an eye on her. And on that little one.");
+}
+{
+  const p0 = pickStarter;
+  pickStarter = async sp => fl('starter') && fl('sl0') && sp === THIRD_OF[S.starter] ? say('The third lantern is gone. Only a ring of dust marks where it sat.') : p0(sp);
+  const L = MAPS.lodge, d0 = L.draw;
+  L.draw = (c, cx, cy) => {
+    if (d0) d0(c, cx, cy);
+    if (!fl('sl0') || !S.starter) return;
+    const x = { emberkit: 5, puddlop: 6, sprigling: 7 }[THIRD_OF[S.starter]];
+    tableT(c, x * 16 - cx, 3 * 16 - cy, nbOf(L, x, 3, 't123'));
+  };
+}
+
+/* ---------- 1. Rillmouth docks ---------- */
+async function slOne() {
+  if (fl('sl1') || !fl('nerys')) return;
+  const s = npc('sloane'); if (!s) return;
+  World.p.moving = false; Snd.play('sloane'); await emote(s, '!'); await approach(s);
+  await say("SLOANE: Hey. Errand kid.");
+  await slMeet();
+  await say("SLOANE: Heard you beat the Keeper here. Big deal.|Crests are just shiny proof that somebody else said you're allowed.");
+  await say("SLOANE: I don't need permission. Let's see whose way works.");
+  const [, a] = slLine();
+  const r = await slFight([['dimwick', 15], ['kitefin', 15], [a, 17]], "SLOANE: ...Tch. Lucky.");
+  if (r !== 'win') return;
+  setf('sl1');
+  await say(`SLOANE: Don't get cocky. ${SPECIES[a].n} and I are just getting started.|...It eats like crazy, by the way. Nobody told me that.`);
+  s.dir = 'right'; await walkTo(s, 23, 15); hide('sloane');
+  Snd.play(World.map.music);
+}
+MAPS.rillmouth.npcs.push({ id: 'sloane', look: 'sloane', x: 22, y: 15, dir: 'left', cond: () => fl('nerys') && !fl('sl1'), talk: () => slOne() });
+MAPS.rillmouth.triggers = (MAPS.rillmouth.triggers || []).concat([19, 20, 21].map(x => ({ x, y: 15, run: () => slOne() })));
+
+/* ---------- 2. Skyreach Trail ---------- */
+async function slTwo() {
+  if (fl('sl2') || !fl('tessa')) return;
+  const s = npc('sloane'); if (!s) return;
+  World.p.moving = false; Snd.play('sloane'); await emote(s, '!'); await approach(s);
+  await slMeet();
+  await say("SLOANE: So you really went into the Lantern Works. Against the Gloam.|...Huh. Didn't think Ivy's errand kid had it in them.");
+  await say("SLOANE: I was in there too, you know. Got there first. Half those grunts you fought were already worn out.|You're welcome.");
+  await say("SLOANE: The Gloam snuffed out my hometown's beacon three years ago. Cinderwick, up in the hills.|No light, no travelers. One by one, everybody left.");
+  await say("SLOANE: My gran was the lamplighter. They took her lantern too.|So no, I'm not doing this for a crest. Battle me. I need to know if I'm strong enough yet.");
+  const [, a] = slLine();
+  const r = await slFight([['dimwick', 23], ['skyray', 23], ['excavole', 23], [a, 25]], "SLOANE: ...Not yet, then.");
+  if (r !== 'win') return;
+  setf('sl2');
+  await say("SLOANE: Don't follow me. I work alone.");
+  await walkTo(s, s.x, 3); await walkTo(s, 11, 3); await walkTo(s, 11, 1); hide('sloane');
+  Snd.play(World.map.music);
+}
+MAPS.skyreach.npcs.push({ id: 'sloane', look: 'sloane', x: 16, y: 4, dir: 'down', cond: () => fl('tessa') && !fl('sl2'), talk: () => slTwo() });
+MAPS.skyreach.triggers = (MAPS.skyreach.triggers || []).concat([13, 14, 15, 16, 17].map(x => ({ x, y: 6, run: () => slTwo() })));
+
+/* ---------- 3. Sandmere: a grunt in a corner ---------- */
+// right after the Dune Crest. The grunt she has cornered gives up where the jars are filled, and the password.
+const slThreeOn = () => fl('ocher') && !fl('sl3') && !fl('den') && !fl('sh_in');
+async function slThree() {
+  if (!slThreeOn()) return;
+  const s = npc('sloane'), g = npc('slg'); if (!s) return;
+  World.p.moving = false; Snd.stop();
+  await say("Shouting, up the alley by the boutique! A Gloam grunt is backed against the wall. Someone has him cornered.");
+  await say("SLOANE: Last chance. Where do they fill the jars?");
+  await say("GRUNT: I-I don't know! I just carry them! Nobody tells me anything!");
+  await say("SLOANE: Then maybe your lantern goes down the town well. You can go fishing for it.");
+  await emote(World.p, '!'); Snd.play('sloane');
+  s.dir = 'down'; await emote(s, '...');
+  await approach(s);
+  await slMeet();
+  await say("SLOANE: Stay out of this, errand kid. He's Gloam. He'll snuff out the next town he walks into.");
+  await say("GRUNT: Kid! Kid, please, help me out here!");
+  await say("SLOANE: ...Fine. You want him? Go through me.");
+  const [, , b] = slLine();
+  const r = await slFight([['skyray', 34], ['shadewick', 34], ['excavole', 34], [b, 36]], "SLOANE: ...Seriously?");
+  if (r !== 'win') return;
+  setf('sl3');
+  if (g) {
+    faceTo(g, World.p);
+    await say("GRUNT: Th-thank you! Okay, okay, I'll talk!|The jars get filled under the old smelter in Coppervale. Foundry Row, on the west side!");
+    await say("GRUNT: Knock on the iron door and say 'the dark remembers.' They'll let you right in.|And I'm done. I quit! Tell the Foreman I quit!");
+    setf('den_pw');
+    await walkTo(g, g.x, 8); await walkTo(g, 22, 8); hide('slg');
+  }
+  await say("SLOANE: You let him go. He'll just snuff out another town.|...Whatever. Maybe I wasn't actually going to throw it.");
+  await say("SLOANE: Coppervale. Right under the Spark Keeper's nose.|Go knock on their front door, errand kid. I've got my own way in.");
+  await walkTo(s, s.x, 8); await walkTo(s, 3, 8); hide('sloane');
+  Snd.play(World.map.music);
+}
+MAPS.sandmere.npcs.push(
+  { id: 'sloane', look: 'sloane', x: 13, y: 5, dir: 'up', cond: slThreeOn, talk: () => slThree() },
+  { id: 'slg', look: 'grunt', x: 13, y: 4, dir: 'down', cond: slThreeOn, talk: () => slThree() });
+MAPS.sandmere.triggers = (MAPS.sandmere.triggers || []).concat(range(3, 20).map(x => ({ x, y: 8, run: () => slThree() })), [[11, 1], [12, 1], [11, 5], [12, 5]].map(([x, y]) => ({ x, y, run: () => slThree() })));
+
+/* ---------- 4. Hourwell: going after a legend ---------- */
+async function slFour() {
+  if (fl('sl4') || !fl('sunniva') || fl('aeonyx_taken')) return;
+  const s = npc('sloane'); if (!s) return;
+  World.p.moving = false; Snd.play('sloane'); await emote(s, '!'); await approach(s);
+  await slMeet();
+  await say("SLOANE: Took you long enough. The Keeper of Time is somewhere under those ruins.|If the Gloam want it, I'm getting to it first. Chain it, hide it, whatever it takes.");
+  await emote(World.p, '...');
+  await say("SLOANE: Don't look at me like that. If I have it, Vesper doesn't. Simple.|...Fine. Beat me, and I'll leave it to you. You're better at the whole 'gentle' thing anyway.");
+  const [, , b] = slLine();
+  const r = await slFight([['skyray', 43], ['wraithound', 43], ['shadewick', 44], ['excavole', 44], [b, 46]], "SLOANE: ...Yeah. Okay.");
+  if (r !== 'win') return;
+  setf('sl4');
+  await say("SLOANE: Chaining a legend just to keep it from somebody else... I'd be no better than her.|Go. I'll watch the road in case more hoods show up.");
+  await walkTo(s, 14, 6); s.dir = 'left';
+  Snd.play(World.map.music);
+}
+MAPS.hourwell.npcs.push({ id: 'sloane', look: 'sloane', x: 14, y: 6, dir: 'left', cond: () => fl('sunniva') && !fl('aeonyx_taken'),
+  talk: async () => fl('sl4') ? say("SLOANE: Go on, the ruins are that way. I've got the road.|...And if you see a guy in a hooded coat, hit him once for me.") : slFour() });
+MAPS.hourwell.triggers = (MAPS.hourwell.triggers || []).concat([[11, 6], [12, 6], [11, 3], [12, 3]].map(([x, y]) => ({ x, y, run: () => slFour() })));
+
+/* ---------- 5. The Crestway: one more, no holding back ---------- */
+async function slFive() {
+  if (fl('sl5') || !fl('ch4')) return;
+  const s = npc('sloane'); if (!s) return;
+  World.p.moving = false; Snd.play('sloane'); await emote(s, '!'); await approach(s);
+  await say("SLOANE: Hey, errand kid. ...Fine. {P}.");
+  await slMeet();
+  await say("SLOANE: I found it. In the Gloam Keep, after you dealt with Vesper. A whole room full of snuffed lanterns.|Gran's was on the top shelf.");
+  await say("SLOANE: I'm taking it home. Cinderwick's beacon has been dark long enough.|But first: one more battle. No holding back this time. Not from either of us.");
+  const [, , b] = slLine();
+  const r = await slFight([['skyray', 52], ['wraithound', 52], ['shadewick', 53], ['excavole', 52], ['solarisk', 53], [b, 55]], "SLOANE: ...Yeah. You're the real deal.");
+  if (r !== 'win') return;
+  setf('sl5');
+  await say("SLOANE: When the beacon's lit, come visit. I'll even say please.|...Don't tell anyone I said that.");
+  await walkTo(s, 13, 4); await walkTo(s, 20, 4); await walkTo(s, 20, 9); hide('sloane');
+  Snd.play(World.map.music);
+}
+MAPS.crestway.npcs.push({ id: 'sloane', look: 'sloane', x: 13, y: 2, dir: 'left', cond: () => fl('ch4') && !fl('sl5'), talk: () => slFive() });
+MAPS.crestway.triggers = (MAPS.crestway.triggers || []).concat([[12, 3], [12, 2]].map(([x, y]) => ({ x, y, run: () => slFive() })));
+
+</script>
+<script>
+'use strict';
+/* ================= Coppervale, the big city =================
+   The old town gains a whole west side: the Heights (clock tower plaza, market, café, park), Foundry Row
+   (warehouses and the Old Smelter) and the canal docks. Under the smelter the Gloam fill their jars with
+   stolen lantern light for Veilmere. After the Dune Crest, Ocher sends you to raid it before the shrine. */
+Object.assign(SONGS, {
+  // the city's own tune: bright and busy, with a walking bass
+  city: { bpm: 116, ch: [
+    { v: 0.05, s: 'C5 . E5 G5 . E5 A5 G5 | F5 . D5 . G5 . . . | E5 . G5 C6 . B5 A5 G5 | A5 . F5 . D5 . . . | C5 . E5 G5 . E5 A5 G5 | F5 . A5 . C6 . A5 . | G5 F5 E5 D5 C5 . E5 . | D5 . . . C5 . . -' },
+    { w: 'triangle', v: 0.16, s: 'C3 . G2 . C3 . G2 . | D3 . A2 . G2 . B2 . | C3 . G2 . E3 . G2 . | F2 . C3 . D3 . . . | C3 . G2 . C3 . G2 . | F2 . C3 . A2 . C3 . | G2 . D3 . G2 . B2 . | G2 . D3 . C3 . . .' }] }
+});
+Object.assign(LOOKS, { grist: { h: '#b8b0a0', H: '#7a7266', c: '#4a3a5e', C: '#30243e', p: '#2a2238', sk: 'b', fit: { glasses: 'shades_black' } } });
+
+/* ---------- the old town opens up to the west ---------- */
+{
+  const C = MAPS.coppervale, set = (y, x, s) => { C.rows[y] = C.rows[y].slice(0, x) + s + C.rows[y].slice(x + s.length); };
+  C.music = 'city';
+  set(6, 2, 'l'); set(7, 0, '==='); set(14, 0, '===');
+  for (let y = 8; y <= 13; y++) set(y, 0, '..');
+  for (let y = 7; y <= 14; y++) C.warps.push({ x: 0, y, to: 'cvwest', tx: 24, ty: y + 15, dir: 'left' });
+}
+
+/* ---------- the west side ---------- */
+const CVW_B = [
+  { x: 1, y: 1, w: 5, h: 4, kind: 'house', roof: '#8a6a9a', door: [3, 4], locked: "The Brasswell family's house. A wind chime made of old lantern parts tinkles by the door." },
+  { x: 1, y: 6, w: 5, h: 4, kind: 'house', roof: '#c8783a', door: [3, 9], to: ['gearcafe', 4, 7] },
+  { x: 19, y: 1, w: 5, h: 4, kind: 'house', roof: '#5a7aa8', door: [21, 4], locked: "A note on the door: 'Out walking the Thumphares. Back soon!'" },
+  { x: 10, y: 14, w: 5, h: 4, kind: 'house', roof: '#6a6a78', door: [12, 17], locked: 'COPPERVALE FREIGHT CO.|Closed for inventory. (Again.)' },
+  { x: 16, y: 14, w: 4, h: 4, kind: 'house', roof: '#7a5a4a', door: [17, 17], locked: 'GLASSWORKS STOREROOM.|Stacks of lantern glass glint through the window.' },
+  { x: 1, y: 24, w: 5, h: 4, kind: 'house', roof: '#3f7fa8', door: [3, 27], locked: "OLD MARRA'S NET SHED.|Nets, floats and one very sleepy Shellsnap." }];
+MAPS.cvwest = {
+  name: 'Coppervale', music: 'city', border: 'T', bg: 'field',
+  rows: paint(26, 34, '.', [
+    ['T', 0, 0, 1, 34], ['^', 0, 0, 26, 1], ['^', 24, 0, 2, 15], ['T', 24, 15, 2, 7], ['T', 24, 30, 2, 1],
+    ['=', 7, 1, 2, 29], ['=', 1, 12, 23, 1], ['=', 1, 22, 25, 1], ['=', 1, 29, 25, 1], ['=', 21, 13, 2, 16],
+    ['F', 9, 5, 10, 7], ['F', 1, 30, 21, 1],
+    ['~', 0, 31, 22, 3], ['T', 22, 30, 4, 4], ['+', 4, 31, 2, 2],
+    // painted set pieces stand on these: clock tower, fountain, market stalls, smelter, station, crates, the hatch
+    ['Q', 12, 1, 4, 4], ['Q', 13, 8, 2, 2], ['Q', 10, 7, 2, 1], ['Q', 16, 7, 2, 1], ['Q', 10, 10, 2, 1], ['Q', 16, 10, 2, 1],
+    ['Q', 1, 13, 6, 7], ['Q', 10, 23, 8, 5], ['Q', 11, 19, 2, 1], ['Q', 14, 20, 1, 1], ['Q', 16, 30, 1, 1],
+    ['l', 9, 4], ['l', 18, 4], ['l', 6, 11], ['l', 9, 13], ['l', 20, 13], ['l', 6, 21], ['l', 10, 21], ['l', 20, 21], ['l', 6, 28], ['l', 8, 30], ['l', 13, 30], ['l', 19, 30],
+    ['T', 20, 7], ['T', 23, 7], ['T', 19, 10], ['T', 23, 11],
+    ['*', 10, 2], ['*', 11, 3], ['*', 16, 2], ['*', 17, 3], ['*', 19, 6], ['*', 22, 6], ['*', 20, 9], ['*', 22, 10], ['*', 2, 11], ['*', 19, 24], ['*', 20, 26], ['*', 2, 21],
+    [',', 4, 5], [',', 9, 15], [',', 23, 5], [',', 15, 21], [',', 23, 27], [',', 18, 26],
+    ['S', 6, 4], ['S', 6, 8], ['S', 9, 21], ['S', 18, 27], ['S', 2, 30]], CVW_B),
+  buildings: CVW_B,
+  lit: () => fl('works'), dim: () => !fl('works'),
+  warps: range(22, 29).map(y => ({ x: 25, y, to: 'coppervale', tx: 1, ty: y - 15, dir: 'right' })),
+  paint: c => paintCopperWest(c),
+  draw: (c, cx, cy) => drawCopperWest(c, cx, cy),
+  signs: {
+    '6,4': 'COPPERVALE: THE HEIGHTS|Clock Tower Plaza, the Gearbox Café and Gearwheel Park.',
+    '6,8': "THE GEARBOX CAFÉ|Cocoa for tamers, cream for wildlings. Everybody leaves warm!",
+    '9,21': 'FOUNDRY ROW|Where Coppervale was forged. Mind the carts!',
+    '18,27': 'COPPERVALE STATION|Coast Line: SERVICE SUSPENDED while the tracks are repaired.',
+    '2,30': 'COPPER CANAL|Runs from the spring all the way out to the open sea.'
+  },
+  use: {
+    '3,19': () => smelterDoor(), '4,19': () => smelterDoor(),
+    '13,27': () => say('The station doors are locked.|Through the glass you can see a ticket board. Every line reads: DELAYED.'), '14,27': () => say('The station doors are locked.|Through the glass you can see a ticket board. Every line reads: DELAYED.'),
+    '16,30': () => say(fl('den') ? 'A heavy iron hatch in the dock. It leads back down into the old smelter vault.' : 'A heavy iron hatch in the dock. It is bolted tight from below.'),
+    '12,4': () => clockTower(), '13,4': () => clockTower(), '14,4': () => clockTower(), '15,4': () => clockTower()
+  },
+  items: [{ x: 23, y: 9, item: 'bigtonic', n: 2, flag: 'i_cw1' }, { x: 5, y: 32, item: 'starlantern', n: 2, flag: 'i_cw2' }, { x: 23, y: 28, item: 'leaf', n: 1, flag: 'i_cw3' }],
+  npcs: [
+    { id: 'cw_clock', look: 'man', x: 11, y: 6, dir: 'down', wander: true, talk: async () => say("The clock tower was built before the Lantern Works!|Keeper Tessa's grandpa used to climb up and wind it every single morning.") },
+    { id: 'cw_fruit', look: 'bazaar', x: 9, y: 7, dir: 'right', talk: async () => say("Sunbuns! Copper pears! Fresh from the hill farms!|...What, a tamer with no appetite? Your wildlings will want a snack, trust me.") },
+    { id: 'cw_gear', look: 'shop2', x: 18, y: 7, dir: 'left', talk: async () => say("Gears, springs, lantern glass! Everything a tinkerer needs!|For actual Lanterns, though, the shop's on the east side of town.") },
+    { id: 'cw_girl', look: 'girl', x: 14, y: 10, dir: 'up', wander: true, talk: async () => say("Everyone tosses a coin in the fountain for luck.|I tossed in a button. Do you think buttons count?") },
+    { id: 'cw_kid', look: 'kid2', x: 21, y: 9, dir: 'down', wander: true, talk: async () => say(fl('den') ? "Last night a hundred little lights flew right out of the ground by the canal!|Mom says I was dreaming. I WASN'T." : "Gearwheel Park is the best. You can see the whole Skyreach from here!") },
+    { id: 'cw_old', look: 'elder', x: 9, y: 19, dir: 'left', talk: async () => say(fl('den') ? "The old smelter's quiet now. Quieter than it's been in years.|Whatever you did down there, kid, the whole Row thanks you." : fl('ocher') ? "That smelter poured the copper for every lantern in the valley, once.|Funny thing... lately I swear I hear humming in there at night. And carts. Lots of carts." : "That smelter poured the copper for every lantern in the valley, once.|It's been shut for twenty years. Shame. It was a beautiful racket.") },
+    { id: 'cw_hood', look: 'grunt', x: 7, y: 18, dir: 'right', cond: () => fl('ocher') && !fl('den_open'), talk: async () => say("HOODED MAN: Move along, kid. Nothing to see at the old smelter.|...And definitely nobody knocking. Nope.") },
+    { id: 'cw_crane', look: 'worker', x: 15, y: 18, dir: 'down', wander: true, talk: async () => say(fl('ocher') && !fl('den') ? "Somebody's been renting carts every night and bringing 'em back empty.|They pay in old lantern glass. Weird, right?" : "Freight's slow these days. Half the valley ships by boat now.") },
+    { id: 'cw_fish', look: 'fisher', x: 4, y: 32, dir: 'down', talk: async () => say("The canal runs out to the sea past Rillmouth.|Shellsnaps love the warm water by the smelter pipes. Or they used to, when it was running.") },
+    { id: 'cw_cond', look: 'sailor', x: 15, y: 28, dir: 'down', talk: async () => say(fl('ocher') && !fl('den') ? "CONDUCTOR: No trains till the tracks are fixed.|Funny, though. I keep seeing hooded folks pushing carts down to the canal at night." : "CONDUCTOR: No trains till the tracks are fixed.|Someday the Coast Line will run all the way to Rillmouth again. Someday!") },
+    { id: 'cw_t1', look: 'worker', x: 19, y: 20, dir: 'left', tamer: { name: 'Engineer Rolf', team: [['fizzlet', 21], ['rivetoad', 22], ['glimmoth', 22]], sight: 4, flag: 't_cw1', reward: 900, intro: "ROLF: Hold it! Safety inspection! ...By which I mean a battle.", lose: "ROLF: Inspection failed. Me. I failed.", after: "ROLF: Iron wildlings shrug off LEAF and STONE hits. Rivetoads are tougher than they look!" } },
+    { id: 'cw_t2', look: 'hiker', x: 23, y: 25, dir: 'left', tamer: { name: 'Courier Fen', team: [['kitefin', 21], ['antlet', 22], ['thumphare', 22]], sight: 4, flag: 't_cw2', reward: 880, intro: "FEN: Special delivery! One battle, signed for by you!", lose: "FEN: Return to sender...", after: "FEN: I've run every street in Coppervale. The west side's got the best views. And the worst hills." } }]
+};
+MAPS.gearcafe = {
+  name: 'Gearbox Café', indoor: true, wall: 'paper', music: 'city',
+  rows: ['WWWWWWWWWW', 'VkkVwVVhVV', '..........', '.CCC...tt.', '.......tt.', '.tt.......', '.tt....p..', '...m......'],
+  exit: { to: 'cvwest', x: 3, y: 10, dir: 'down' },
+  signs: { '1,1': "A chalkboard menu: COCOA, CREAM, COPPER PEAR TART. 'Wildlings eat free!'", '2,1': "A chalkboard menu: COCOA, CREAM, COPPER PEAR TART. 'Wildlings eat free!'", '7,1': 'A cozy stove with a kettle whistling on top.' },
+  npcs: [
+    { id: 'cook', look: 'inn', x: 2, y: 2, dir: 'down', talk: async () => { await say("COOK: You look like you've walked halfway across the valley!|Sit, sit. Cocoa's on the house, and cream for your wildlings."); await healAll(); await say('Your wildlings lap up the cream and perk right up!'); } },
+    { id: 'cafe1', look: 'styl2', x: 8, y: 5, dir: 'left', talk: async () => say("I come here every morning to watch the clock tower through the window.|It's two minutes slow. Don't tell anyone, they'll want to fix it.") },
+    { id: 'cafe2', look: 'tailor', x: 4, y: 5, dir: 'left', talk: async () => say("Did you know the Outfitters across town stocks Works Goggles?|Every kid in Coppervale wants a pair.") }]
+};
+async function clockTower() {
+  const h = new Date().getHours(), m = new Date().getMinutes();
+  await say(`THE COPPERVALE CLOCK TOWER|The big hands point to ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}. Somewhere inside, gears tick-tock in time.`);
+}
+
+/* ---------- the smelter door ---------- */
+async function smelterDoor() {
+  if (fl('den_open') || fl('den')) { Snd.sfx('door'); return warp('den1', 7, 12, 'up'); }
+  if (!fl('ocher')) return say("THE OLD SMELTER|It poured the copper for every lantern in the valley, once.|Its iron doors are chained shut. A sign: CLOSED.");
+  Snd.sfx('bump'); await say("{P} knocks on the iron door. Knock. Knock. Knock.|...A slot slides open. A pair of eyes glares out of the dark.");
+  await say("VOICE: ...Password.");
+  const pw = fl('den_pw'), r = await ask('What do you say?', pw ? ['"The dark remembers."', '"Please?"'] : ['"Please?"', '"I\'m new here!"']);
+  if (pw && r === 0) {
+    await say("VOICE: ...Right. Get in, quick. And keep your hood up.|The bolts slide back with a heavy CLUNK.");
+  } else {
+    await say("VOICE: Nice try. Hey... wait. You're that lantern kid!");
+    const g = spawn({ id: 'doorg', look: 'grunt', x: World.p.x, y: 19, dir: 'down' });
+    Snd.sfx('door'); await emote(g, '!');
+    const res = await fight({ trainer: { name: 'Gloam Doorman', look: 'grunt', team: [['stormoth', 34], ['kilnhorn', 34]], lose: "GRUNT: Okay, okay! You can come in! Just stop!" }, music: 'gloam', bg: 'works', reward: 1400 });
+    if (res !== 'win') { hide('doorg'); return; }
+    await say("GRUNT: The Foreman's gonna have my hood for this...|I'm out! Good luck with the belts, kid!");
+    await vanish('doorg');
+  }
+  setf('den_open'); Snd.sfx('door'); await warp('den1', 7, 12, 'up');
+}
+
+/* ---------- the den, floor one: the belt hall ----------
+   Three conveyor lines run across the hall. Line 2 runs east until the red lever turns it west, and its middle
+   belt drops riders into the maintenance pit until the blue lever there lets them ride straight on through. */
+const DEN1 = ['WWWWWWWWWWWWWWWW', 'VVkVVVVDVVVVkVVV', 'MMMMMMxxxMMMMMMM', 'xxxxxxxxxxxxxxxx', 'xMMMMMMMMMMMMMMx', 'xMMMMMMMMMMMMMMx', 'xxxxxxxxxxxxxxxx',
+  'MMMMMMMMxMMMMMMx', 'MMMMMMMMxMMMMMMx', 'xxxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxxx', 'xxxMxxxxxxxxMxxx', 'xxxxxxxmmxxxxxxx'];
+function beltAt(x, y) {
+  if (y === 3 && x >= 1 && x <= 14 && x !== 7) return 'right';
+  if (y === 6 && x >= 1 && x <= 14) { const lane = fl('dl_a') ? 'left' : 'right'; return x === 8 && !fl('dl_b') ? 'down' : lane; }
+  if (y === 9 && x >= 1 && x <= 14) return 'left';
+  return null;
+}
+const BELTS = []; for (let y = 0; y < DEN1.length; y++) for (let x = 0; x < 16; x++) if (beltAt(x, y) || (y === 6 && x >= 1 && x <= 14)) BELTS.push([x, y]);
+async function ride() {
+  const p = World.p, seen = new Set(); p.moving = false;
+  for (let g = 0; g < 40; g++) {
+    const d = World.mid === 'den1' && beltAt(p.x, p.y); if (!d) break;
+    const k = p.x + ',' + p.y + d; if (seen.has(k)) break; seen.add(k);
+    const [dx, dy] = DIRS[d]; if (!canWalk(p.x + dx, p.y + dy, p)) break;
+    tones([[150 + (g % 2) * 30, 0, 0.05]], 'square', 0.025);
+    await walk(p, d, 1, 0.1);
+  }
+  S.x = p.x; S.y = p.y; S.dir = p.dir;
+}
+async function denLever(k) {
+  const f = 'dl_' + k, on = !fl(f);
+  if (on) setf(f); else delete S.flags[f];
+  Snd.sfx('crack'); tones([[220, 0, 0.08, 1.5], [330, 0.08, 0.1]], 'square', 0.04);
+  await say(k === 'a' ? (on ? 'CLUNK! {P} pulls the red lever down. Line 2 grinds to a stop... then starts rolling WEST.' : 'CLUNK! {P} pushes the red lever up. Line 2 rolls EAST again.')
+    : (on ? 'CLUNK! {P} pulls the blue lever. Up on Line 2, the diverter belt swings straight. Riders will carry right on through!' : 'CLUNK! {P} pushes the blue lever back. The diverter belt swings down toward the pit again.'));
+}
+async function denEnter() {
+  if (fl('den1_in')) return; setf('den1_in');
+  await say("The air hums with machinery. Conveyor belts rattle across the hall, carrying crates of empty jars.|Someone has built a whole factory down here.");
+}
+MAPS.den1 = {
+  name: 'Gloam Den', indoor: true, wall: 'stone', floor: 'x', music: 'gloam', bg: 'works', tint: 'rgba(50,10,90,.12)',
+  rows: DEN1,
+  exit: { to: 'cvwest', x: 3, y: 20, dir: 'down' },
+  warps: [{ x: 7, y: 1, to: 'den2', tx: 2, ty: 10, dir: 'right' }],
+  draw: (c, cx, cy) => drawDen1(c, cx, cy),
+  use: { '3,11': () => denLever('a'), '9,7': () => denLever('b') },
+  triggers: BELTS.map(([x, y]) => ({ x, y, run: () => ride() })),
+  enter: () => denEnter(),
+  signs: { '2,1': "A shift log: 'Line 2 reversed AGAIN. Whoever keeps playing with the red lever, I WILL find you.'", '12,1': "A notice: 'Diverter jammed? Blue lever. Maintenance pit, under Line 2. Do NOT ride the belts for fun.'" },
+  items: [{ x: 8, y: 8, item: 'dusklantern', n: 2, flag: 'i_den1' }],
+  npcs: [{ id: 'dg3', look: 'grunt', x: 8, y: 2, dir: 'left', cond: () => !fl('den'), tamer: { name: 'Gloam Snuffer', team: [['anvilord', 35], ['shadewick', 35]], sight: 1, flag: 't_dg3', music: 'gloam', reward: 1500, intro: "GRUNT: How'd you get past the belts?! NOBODY gets past the belts!", lose: "GRUNT: Snuffed out...", after: "GRUNT: The Foreman's through that door. He's gonna flatten you." } }]
+};
+tamerPair('den1', { id: 'dg1', look: 'grunt', x: 14, y: 11, dir: 'left' }, { id: 'dg2', look: 'grunt', x: 14, y: 12, dir: 'left' }, {
+  name: 'Snuffers Dax & Rook', team: [['colonarch', 34], ['wraithound', 34], ['anvilord', 34], ['excavole', 34]], sight: 4, flag: 't_dg12', music: 'gloam', reward: 1500,
+  intro: "DAX: Intruder on the floor!|ROOK: Two of us, kid. Let's see you juggle!", intro2: "ROOK: Hey! You're not on the shift list!|DAX: Get 'em, Rook!",
+  lose: "DAX: We got juggled.|ROOK: ...Badly.", after: "DAX: The belts only go one way. Unless somebody pulls a lever. Which you won't.", after2: "ROOK: Don't ride the belts for fun. It's in the rules. We ride them for fun."
+});
+MAPS.den1.npcs.forEach(n => { if (n.id === 'dg1' || n.id === 'dg2') n.cond = () => !fl('den'); });
+
+/* ---------- the den, floor two: the jar vault ---------- */
+const DEN2 = ['WWWWWWWWWWWWWW', 'VVkVVVVVVVVkVV', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxmmxx'];
+const JARFX = { t0: -1 };
+MAPS.den2 = {
+  name: 'Gloam Den', indoor: true, wall: 'stone', floor: 'x', music: 'gloam', bg: 'works', get tint() { return fl('den') ? null : 'rgba(50,10,90,.14)'; },
+  rows: DEN2,
+  exit: { to: 'cvwest', x: 16, y: 29, dir: 'up' },
+  blockAt: (x, y) => y === 11 && (x === 10 || x === 11) && !fl('den'),
+  warps: [{ x: 1, y: 10, to: 'den1', tx: 7, ty: 2, dir: 'down' }],
+  draw: (c, cx, cy) => drawDen2(c, cx, cy),
+  over: (c, cx, cy) => drawJarMotes(c, cx, cy),
+  triggers: rowTriggers(range(4, 9), 5, () => gristScene()),
+  signs: { '2,1': "A chalkboard: 'VEILMERE ORDER: 40 more jars by the new moon. Label EVERY jar with its town!'", '11,1': "A chalkboard: 'VEILMERE ORDER: 40 more jars by the new moon. Label EVERY jar with its town!'" },
+  npcs: [
+    { id: 'grist', look: 'grist', x: 6, y: 2, dir: 'down', cond: () => !fl('den'), talk: () => gristScene() },
+    { id: 'gru', look: 'grunt', x: 7, y: 2, dir: 'down', cond: () => !fl('den'), talk: () => gristScene() }]
+};
+async function gristScene() {
+  if (fl('den')) return;
+  const g = npc('grist'); if (!g) return;
+  World.p.moving = false; Snd.stop();
+  await emote(g, '!'); await approach(g);
+  await say("FOREMAN GRIST: Well, well. The lantern kid.|The one who wrecked the Works, and Beacon Peak. You're a long way from home.");
+  await say(fl('den_pw') ? "GRUNT: Boss! They knew the password!|FOREMAN GRIST: Then somebody's been talking. I'll deal with them later." : "GRUNT: Boss! They flattened the doorman!|FOREMAN GRIST: Then I'll flatten them myself.");
+  await say("FOREMAN GRIST: Every jar on these racks holds a whole town's worth of lantern light.|And every one of them goes up the road to Veilmere. You want them? Come and take them!");
+  const r = await fight({ trainer: { name: 'Foreman Grist', look: 'grist', look2: 'grunt', team: [['anvilord', 37], ['shadewick', 36], ['kilnhorn', 37], ['stormoth', 36]], lose: 'FOREMAN GRIST: Bah! Clumsy, CLUMSY!' }, double: true, music: 'boss', bg: 'works', reward: 3600 });
+  if (r !== 'win') return;
+  await say("FOREMAN GRIST: Hah... hah... Fine. Keep the vault.|It's too late anyway. Two hundred jars are already up at the shrine. The Veil drinks, and it's nearly awake.");
+  await say('FOREMAN GRIST: Come on, you. Out the back!');
+  await vanish('grist', 'gru');
+  Snd.sfx('pop'); await say("Something flutters to the floor where the Foreman stood.|{P} picked up the FOREMAN'S LEDGER.");
+  await say("LEDGER: 'VEILMERE. 212 jars delivered. Feed the Veil until the sleeper wakes. Once it is bound, it will fold the whole valley into one long night.'|'Keep the jars coming. -V.'");
+  // Sloane comes up through the back hatch
+  Snd.sfx('door'); await wait(300);
+  const s = spawn({ id: 'sloane', look: 'sloane', x: 10, y: 11, dir: 'up' });
+  Snd.play('sloane');
+  await walkTo(s, 10, 7); await approach(s);
+  await slMeet();
+  await say(fl('sl3') ? "SLOANE: Told you I had my own way in. The guards on the back door are taking a nap.|...You got the Foreman? Huh. Not bad, errand kid." : "SLOANE: Oh. It's you. I came in the back. The guards back there are taking a nap.|...You got the Foreman? Huh. Not bad, errand kid.");
+  await say("SLOANE: 'V.' That's Vesper.|...These jars aren't just light, are they. They're towns. Every one of them is somebody's town.");
+  await walkTo(s, 4, s.y); await walkTo(s, 4, 6); s.dir = 'left'; await wait(600);
+  await say("SLOANE: ...'CINDERWICK. LOT ONE.'|They labeled it. Like a souvenir.");
+  await wait(400); faceTo(s, World.p);
+  await say('SLOANE: Help me open them, {P}. Light knows its way home.');
+  await releaseJars();
+  await say("One by one, the jars crack open. Ribbons of light spill out and swirl around the vault...|...then stream up through the cracks in the ceiling, scattering out over Coppervale and far beyond.");
+  faceTo(s, World.p);
+  await say("SLOANE: ...Not this one, though. I'm carrying Cinderwick's home myself.");
+  await say("SLOANE: Go tell your sand Keeper what they're doing at Veilmere.|And... thanks, errand kid. I mean it. Don't make it weird.");
+  setf('den');
+  await walkTo(s, 10, s.y); await walkTo(s, 10, 11); Snd.sfx('door'); hide('sloane');
+  Snd.play(World.map.music);
+  await say("The back hatch is open now. It leads up to the canal docks.|Keeper Ocher will want to hear about this. Back to Sandmere!");
+  saveGame();
+}
+async function releaseJars() {
+  JARFX.t0 = G.time; Snd.stop();
+  tones([[523, 0, 0.5], [659, 0.25, 0.5], [784, 0.5, 0.5], [1047, 0.8, 0.9], [784, 1.4, 0.4], [1047, 1.7, 1.2]], 'sine', 0.06);
+  for (let i = 0; i < 8; i++) { Snd.sfx('shatter'); await wait(260); }
+  await wait(1800);
+}
+
+/* ---------- Ocher's lead and the shrine road ---------- */
+{
+  const sg = MAPS.sandmere.npcs.filter(n => n.id === 'sg1' || n.id === 'sg2');
+  sg.forEach(n => {
+    const t0 = n.talk;
+    n.cond = () => !fl('ocher') || (!fl('den') && !fl('sh_in'));
+    n.talk = async () => fl('ocher') ? say("GUARD: Keeper Ocher's orders. Nobody goes up to the shrine until we know what's in those jars.|She said something about Coppervale. The old smelter?") : t0();
+  });
+}
+
+/* ================= drawing ================= */
+const brick = (c, X, Y, w, h, a, b, line) => { R(c, X, Y, w, h, a); for (let y = 0; y < h; y += 4) { R(c, X, Y + y, w, 1, line); for (let x = ((y / 4) % 2) * 4; x < w; x += 8) R(c, X + x, Y + y, 1, 4, line); } R(c, X, Y, w, 1, b); };
+function paintCopperWest(c) {
+  const k = '#2a1f2a';
+  // the clock tower: stone body, copper spire, the big clock face
+  { const X = 12 * 16, Y = 16;
+    R(c, X + 6, Y + 18, 52, 46, k); brick(c, X + 7, Y + 19, 50, 44, '#c8b494', '#e2d0b0', '#a8946e');
+    R(c, X + 3, Y + 60, 58, 4, k); R(c, X + 4, Y + 60, 56, 3, '#8a7a5e');
+    R(c, X + 10, Y + 2, 44, 20, k); R(c, X + 11, Y + 3, 42, 18, '#d8c8a8');
+    for (let i = 0; i < 9; i++) R(c, X + 14 + i * 2, Y - 10 + Math.round(i * 1.4), 36 - i * 4, 2, '#3f8a72');
+    R(c, X + 14, Y - 1, 36, 3, '#4fa88a'); R(c, X + 14, Y - 1, 36, 1, '#7fd0b0'); R(c, X + 31, Y - 22, 2, 12, k); disc(c, X + 32, Y - 23, 3, '#ffd25a');
+    disc(c, X + 32, Y + 12, 10, k); disc(c, X + 32, Y + 12, 9, '#f6efe0'); disc(c, X + 32, Y + 12, 7, '#fffaf0');
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; R(c, Math.round(X + 32 + Math.cos(a) * 7.5), Math.round(Y + 12 + Math.sin(a) * 7.5), 1, 1, '#5a4a3a'); }
+    // an archway at the foot, and two tall windows
+    R(c, X + 24, Y + 44, 16, 20, k); R(c, X + 25, Y + 46, 14, 18, '#5a4a6a'); R(c, X + 26, Y + 44, 12, 2, k);
+    for (const wx of [X + 13, X + 45]) { R(c, wx, Y + 28, 6, 12, k); R(c, wx + 1, Y + 29, 4, 10, '#7fb6e0'); R(c, wx + 1, Y + 29, 4, 2, '#c8e6ff'); }
+  }
+  // the fountain in the plaza
+  { const X = 13 * 16, Y = 8 * 16;
+    disc(c, X + 16, Y + 17, 15, k); disc(c, X + 16, Y + 17, 14, '#b8b0a8'); disc(c, X + 16, Y + 17, 11, '#4f9ae0'); disc(c, X + 16, Y + 16, 8, '#6fb8f0');
+    R(c, X + 13, Y + 4, 6, 14, k); R(c, X + 14, Y + 5, 4, 12, '#d6cfc5'); disc(c, X + 16, Y + 5, 4, k); disc(c, X + 16, Y + 5, 3, '#c8783a'); }
+  // market stalls with striped awnings
+  const stall = (tx, ty, a, goods) => { const X = tx * 16, Y = ty * 16;
+    R(c, X + 1, Y + 2, 30, 13, k); R(c, X + 2, Y + 3, 28, 11, '#9a6a3a'); R(c, X + 2, Y + 3, 28, 2, '#c8905a');
+    goods.forEach((g, i) => { R(c, X + 4 + i * 6, Y + 6, 4, 3, g); R(c, X + 4 + i * 6, Y + 6, 4, 1, tone(g, 0.15, 1)); });
+    R(c, X, Y - 9, 32, 9, k); for (let i = 0; i < 8; i++) R(c, X + 1 + i * 4, Y - 8, 4, 7, i % 2 ? '#fff3da' : a);
+    R(c, X + 1, Y - 1, 1, 4, k); R(c, X + 30, Y - 1, 1, 4, k); };
+  stall(10, 7, '#e8503a', ['#ffc24a', '#e8693a', '#a6e07a', '#ffc24a']); stall(16, 7, '#4f9ae0', ['#b8b0a8', '#c8783a', '#86cdf3', '#b8b0a8']);
+  stall(10, 10, '#3f9a5a', ['#f08ab4', '#fff3a1', '#f08ab4', '#e8693a']); stall(16, 10, '#c8783a', ['#7a5a4a', '#e8dcc8', '#7a5a4a', '#ffd25a']);
+  // the old smelter: dark brick, a tall roof, two chimneys and a great iron door
+  { const X = 16, Y = 13 * 16, w = 96;
+    R(c, X, Y + 30, w, 82, k); brick(c, X + 1, Y + 31, w - 2, 80, '#7a3a2a', '#9a5a3a', '#5a2a20');
+    R(c, X - 2, Y + 18, w + 4, 16, k); R(c, X - 1, Y + 19, w + 2, 13, '#4a4458'); R(c, X - 1, Y + 19, w + 2, 2, '#6a6478'); for (let x = 2; x < w; x += 6) R(c, X + x, Y + 22, 1, 10, '#3a3448');
+    for (const ox of [10, 70]) { R(c, X + ox, Y - 8, 16, 30, k); brick(c, X + ox + 1, Y - 7, 14, 28, '#6a3024', '#8a4a32', '#4a2018'); R(c, X + ox - 1, Y - 10, 18, 4, k); R(c, X + ox, Y - 9, 16, 2, '#5a5468'); }
+    for (const wx of [8, 26, 60, 78]) { R(c, X + wx, Y + 44, 10, 14, k); R(c, X + wx + 1, Y + 45, 8, 12, '#2a2238'); R(c, X + wx + 5, Y + 45, 1, 12, k); R(c, X + wx + 1, Y + 51, 8, 1, k); }
+    R(c, X + 30, Y + 66, 36, 46, k); R(c, X + 31, Y + 68, 34, 44, '#4a4e5a'); R(c, X + 48, Y + 68, 1, 44, k);
+    for (let y = Y + 72; y < Y + 110; y += 8) { R(c, X + 33, y, 13, 1, '#6a7080'); R(c, X + 50, y, 13, 1, '#6a7080'); }
+    R(c, X + 44, Y + 88, 3, 3, '#c8a050'); R(c, X + 50, Y + 88, 3, 3, '#c8a050');
+    R(c, X + 32, Y + 58, 32, 7, k); R(c, X + 33, Y + 59, 30, 5, '#c8a050'); for (let x = 36; x < 62; x += 4) R(c, X + x, Y + 61, 2, 1, '#5a3a20'); }
+  // the station: cream stone, a copper roof and a clock
+  { const X = 10 * 16, Y = 23 * 16, w = 128;
+    R(c, X, Y + 14, w, 66, k); brick(c, X + 1, Y + 15, w - 2, 64, '#e8dcc0', '#f6ecd6', '#c8b896');
+    R(c, X - 3, Y + 6, w + 6, 12, k); R(c, X - 2, Y + 7, w + 4, 9, '#3f8a72'); R(c, X - 2, Y + 7, w + 4, 2, '#7fd0b0');
+    R(c, X + 48, Y - 6, 32, 16, k); R(c, X + 49, Y - 5, 30, 14, '#3f8a72'); disc(c, X + 64, Y + 4, 7, k); disc(c, X + 64, Y + 4, 6, '#fffaf0'); R(c, X + 64, Y, 1, 4, k); R(c, X + 64, Y + 4, 3, 1, k);
+    for (const ax of [6, 26, 86, 106]) { R(c, X + ax, Y + 28, 16, 22, k); R(c, X + ax + 1, Y + 30, 14, 20, '#7fb6e0'); R(c, X + ax + 2, Y + 28, 12, 2, k); R(c, X + ax + 1, Y + 30, 14, 3, '#c8e6ff'); }
+    R(c, X + 46, Y + 40, 36, 40, k); R(c, X + 47, Y + 42, 34, 38, '#7a4a2a'); R(c, X + 48, Y + 40, 32, 2, k); R(c, X + 63, Y + 42, 2, 38, k);
+    R(c, X + 40, Y + 22, 48, 10, k); R(c, X + 41, Y + 23, 46, 8, '#c8783a'); for (let x = 45; x < 84; x += 5) R(c, X + x, Y + 26, 3, 2, '#fff3da'); }
+  // rails along the front of the station, ending at a buffer
+  { const Y = 28 * 16; for (let x = 16; x < 21 * 16; x += 5) R(c, x, Y + 4, 3, 9, '#7a5a3a'); R(c, 16, Y + 5, 21 * 16 - 16, 1, '#8a8296'); R(c, 16, Y + 11, 21 * 16 - 16, 1, '#8a8296'); R(c, 16, Y + 6, 21 * 16 - 16, 1, '#4a4458'); R(c, 16, Y + 12, 21 * 16 - 16, 1, '#4a4458');
+    R(c, 14, Y + 2, 6, 13, k); R(c, 15, Y + 3, 4, 11, '#d8403a'); R(c, 15, Y + 6, 4, 2, '#fff3da'); }
+  // crates by the warehouses
+  for (const [tx, ty] of [[11, 19], [12, 19], [14, 20]]) { const X = tx * 16, Y = ty * 16; R(c, X + 1, Y + 1, 14, 14, k); R(c, X + 2, Y + 2, 12, 12, '#b8864e'); R(c, X + 2, Y + 2, 12, 2, '#d8a66a'); R(c, X + 2, Y + 7, 12, 1, '#7a5430'); R(c, X + 7, Y + 2, 1, 12, '#7a5430'); }
+  // the hatch in the dock
+  { const X = 16 * 16, Y = 30 * 16; R(c, X + 1, Y + 1, 14, 14, k); R(c, X + 2, Y + 2, 12, 12, '#5a5e6a'); for (let i = 4; i < 14; i += 3) R(c, X + 2, Y + i, 12, 1, '#3a3e4a'); R(c, X + 6, Y + 6, 4, 4, '#8a8e9a'); }
+}
+function drawCopperWest(c, cx, cy) {
+  const t = G.time, k = '#2a1f2a';
+  // boats bobbing on the canal
+  const b = ph => Math.round(Math.sin(t * 1.6 + ph) * 1);
+  boat(c, 8 * 16 - cx, 31 * 16 - cy + 4 + b(0), '#c8783a', '#f6f1e6');
+  boat(c, 13 * 16 - cx, 32 * 16 - cy + 2 + b(1.7), '#3f7fd0', '#f6f1e6', '#f6efe0');
+  // the clock's hands turn with the real time
+  { const X = 12 * 16 + 32 - cx, Y = 16 + 12 - cy, d = new Date(), hA = ((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2 - Math.PI / 2, mA = d.getMinutes() / 60 * Math.PI * 2 - Math.PI / 2;
+    for (let i = 1; i <= 4; i++) R(c, Math.round(X + Math.cos(hA) * i), Math.round(Y + Math.sin(hA) * i), 1, 1, k);
+    for (let i = 1; i <= 6; i++) R(c, Math.round(X + Math.cos(mA) * i), Math.round(Y + Math.sin(mA) * i), 1, 1, '#8a3a2a'); }
+  // the fountain sparkles
+  for (let i = 0; i < 3; i++) { const u = (t * 0.9 + i / 3) % 1; R(c, Math.round(13 * 16 + 16 - cx + (i - 1) * 4 * u), Math.round(8 * 16 + 3 - cy - Math.sin(u * Math.PI) * 6), 1, 2, '#e8f6ff'); }
+  // the smelter: a violet glow behind the windows, and smoke, while the Gloam are inside
+  if (fl('ocher') && !fl('den')) {
+    const X = 16 - cx, Y = 13 * 16 - cy, g = 0.45 + Math.sin(t * 3) * 0.15;
+    c.fillStyle = `rgba(160,90,255,${g.toFixed(2)})`; for (const wx of [8, 26, 60, 78]) c.fillRect(X + wx + 1, Y + 45, 8, 12);
+    for (let i = 0; i < 6; i++) { const u = (t * 0.25 + i / 6) % 1, ox = i % 2 ? 78 : 18; c.fillStyle = `rgba(120,100,140,${(0.5 * (1 - u)).toFixed(2)})`; c.fillRect(Math.round(X + ox + Math.sin(u * 6 + i) * 4 - u * 4), Math.round(Y - 12 - u * 26), 4 + Math.round(u * 4), 4 + Math.round(u * 3)); }
+  }
+}
+function drawDen1(c, cx, cy) {
+  const t = G.time, k = '#1a1424';
+  for (const [x, y] of BELTS) {
+    const d = beltAt(x, y), X = x * 16 - cx, Y = y * 16 - cy; if (X < -16 || Y < -16 || X > W || Y > H) continue;
+    const div = y === 6 && x === 8;
+    R(c, X, Y + 1, 16, 14, k); R(c, X, Y + 2, 16, 12, div ? '#6a4a2a' : '#3a3448');
+    const horiz = d === 'left' || d === 'right', s = d === 'right' || d === 'down' ? 1 : -1, off = ((t * 28 * s) % 8 + 8) % 8;
+    if (horiz) { R(c, X, Y + 2, 16, 1, '#8a8296'); R(c, X, Y + 13, 16, 1, '#8a8296'); } else { R(c, X + 1, Y, 1, 16, '#8a8296'); R(c, X + 14, Y, 1, 16, '#8a8296'); }
+    // moving chevrons point the way the belt runs
+    const col = div ? '#ffc24a' : '#c8783a';
+    for (let i = -1; i < 2; i++) {
+      const o = Math.round(i * 8 + off);
+      if (o < -3 || o > 14) continue;
+      if (d === 'right') { R(c, X + o, Y + 5, 2, 2, col); R(c, X + o + 2, Y + 7, 2, 2, col); R(c, X + o, Y + 9, 2, 2, col); }
+      if (d === 'left') { R(c, X + 14 - o, Y + 5, 2, 2, col); R(c, X + 12 - o, Y + 7, 2, 2, col); R(c, X + 14 - o, Y + 9, 2, 2, col); }
+      if (d === 'down') { R(c, X + 5, Y + o, 2, 2, col); R(c, X + 7, Y + o + 2, 2, 2, col); R(c, X + 9, Y + o, 2, 2, col); }
+      if (d === 'up') { R(c, X + 5, Y + 14 - o, 2, 2, col); R(c, X + 7, Y + 12 - o, 2, 2, col); R(c, X + 9, Y + 14 - o, 2, 2, col); }
+    }
+  }
+  // the two levers, red and blue
+  for (const [x, y, f, col] of [[3, 11, 'dl_a', '#e8403a'], [9, 7, 'dl_b', '#4f9ae0']]) {
+    const X = x * 16 - cx, Y = y * 16 - cy, on = fl(f);
+    R(c, X + 3, Y + 1, 10, 10, k); R(c, X + 4, Y + 2, 8, 8, '#5a5e6a'); R(c, X + 7, Y + 4, 2, 2, k);
+    if (on) { R(c, X + 7, Y + 5, 2, 7, k); R(c, X + 6, Y + 11, 4, 3, col); } else { R(c, X + 7, Y - 2, 2, 7, k); R(c, X + 6, Y - 4, 4, 3, col); }
+    R(c, X + 11, Y + 3, 2, 2, on ? '#6aff8a' : '#7a2a2a');
+  }
+  // an iron door at the top of the hall
+  { const X = 7 * 16 - cx, Y = 16 - cy; R(c, X + 1, Y - 6, 14, 22, k); R(c, X + 2, Y - 4, 12, 20, '#4a4e5a'); R(c, X + 2, Y - 4, 12, 2, '#6a7080'); R(c, X + 7, Y - 4, 1, 20, k); R(c, X + 3, Y + 4, 10, 1, '#6a7080'); }
+}
+function jarCol(i) { return ['#ffc24a', '#86cdf3', '#a6e07a', '#f08ab4', '#c8a0ff', '#ff8a5a', '#fff3a1'][i % 7]; }
+function drawDen2(c, cx, cy) {
+  const t = G.time, k = '#1a1424', rel = JARFX.t0 >= 0 ? Math.min(1, (G.time - JARFX.t0) / 3) : fl('den') ? 1 : 0;
+  for (let y = 0; y < DEN2.length; y++) for (let x = 0; x < 14; x++) {
+    if (DEN2[y][x] !== 'q') continue;
+    const X = x * 16 - cx, Y = y * 16 - cy;
+    R(c, X, Y - 6, 16, 22, k); R(c, X + 1, Y - 5, 14, 20, '#4a3a2a'); R(c, X + 1, Y + 3, 14, 2, '#7a5a3a'); R(c, X + 1, Y + 13, 14, 2, '#7a5a3a');
+    for (let s = 0; s < 2; s++) for (let j = 0; j < 2; j++) {
+      const jx = X + 2 + j * 7, jy = Y - 4 + s * 10, n = x * 7 + y * 3 + s * 2 + j, g = 0.7 + Math.sin(t * 2 + n) * 0.3;
+      R(c, jx, jy, 6, 7, k); R(c, jx + 1, jy + 1, 4, 6, '#d8e6f0'); R(c, jx + 1, jy - 1, 4, 2, '#8a8296');
+      if (rel < 1) { c.globalAlpha = (1 - rel) * g; R(c, jx + 1, jy + 2, 4, 5, jarCol(n)); R(c, jx + 2, jy + 2, 1, 2, '#ffffff'); c.globalAlpha = 1; }
+    }
+  }
+  // stairs back up, and the back hatch in the floor
+  { const X = 16 - cx, Y = 10 * 16 - cy; R(c, X, Y, 16, 16, k); for (let i = 0; i < 4; i++) R(c, X + 1, Y + 1 + i * 4, 14, 3, ['#6a6478', '#5a5468', '#4a4458', '#3a3448'][i]); }
+  { const X = 10 * 16 - cx, Y = 11 * 16 - cy, open = fl('den'); R(c, X, Y, 32, 16, k); R(c, X + 1, Y + 1, 30, 14, open ? '#120c18' : '#5a5e6a'); if (!open) { for (let i = 3; i < 14; i += 3) R(c, X + 1, Y + i, 30, 1, '#3a3e4a'); R(c, X + 14, Y + 5, 4, 5, '#c8a050'); } else { R(c, X + 3, Y + 3, 26, 2, '#3a3448'); R(c, X + 13, Y + 6, 6, 8, '#2a2238'); } }
+}
+function drawJarMotes(c, cx, cy) {
+  if (JARFX.t0 < 0) return;
+  const a = G.time - JARFX.t0; if (a > 5) { JARFX.t0 = -1; return; }
+  for (let i = 0; i < 70; i++) {
+    const rx = [1, 2, 3, 10, 11, 12][i % 6], ry = [3, 5, 7][Math.floor(i / 6) % 3], st = (i % 9) * 0.22, u = (a - st) / 2.6;
+    if (u < 0 || u > 1) continue;
+    const x = rx * 16 + 8 + Math.sin(u * 7 + i) * (10 + u * 20) - cx, y = ry * 16 - u * (ry * 16 + 40) - cy;
+    star4(c, x, y, u < 0.8 ? 1 : 0, jarCol(i));
+  }
+  if (a < 1.2) { c.fillStyle = `rgba(255,250,220,${(0.5 * (1 - a / 1.2)).toFixed(2)})`; c.fillRect(0, 0, W, H); }
+}
+
+</script>
+<script>
+'use strict';
+/* ================= Vesper's past, as a cutscene =================
+   When the Unlit Engine rolls the hours back, it lands on the worst hour of Vesper's life: lost on a hillside in a
+   storm as a little girl, and Lio, her Lumote, burning out its own light to lead her home. Five painted scenes. */
+Object.assign(SONGS, {
+  // a music-box lullaby for Lio
+  lio: { bpm: 76, ch: [
+    { w: 'sine', v: 0.08, s: 'A5 . E5 . C6 . B5 . | A5 . . . E5 . . . | F5 . A5 . C6 . E6 . | D6 . . . C6 B5 . . | A5 . E5 . C6 . B5 . | A5 . . . G5 . . . | F5 . E5 . D5 . E5 . | A4 . . . . . . -' },
+    { w: 'triangle', v: 0.09, s: 'A3 . . . E3 . . . | A3 . . . C4 . . . | F3 . . . C4 . . . | G3 . . . D4 . . . | A3 . . . E3 . . . | F3 . . . C4 . . . | D3 . . . E3 . . . | A2 . . . . . . -' }] }
+});
+class VesperPast {
+  constructor() {
+    this.t0 = G.time; this.ph = 'storm'; this.pt = G.time; this.bolt = -1;
+    this.drops = Array.from({ length: 110 }, (_, i) => [hash(i, 1, 81) * 230 - 20, hash(i, 2, 81) * 190, 3 + hash(i, 3, 81) * 5, 0.8 + hash(i, 4, 81) * 0.5]);
+  }
+  get opaque() { return true; }
+  go(ph) { this.ph = ph; this.pt = G.time; this.snuffed = 0; }
+  update() {}
+  draw() {
+    const c = ctx, t = G.time - this.t0, u = G.time - this.pt;
+    c.save();
+    if (this.ph === 'storm' || this.ph === 'walk') this.storm(c, t, u, this.ph === 'walk');
+    else if (this.ph === 'dawn') this.dawn(c, t, u);
+    else if (this.ph === 'grown') this.grown(c, t, u);
+    else this.smile(c, t, u);
+    c.restore();
+    // a film's black bars, and a soft fade into each new scene
+    R(c, 0, 0, W, 9, '#000'); R(c, 0, H - 9, W, 9, '#000');
+    if (u < 0.7) { c.fillStyle = `rgba(0,0,0,${(1 - u / 0.7).toFixed(2)})`; c.fillRect(0, 0, W, H); }
+  }
+  sky(c, top, mid, bot) { const g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, top); g.addColorStop(0.6, mid); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  hills(c, scroll, far, near, ground) {
+    c.fillStyle = far; for (let x = 0; x < W; x++) { const y = 84 + Math.sin((x + scroll * 0.3) / 23) * 6 + Math.sin((x + scroll * 0.3) / 9) * 2; c.fillRect(x, Math.round(y), 1, H); }
+    c.fillStyle = near; for (let x = 0; x < W; x++) { const y = 100 + Math.sin((x + scroll * 0.7 + 40) / 17) * 5; c.fillRect(x, Math.round(y), 1, H); }
+    c.fillStyle = ground; c.fillRect(0, 114, W, H);
+    for (let i = 0; i < 24; i++) { const x = ((i * 37 - scroll) % 200 + 200) % 200 - 12; R(c, Math.round(x), 113, 1, 2, near); R(c, Math.round(x) + 2, 112, 1, 3, near); }
+  }
+  rain(c, t, n, col) {
+    c.fillStyle = col;
+    for (let i = 0; i < n && i < this.drops.length; i++) { const [x0, y0, len, sp] = this.drops[i], y = (y0 + t * 170 * sp) % 190 - 10, x = x0 - y * 0.28; for (let j = 0; j < len; j++) c.fillRect(Math.round(x - j * 0.28), Math.round(y - j), 1, 1); }
+  }
+  glow(c, x, y, r, a, col = '255,236,170') {
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a.toFixed(2)})`); g.addColorStop(1, `rgba(${col},0)`);
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over';
+  }
+  person(c, look, dir, f, x, feet, s = 2, a = 1) { const im = charImg(look, dir, f); c.globalAlpha = a; c.imageSmoothingEnabled = false; c.drawImage(im, Math.round(x - 8 * s), Math.round(feet - CH_H * s), 16 * s, CH_H * s); c.globalAlpha = 1; }
+  lio(c, x, y, a, size = 32) { c.globalAlpha = a; c.drawImage(monSprite('lumote', size), Math.round(x - size / 2), Math.round(y - size / 2)); c.globalAlpha = 1; }
+  storm(c, t, u, walking) {
+    const scroll = walking ? u * 16 : 0, light = walking ? Math.min(1, u / 7) : 0;
+    this.sky(c, '#0b0818', '#1e1834', '#2a2444');
+    // heavy clouds rolling over
+    for (let i = 0; i < 6; i++) { const x = ((i * 47 + t * 6) % 240) - 40; disc(c, Math.round(x), 18 + (i % 3) * 7, 14 + (i % 2) * 6, '#151026'); }
+    // lightning: a flash and a bolt every few seconds, with a rumble
+    const cyc = Math.floor(t / 3.6), ph = t % 3.6;
+    if (!walking || u < 4) {
+      if (cyc !== this.bolt && ph < 0.1) { this.bolt = cyc; tones([[55, 0.12, 1.1, 0.6], [70, 0.2, 0.8, 0.7]], 'sawtooth', 0.045); }
+      if (ph < 0.08 || (ph > 0.16 && ph < 0.22)) {
+        c.fillStyle = 'rgba(220,226,255,.45)'; c.fillRect(0, 0, W, H);
+        c.strokeStyle = '#f4f6ff'; c.lineWidth = 1; c.beginPath(); let x = 20 + hash(cyc, 1, 83) * 136, y = 10; c.moveTo(x, y);
+        while (y < 86) { x += (hash(cyc, y, 84) - 0.5) * 14; y += 6 + hash(cyc, y, 85) * 6; c.lineTo(x, y); } c.stroke();
+      }
+    }
+    this.hills(c, scroll, '#241e3a', '#18142a', '#110d1e');
+    // far away, the lights of home appear as the walk goes on
+    if (walking) for (let i = 0; i < 6; i++) { const a = Math.min(1, Math.max(0, (u - 2 - i * 0.4) / 2)); if (a > 0) { R(c, 150 + i * 4 - Math.round(scroll * 0.05), 84 - (i % 2) * 3, 2, 2, `rgba(255,200,110,${a.toFixed(2)})`); } }
+    // the hillside slowly lights up around Lio, until it's bright as morning
+    const gx = walking ? 112 : 104, gy = 92 + Math.sin(t * 2.2) * 3, rad = 26 + light * 110;
+    this.glow(c, gx, gy, rad, 0.28 + light * 0.4);
+    if (light > 0) { c.fillStyle = `rgba(255,236,190,${(light * 0.22).toFixed(2)})`; c.fillRect(0, 0, W, H); }
+    this.rain(c, t, Math.round(110 * (1 - light * 0.85)), 'rgba(150,164,214,.55)');
+    // the girl: shivering and crying at first, then walking toward the light
+    const f = walking ? (Math.floor(t * 4) % 2 ? 1 : 2) : 0, shiver = !walking && Math.floor(t * 10) % 4 === 0 ? 1 : 0;
+    this.person(c, 'vkid', walking ? 'right' : 'down', f, 66 + shiver, 116);
+    if (!walking && Math.sin(t * 3) > 0.2) { R(c, 62, 80 + Math.floor((t * 20) % 8), 1, 2, '#9ad8ff'); R(c, 71, 81 + Math.floor((t * 20 + 4) % 8), 1, 2, '#9ad8ff'); }
+    this.lio(c, gx, gy, 1);
+  }
+  dawn(c, t, u) {
+    this.sky(c, '#3a3266', '#c8708a', '#f2b07a');
+    disc(c, 150, 92, 16, '#ffd89a'); disc(c, 150, 92, 12, '#fff0c8');
+    this.hills(c, 260, '#6a4a6a', '#4a3450', '#3a2a40');
+    // the village gate and its lit windows
+    const k = '#2a1f2a';
+    for (const [x, w, h] of [[112, 22, 26], [136, 18, 20], [156, 24, 30]]) { R(c, x, 114 - h, w, h, k); R(c, x - 2, 114 - h - 6, w + 4, 7, '#3a2a40'); R(c, x + 4, 114 - h + 8, 4, 4, '#ffd27a'); if (w > 20) R(c, x + w - 8, 114 - h + 8, 4, 4, '#ffd27a'); }
+    R(c, 96, 84, 3, 30, k); R(c, 106, 84, 3, 30, k); R(c, 94, 82, 17, 4, k); disc(c, 102, 90, 2, '#ffd27a');
+    // Lio's light flickers, fades, and floats away in sparks
+    const fadeA = Math.max(0, 1 - u / 5), flick = fadeA * (0.75 + 0.25 * Math.sin(t * 17) * Math.sin(t * 7));
+    const lx = 52, ly = 90 - u * 2;
+    this.glow(c, lx, ly, 30 * fadeA + 6, 0.5 * flick);
+    this.lio(c, lx, ly, Math.max(0, flick));
+    for (let i = 0; i < 14; i++) { const v = (u * 0.35 + i / 14) % 1; if (u < 0.8) continue; star4(c, lx + Math.sin(i * 2.3 + v * 5) * (6 + v * 14), ly - v * 70, v < 0.7 ? 1 : 0, ['#fff0b0', '#ffd27a', '#ffffff'][i % 3]); }
+    // she turns back to it
+    this.person(c, 'vkid', u > 1.5 ? 'left' : 'right', 0, 80, 116);
+  }
+  grown(c, t, u) {
+    this.sky(c, '#06040e', '#110c20', '#1a1430');
+    R(c, 0, 108, W, H, '#0c0a16'); for (let x = 0; x < W; x += 12) R(c, x, 108, 10, 1, '#1a1628');
+    // a street lantern... until she snuffs it out
+    const k = '#2a1f2a', on = u < 2.4 ? 1 : Math.max(0, 1 - (u - 2.4) / 0.5);
+    R(c, 104, 50, 3, 58, k); R(c, 98, 44, 15, 4, k); R(c, 100, 48, 11, 12, k); R(c, 101, 49, 9, 10, on > 0.05 ? '#ffd27a' : '#2a2238');
+    if (on > 0.05) { this.glow(c, 105, 54, 48 * on, 0.55 * on); R(c, 104, 51 + Math.round(3 * (1 - on)), 3, Math.max(1, Math.round(5 * on)), '#fff6d0'); }
+    if (u > 2.2 && !this.snuffed) { this.snuffed = 1; tones([[220, 0, 0.3, 0.5]], 'sine', 0.05); }
+    // a wisp of smoke after the light goes out
+    if (u > 2.9) for (let i = 0; i < 5; i++) { const v = ((u - 2.9) * 0.4 + i / 5) % 1; c.fillStyle = `rgba(140,130,160,${(0.4 * (1 - v)).toFixed(2)})`; c.fillRect(Math.round(105 + Math.sin(v * 6 + i) * 3), Math.round(46 - v * 30), 2, 2); }
+    this.person(c, 'vesper', u > 1.6 ? 'right' : 'down', 0, 84, 110);
+    this.rain(c, t, 90, 'rgba(120,130,180,.45)');
+  }
+  smile(c, t, u) {
+    const a = Math.min(1, u / 2);
+    this.sky(c, '#120c24', '#2a1c3c', '#3a2a40');
+    this.glow(c, 88, 70, 70 + Math.sin(t * 1.5) * 6, 0.35 + a * 0.35);
+    this.glow(c, 88, 70, 30, 0.5);
+    for (let i = 0; i < 18; i++) { const v = (t * 0.12 + i / 18) % 1, ang = i * 2.4; star4(c, 88 + Math.cos(ang) * (20 + v * 60), 70 + Math.sin(ang) * (16 + v * 40), v < 0.6 ? 1 : 0, ['#fff0b0', '#ffd27a', '#ffffff'][i % 3]); }
+    const s = 64; this.lio(c, 88, 70 + Math.sin(t * 2) * 2, 1, s);
+    // a little smile, drawn right on
+    if (u > 1) { const k = '#2a1f2a', y = 78 + Math.round(Math.sin(t * 2) * 2); R(c, 84, y, 1, 1, k); R(c, 85, y + 1, 6, 1, k); R(c, 91, y, 1, 1, k); }
+  }
+}
+async function vesperPast() {
+  await fade(1, 600, '#000');
+  const s = push(new VesperPast());
+  Snd.play('lio');
+  await fade(0, 800); G.fade.c = '#000';
+  return s;
+}
+async function vesperPastEnd(s) { await fade(1, 500, '#ffffff'); pop(s); await fade(0, 700); G.fade.c = '#000'; }
+
+</script>
+<script>
+/* ================= the Orrery Temple ================= */
+// Once the Gloam fall, the Folded Sky closes for good. Orrerix makes a new home in a temple of starlight,
+// at the top of the old Star Stair behind Starwatch's observatory. Three constellations of floor-stars guard it:
+// light every star exactly once, with the crown star last, and a bridge of light carries you on.
+
+SONGS.temple = { bpm: 64, ch: [
+  { w: 'sine', v: 0.055, s: 'E5 . . B5 . . G#5 . | F#5 . . . . . - - | E5 . . B5 . . D#6 . | C#6 . . . . . - - | G#5 . . E6 . . D#6 . | B5 . . . A#5 . . . | G#5 . F#5 . E5 . D#5 . | E5 . . . . . - -' },
+  { w: 'triangle', v: 0.12, s: 'E2 . . . . . . . | C#2 . . . . . . . | A1 . . . . . . . | B1 . . . . . . . | C#2 . . . . . . . | G#1 . . . . . . . | A1 . . . . . . . | B1 . . . . . . .' },
+  { w: 'sine', v: 0.022, s: 'B6 - G#6 - E6 - G#6 - | A#6 - F#6 - C#6 - F#6 - | B6 - F#6 - D#6 - F#6 - | G#6 - E6 - C#6 - E6 - | B6 - G#6 - E6 - G#6 - | D#7 - B6 - G#6 - B6 - | C#7 - A#6 - F#6 - A#6 - | B6 - G#6 - E6 - B5 -' }] };
+
+/* ---------- the observatory's back door ---------- */
+{
+  const O = MAPS.obs;
+  O.rows = O.rows.slice(); O.rows[1] = O.rows[1].slice(0, 8) + 'D' + O.rows[1].slice(9);
+  O.triggers = (O.triggers || []).concat([{ x: 8, y: 1, run: () => obsBackDoor() }]);
+  O.npcs.push({ id: 'obsa', look: 'stargazer', x: 3, y: 3, dir: 'right', cond: () => fl('ch4'), talk: async () => say(fl('orrerix_caught') || fl('orrerix_gone')
+    ? "The temple at the top of the Star Stair... I climbed up once. I had to sit down for an hour. It's the most beautiful place I've ever seen."
+    : "The back door? Keeper Vega unlocked it after the sky healed. It opens onto the old Star Stair.|Ever since that night, something has been glittering at the top of the peak. Like a temple made of starlight.") });
+}
+async function obsBackDoor() {
+  const p = World.p; p.moving = false;
+  if (!fl('ch4')) {
+    await say("A heavy door at the back of the observatory, bolted shut.|A plaque: 'THE STAR STAIR. Closed until the sky is safe again.'");
+    return walk(p, 'down', 1, 0.16);
+  }
+  if (!fl('ss_open')) { setf('ss_open'); Snd.sfx('door'); await say("The bolt slides back easily. Cold mountain air spills through the doorway, along with a soft, silvery light."); }
+  await warp('skystair', 10, 21, 'up');
+}
+
+/* ---------- the Star Stair: one last climb, above the clouds ---------- */
+// a snowfield all the way up: anything set down on it stands in snow, not grass
+{ const g0 = groundT; groundT = function (c, M, x, y, X, Y) { if (M.ground === 'w') return snowT(c, X, Y, x, y); return g0(c, M, x, y, X, Y); }; }
+MAPS.skystair = {
+  name: 'Star Stair', music: 'stars', border: '^', ground: 'w', bg: 'stars', alpine: true, rate: 0.1, encOn: 'h',
+  tiers: [[18, 'Elev. 3,200 m'], [12, 'Elev. 3,500 m'], [7, 'Elev. 3,800 m'], [0, 'The Peak: 4,100 m']], dark: 0.3, darkCol: '#0a0a30', lightR: 60,
+  enc: [['lumote', 22, 52, 55], ['glimmoth', 18, 52, 55], ['skyray', 14, 52, 55], ['stormoth', 14, 53, 55], ['galecrest', 12, 52, 55], ['astrelle', 10, 53, 56]],
+  rows: [
+    '^^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^QQQQQQ^^^^^^^',
+    '^^^^i^^QQQQQQ^^i^^^^',
+    '^^^iwwwQQwwQQwwwi^^^',
+    '^^kwwwwwwwwwwwwwwk^^',
+    '^^wwhhhwwSwwwhhhww^^',
+    '^^owhhhwwwwwwhhhwi^^',
+    '^^^^^^^^^^^^^^^nn^^^',
+    '^^^^^^^^^^^^^^^nn^^^',
+    '^iwwwwhhhhwwwwwwwww^',
+    '^wwkwwhhhhwwwwwkwww^',
+    '^wwwwwwwwwwwwwwwwiw^',
+    '^^nn^^^^^^^^^^^^^^^^',
+    '^^nn^^^^^^^^^^^^^^^^',
+    '^wwwwhhhhwwwwwwwwwi^',
+    '^iwwwhhhhwwwkwwwwww^',
+    '^wwwwwwwwwwwwwhhhww^',
+    '^wwkwwwwwwwwwwhhhwi^',
+    '^^^^^^^^^^nn^^^^^^^^',
+    '^^^^^^^^^^nn^^^^^^^^',
+    '^^^iwwwwwwwwwwwwi^^^',
+    '^^^wwwwwwwwwwwwww^^^',
+    '^^^^^^^QQwwQQ^^^^^^^',
+    '^^^^^^^QQQQQQ^^^^^^^'],
+  warps: [{ x: 9, y: 22, to: 'obs', tx: 8, ty: 2, dir: 'down' }, { x: 10, y: 22, to: 'obs', tx: 8, ty: 2, dir: 'down' },
+    { x: 9, y: 3, to: 'stemple', tx: 10, ty: 44, dir: 'up' }, { x: 10, y: 3, to: 'stemple', tx: 11, ty: 44, dir: 'up' }],
+  signs: { '9,5': 'THE PEAK|Carved by the first star-watchers, who wanted to stand as close to the sky as they could.|The arch was here long before them. Nobody knows who built it.' },
+  items: [{ x: 1, y: 11, item: 'cometlantern', n: 3, flag: 'i_ss1' }, { x: 18, y: 16, item: 'grandtonic', n: 2, flag: 'i_ss2' }, { x: 17, y: 6, item: 'starlantern', n: 3, flag: 'i_ss3' }],
+  paint: c => paintStair(c),
+  draw: (c, cx, cy) => drawStair(c, cx, cy),
+  hud: () => { shootingStars(); mountainAir(MAPS.skystair); },
+  enter: () => stairEnter(),
+  npcs: [
+    { id: 'ss1', look: 'hiker', x: 6, y: 16, dir: 'right', tamer: { name: 'Skywalker Rho', team: [['granitusk', 54], ['galecrest', 54], ['skyray', 55]], sight: 3, flag: 't_ss1', reward: 2600, intro: "RHO: Nobody comes up here! You must be after the glitter at the top, too.", lose: "RHO: The air's too thin for losing. I feel dizzy.", after: "RHO: I've climbed this stair a hundred times. I've never dared walk through the arch." } },
+    { id: 'ss2', look: 'stargazer', x: 14, y: 10, dir: 'left', tamer: { name: 'Stargazer Mae', team: [['lumote', 54], ['astrelle', 55], ['glimmoth', 55]], sight: 3, flag: 't_ss2', reward: 2600, intro: "MAE: Shh! Do you hear it? Something huge is singing up there. Battle me while we listen!", lose: "MAE: My Lumote wants to go home. It says the singing is for you.", after: "MAE: The singing gets louder the closer you get to the arch. I think something is waiting." } }]
+};
+async function stairEnter() {
+  if (fl('ss_in')) return; setf('ss_in');
+  await say("Behind the observatory, an old stair climbs the mountain, high above the clouds.|At the very top, a silver glow pulses softly against the stars.");
+}
+// the top of the observatory dome below you, and a stone arch at the peak with the sky showing through it
+function paintStair(c) {
+  const k = '#1a1630';
+  { // the arch: two worn pillars and a lintel with a star carved in it
+    const X = 7 * 16, Y = 16;
+    for (const px of [X + 2, X + 66]) { R(c, px - 1, Y + 6, 30, 44, k); R(c, px, Y + 7, 28, 42, '#a8a4c0'); R(c, px, Y + 7, 6, 42, '#c8c4dc'); R(c, px + 22, Y + 7, 6, 42, '#86829e'); for (let r = 0; r < 4; r++) R(c, px, Y + 16 + r * 9, 28, 1, '#8e8aa8'); R(c, px - 2, Y + 44, 32, 5, '#7a7694'); R(c, px - 2, Y + 44, 32, 1, '#bcb8d4'); }
+    R(c, X - 1, Y - 2, 98, 14, k); R(c, X, Y - 1, 96, 12, '#b8b4d0'); R(c, X, Y - 1, 96, 2, '#dcd8ee'); R(c, X, Y + 9, 96, 2, '#8a86a4');
+    const sx = X + 48, sy = Y + 5; R(c, sx - 1, sy - 4, 2, 8, '#ffe8a0'); R(c, sx - 4, sy - 1, 8, 2, '#ffe8a0'); R(c, sx - 1, sy - 1, 2, 2, '#ffffff');
+    R(c, X + 30, Y + 11, 36, 2, '#4a4670');
+  }
+  { // the dome of the observatory below you, seen from above, with the hatch the stair-house opens onto
+    const X = 7 * 16, Y = 22 * 16, ox = X + 48, oy = Y + 52, rx = 56, ry = 48;
+    for (let dy = -ry; dy <= 0; dy++) {
+      const y = oy + dy; if (y >= Y + 40) continue; const w = Math.round(rx * Math.sqrt(1 - (dy / ry) ** 2));
+      R(c, ox - w - 1, y, w * 2 + 3, 1, k); R(c, ox - w, y, w * 2 + 1, 1, dy < -ry + 4 ? '#8a8ab8' : '#5a5a8a');
+      for (let i = -3; i <= 3; i++) R(c, Math.round(ox + i * w / 3.6), y, 1, 1, '#4a4a78');
+      if (dy > -ry + 2) R(c, ox - w + 3, y, 3, 1, '#7a7aac');
+    }
+    R(c, X + 29, Y - 3, 38, 20, k); R(c, X + 30, Y - 2, 36, 18, '#a49c92'); R(c, X + 30, Y - 2, 36, 2, '#c8c0b4'); R(c, X + 30, Y + 14, 36, 2, '#7a7268');
+    R(c, X + 34, Y + 1, 28, 12, '#1a1424');
+    for (let i = 0; i < 3; i++) { R(c, X + 35 + i * 2, Y + 2 + i * 3, 26 - i * 4, 2, ['#c8a46a', '#a8844a', '#86663a'][i]); }
+    R(c, X + 41, Y + 11, 14, 2, 'rgba(255,216,138,.8)');
+  }
+}
+function drawStair(c, cx, cy) {
+  // a swirl of starlight fills the arch
+  const X = 9 * 16 - cx, Y = 2 * 16 - cy; if (X < -40 || Y < -40 || X > W + 8 || Y > H + 8) return;
+  const t = G.time;
+  R(c, X, Y + 2, 32, 30, '#1a1250');
+  for (let i = 0; i < 26; i++) {
+    const a = t * 0.9 + i * 0.73, r = (i * 7 % 13) + 1 + Math.sin(t * 2 + i) * 1.5;
+    const px = Math.round(X + 16 + Math.cos(a) * r * 1.1), py = Math.round(Y + 17 + Math.sin(a) * r);
+    R(c, px, py, 1, 1, i % 3 ? '#b8a8ff' : '#ffffff');
+  }
+  c.fillStyle = `rgba(200,190,255,${(0.18 + 0.08 * Math.sin(t * 1.7)).toFixed(2)})`; c.fillRect(X, Y + 2, 32, 30);
+}
+
+/* ---------- the temple itself: platforms of star-glass, floating in the void ---------- */
+// each board is a constellation; S is where you step on, C the crown star that must be lit last
+const OT = [
+  { id: 'ot1', name: 'THE LANTERN', x: 8, y: 37, rows: ['.C##.', '##.##', '#####', 'S####'], bridge: [[9, 35], [9, 34]],
+    sol: [[0, 3], [0, 2], [0, 1], [1, 1], [1, 2], [1, 3], [2, 3], [2, 2], [3, 2], [3, 3], [4, 3], [4, 2], [4, 1], [3, 1], [3, 0], [2, 0], [1, 0]] },
+  { id: 'ot2', name: 'THE WHALE', x: 7, y: 25, rows: ['####C##', '#######', '##..###', '.#####.', '.#S###.'], bridge: [[11, 23], [11, 22]],
+    sol: [[2, 4], [1, 4], [1, 3], [2, 3], [3, 3], [3, 4], [4, 4], [5, 4], [5, 3], [4, 3], [4, 2], [5, 2], [6, 2], [6, 1], [6, 0], [5, 0], [5, 1], [4, 1], [3, 1], [2, 1], [1, 1], [1, 2], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]] },
+  { id: 'ot3', name: 'THE GREAT RING', x: 7, y: 12, rows: ['.##C###.', '#######.', '##.##.##', '####.###', '########', '.####S#.'], bridge: [[10, 10], [10, 9]],
+    sol: [[5, 5], [6, 5], [6, 4], [7, 4], [7, 3], [7, 2], [6, 2], [6, 3], [5, 3], [5, 4], [4, 4], [4, 5], [3, 5], [3, 4], [3, 3], [2, 3], [2, 4], [2, 5], [1, 5], [1, 4], [0, 4], [0, 3], [1, 3], [1, 2], [0, 2], [0, 1], [1, 1], [1, 0], [2, 0], [2, 1], [3, 1], [3, 2], [4, 2], [4, 1], [5, 1], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0]] }];
+OT.forEach(b => {
+  b.cells = []; b.at = {};
+  b.rows.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (ch === '.') return; const x = b.x + i, y = b.y + j; b.cells.push([x, y]); b.at[x + ',' + y] = 1;
+    if (ch === 'S') { b.start = [x, y]; b.pad = [x, y + 1]; }
+    if (ch === 'C') { b.crown = [x, y]; b.exit = [x, y - 1]; }
+  }));
+  b.lit = new Set(); b.path = []; b.grow = 1;
+});
+const OT_BRIDGE = {}; OT.forEach(b => b.bridge.forEach(([x, y]) => OT_BRIDGE[x + ',' + y] = b));
+const OT_PILLARS = [[6, 42], [15, 42], [5, 31], [16, 31], [6, 19], [15, 19], [4, 1], [7, 1], [14, 1], [17, 1], [3, 4], [18, 4], [3, 7], [18, 7]];
+const OT_W = 22, OT_H = 47;
+const otRows = (() => {
+  const g = Array.from({ length: OT_H }, () => Array(OT_W).fill('N'));
+  const rect = (x, y, w, h, ch = 'E') => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) g[y + j][x + i] = ch; };
+  rect(4, 1, 14, 8);           // the sanctum
+  rect(5, 42, 12, 3); rect(10, 45, 2, 1); // where you arrive, and the way home
+  rect(4, 31, 14, 3); rect(5, 19, 12, 3); // two landings between the constellations
+  for (const b of OT) { for (const [x, y] of b.cells) g[y][x] = 'E'; g[b.pad[1]][b.pad[0]] = 'E'; g[b.exit[1]][b.exit[0]] = 'E'; }
+  for (const [x, y] of OT_PILLARS) g[y][x] = 'Q';
+  for (const [x, y] of [[5, 44], [16, 44], [4, 33], [17, 33], [5, 21], [16, 21], [4, 8], [17, 8]]) g[y][x] = 'K';
+  g[42][9] = 'S'; g[31][10] = 'S'; g[19][13] = 'S';
+  return g.map(r => r.join(''));
+})();
+MAPS.stemple = {
+  name: 'Orrery Temple', music: 'temple', border: 'N', ground: 'E', bg: 'stars', tint: 'rgba(60,30,140,.08)',
+  rows: otRows,
+  warps: [{ x: 10, y: 45, to: 'skystair', tx: 9, ty: 4, dir: 'down' }, { x: 11, y: 45, to: 'skystair', tx: 10, ty: 4, dir: 'down' }],
+  pass: (x, y) => { const b = OT_BRIDGE[x + ',' + y]; return !!b && fl(b.id) && b.grow >= 1; },
+  signs: {
+    '9,42': "A plaque of star-glass, cold to the touch:|'THE LANTERN. Walk every star once, and only once. Tread on a lit star, and the sky forgets your path.'|'The CROWN STAR, brightest of all, must be the last star you light.'",
+    '10,31': "A plaque of star-glass:|'THE WHALE, who swims between the stars. Every star once. The crown star last.'|Someone has scratched underneath: 'Don't rush the tail.'",
+    '13,19': "A plaque of star-glass:|'THE GREAT RING, that holds every world in its place. Every star once. The crown star last.'|'Those who cannot find the way should look at where they cannot go.'" },
+  items: [{ x: 15, y: 32, item: 'cometlantern', n: 3, flag: 'i_ot1' }, { x: 6, y: 20, item: 'grandtonic', n: 2, flag: 'i_ot2' }],
+  triggers: OT.flatMap(b => b.cells.map(([x, y]) => ({ x, y, run: () => otStep(b, x, y) })).concat([{ x: b.pad[0], y: b.pad[1], run: () => otPad(b) }])),
+  paint: c => paintTemple(c),
+  draw: (c, cx, cy) => drawTemple(c, cx, cy),
+  hud: () => shootingStars(),
+  enter: () => templeEnter(),
+  npcs: [
+    { id: 'otm', look: 'elder', x: 7, y: 20, dir: 'down', talk: async () => { await say(fl('ot3') ? "MONK: The Keeper of Space waits above. Go gently." : "MONK: I came to tend the temple when the stars came back. Rest a while. The Keeper will not hurry you."); await healAll(); await say('Your wildlings are bathed in soft starlight. They feel rested!'); } },
+    { id: 'ots', look: 'stargazer', x: 14, y: 43, dir: 'left', tamer: { name: 'Star Monk Aster', team: [['astrelle', 56], ['lumote', 56], ['stormoth', 57]], sight: 0, flag: 't_ots', reward: 3000, intro: "ASTER: A visitor! The constellations have not been walked in a thousand years. Show me your light first.", lose: "ASTER: Bright. Very bright.", after: "ASTER: Look before you leap. Every star you light is a star you can never step on again." } },
+    { id: 'orrerix', spr: 'orrerix', x: 10, y: 4, dir: 'down', glow: 56, big: 64, cond: () => fl('ch4') && !fl('orrerix_gone') && !fl('orrerix_caught'), talk: () => talkOrrerix() }]
+};
+async function templeEnter() {
+  // a board you were halfway across is cleared when you arrive, so you start it fresh from its first step
+  for (const b of OT) { b.lit.clear(); b.path = []; const p = World.p; if (!fl(b.id) && b.at[p.x + ',' + p.y]) { Object.assign(p, { x: b.pad[0], y: b.pad[1], dir: 'up' }); S.x = p.x; S.y = p.y; World.cam = null; } }
+  if (fl('ot_in')) return; setf('ot_in');
+  await say("Beyond the arch, the mountain is gone. You're standing on a floor of starlight, in a temple that floats among the stars.|Far above, something vast and slow is singing.");
+}
+const OT_NOTES = [0, 2, 4, 7, 9];
+function otStep(b, x, y) {
+  if (fl(b.id)) return;
+  const k = x + ',' + y;
+  if (b.lit.has(k)) return otReset(b, 'lit');
+  b.lit.add(k); b.path.push([x, y]);
+  const n = b.lit.size - 1, f = 523 * Math.pow(2, (OT_NOTES[n % 5] + 12 * Math.floor(n / 5) % 24) / 12);
+  tones([[f, 0, 0.18]], 'sine', 0.05);
+  if (x === b.crown[0] && y === b.crown[1]) return b.lit.size < b.cells.length ? otReset(b, 'crown') : otSolve(b);
+}
+function otPad(b) {
+  if (fl(b.id) || !b.lit.size) return;
+  b.lit.clear(); b.path = []; tones([[392, 0, 0.12, 0.7]], 'sine', 0.04);
+}
+const OT_TOLD = {};
+async function otReset(b, why) {
+  const p = World.p; p.moving = false;
+  tones([[330, 0, 0.25, 0.5], [247, 0.05, 0.3, 0.5]], 'triangle', 0.06);
+  await tween(260, t => World.wave = t * 3); await fade(1, 140, '#c8c0ff');
+  b.lit.clear(); b.path = [];
+  Object.assign(p, { x: b.pad[0], y: b.pad[1], dir: 'up', mv: null }); World.cam = null; S.x = p.x; S.y = p.y; S.dir = 'up';
+  World.wave = null; await wait(80); await fade(0, 260); G.fade.c = '#000';
+  const key = b.id + why; if (OT_TOLD[key]) return; OT_TOLD[key] = 1;
+  await say(why === 'crown' ? "The crown star flares... then every star goes dark. It wasn't the last one left.|The sky forgets your path, and you're back where you began." : "That star was already lit! The constellation flickers and fades.|The sky forgets your path, and you're back where you began.");
+}
+async function otSolve(b) {
+  const p = World.p; p.moving = false; setf(b.id);
+  tones([[523, 0, 0.4], [659, 0.1, 0.4], [784, 0.2, 0.4], [1047, 0.3, 0.7], [1319, 0.45, 0.8]], 'triangle', 0.06);
+  b.grow = 0; await tween(1200, t => b.grow = t); b.grow = 1;
+  await say(`Every star blazes at once! ${b.name} shines across the void.|A bridge of starlight unfurls to the north.`);
+  if (OT.every(o => fl(o.id))) await say('Far above, the singing swells. The way to the Keeper of Space is open.');
+}
+// the temple's pillars, the dais and the inlaid orrery stay put, so they're painted once
+function paintTemple(c) {
+  const k = '#1a1238';
+  for (const [x, y] of OT_PILLARS) {
+    const X = x * 16, Y = y * 16;
+    R(c, X + 1, Y - 14, 14, 30, k); R(c, X + 2, Y - 13, 12, 28, '#dcd6f4'); R(c, X + 2, Y - 13, 3, 28, '#f2eeff'); R(c, X + 11, Y - 13, 3, 28, '#a8a0d0');
+    for (let i = 0; i < 3; i++) R(c, X + 5 + i * 3, Y - 10, 1, 22, '#b8b0e0');
+    R(c, X, Y - 16, 16, 4, k); R(c, X + 1, Y - 15, 14, 2, '#e8c86a'); R(c, X, Y + 12, 16, 4, k); R(c, X + 1, Y + 12, 14, 3, '#c8a84a'); R(c, X + 1, Y + 12, 14, 1, '#f4dc8a');
+    R(c, X + 7, Y - 15, 2, 1, '#ffffff');
+  }
+  // the dais under the Keeper, and the orrery rings inlaid in the sanctum floor
+  const cx = 10.5 * 16, cy = 5 * 16;
+  for (const [rx, ry, col] of [[74, 30, '#c8a84a'], [52, 21, '#a88a3a'], [30, 12, '#e8c86a']]) ring(c, cx, cy, rx, ry, col);
+  disc(c, cx, cy, 13, '#2a2260'); disc(c, cx, cy, 11, '#5a4ab8'); disc(c, cx, cy, 9, '#8a7ae8'); disc(c, cx, cy, 4, '#ffe8a0');
+}
+function ring(c, cx, cy, rx, ry, col) {
+  for (let a = 0; a < 360; a += 1.2) { const r = a * Math.PI / 180; R(c, Math.round(cx + Math.cos(r) * rx), Math.round(cy + Math.sin(r) * ry), 1, 1, col); }
+}
+function drawTemple(c, cx, cy) {
+  const t = G.time;
+  // the planets of the orrery go round
+  { const ox = 10.5 * 16 - cx, oy = 5 * 16 - cy;
+    if (oy > -60 && oy < H + 60) [[74, 30, 0.22, '#e8693a', 3], [52, 21, -0.35, '#62d8f0', 2], [30, 12, 0.6, '#ffe8a0', 2]].forEach(([rx, ry, sp, col, s], i) => {
+      for (let j = 0; j < 2; j++) { const a = t * sp + i * 2 + j * Math.PI; const x = Math.round(ox + Math.cos(a) * rx), y = Math.round(oy + Math.sin(a) * ry); R(c, x - s, y - s, s * 2 + 1, s * 2 + 1, '#1a1238'); R(c, x - s + 1, y - s + 1, s * 2 - 1, s * 2 - 1, j ? '#c8c0ff' : col); }
+    }); }
+  for (const b of OT) {
+    const done = fl(b.id), path = done ? b.sol.map(([i, j]) => [b.x + i, b.y + j]) : b.path, lit = done ? null : b.lit;
+    const Y0 = b.y * 16 - cy; if (Y0 > H + 16 || Y0 + b.rows.length * 16 < -40) continue;
+    // the thread of light along the way you walked
+    const glow = done ? 0.55 + 0.25 * Math.sin(t * 2) : 0.8;
+    c.fillStyle = `rgba(255,226,140,${glow.toFixed(2)})`;
+    for (let i = 1; i < path.length; i++) {
+      const [x1, y1] = path[i - 1], [x2, y2] = path[i];
+      const ax = Math.min(x1, x2) * 16 + 8 - cx, ay = Math.min(y1, y2) * 16 + 8 - cy;
+      if (x1 === x2) c.fillRect(ax, ay, 1, 17); else c.fillRect(ax, ay, 17, 1);
+    }
+    for (const [x, y] of b.cells) {
+      const X = x * 16 - cx, Y = y * 16 - cy; if (X < -16 || Y < -16 || X > W || Y > H) continue;
+      const on = done || lit.has(x + ',' + y), crown = x === b.crown[0] && y === b.crown[1], first = x === b.start[0] && y === b.start[1];
+      const tw = 0.5 + 0.5 * Math.sin(t * 3 + x * 1.7 + y), mx = X + 8, my = Y + 8;
+      if (on) { c.fillStyle = `rgba(255,220,120,${(0.25 + 0.15 * tw).toFixed(2)})`; c.fillRect(X + 2, Y + 2, 12, 12); }
+      const col = on ? '#ffe8a0' : crown ? '#e0d8ff' : '#a898f0', s = crown ? 4 : 2;
+      R(c, mx - s, my, s * 2 + 1, 1, col); R(c, mx, my - s, 1, s * 2 + 1, col);
+      if (crown) { R(c, mx - 1, my - 1, 3, 3, col); if (!on && tw > 0.6) R(c, mx, my, 1, 1, '#ffffff'); }
+      if (!on) { c.fillStyle = crown ? `rgba(200,190,255,${(0.2 + 0.2 * tw).toFixed(2)})` : 'rgba(150,135,240,.16)'; c.fillRect(X + 3, Y + 3, 10, 10); }
+      R(c, mx, my, 1, 1, on || crown ? '#ffffff' : '#d8d0ff');
+      if (first && !on) { R(c, X + 3, Y + 3, 10, 1, '#8a7ad8'); R(c, X + 3, Y + 12, 10, 1, '#8a7ad8'); }
+    }
+    // the bridge of starlight: it unrolls across the void once the constellation is complete
+    if (done) b.bridge.forEach(([x, y], i) => {
+      const k = Math.max(0, Math.min(1, b.grow * b.bridge.length - i)); if (!k) return;
+      const X = x * 16 - cx, Y = y * 16 - cy, h = Math.round(16 * k);
+      R(c, X + 1, Y + 16 - h, 14, h, 'rgba(190,170,255,.75)'); R(c, X + 1, Y + 16 - h, 1, h, '#ffffff'); R(c, X + 14, Y + 16 - h, 1, h, '#ffffff');
+      for (let s = 0; s < 3; s++) { const sy = Y + 16 - h + ((t * 20 + s * 5) % Math.max(1, h)); R(c, X + 4 + s * 4, Math.round(sy), 1, 1, '#ffffff'); }
+    });
+  }
+  // the way home: a small swirl of starlight
+  { const X = 10 * 16 - cx, Y = 45 * 16 - cy;
+    if (Y > -20 && Y < H + 4) for (let i = 0; i < 16; i++) { const a = t * 1.3 + i * 0.8, r = 2 + (i % 6); R(c, Math.round(X + 16 + Math.cos(a) * r * 1.8), Math.round(Y + 8 + Math.sin(a) * r * 0.8), 1, 1, i % 2 ? '#c8c0ff' : '#ffffff'); } }
+}
+
+</script>
+<script>
+/* ================= more of the valley: new towns and roads between the old ones ================= */
+// Mossmere Marsh and the farm village of Fallowmere sit between Duskhollow and the Dustway.
+// Palmcrest Oasis breaks up the long desert walk to Hourwell. Lumen Ford, a river town at the foot of
+// the mountains, stands between Coppervale and Starfall Ridge.
+
+const bldOf = list => list.map(([kind, x, y, w, h, door, to, more]) => Object.assign({ kind, x, y, w, h, door, to }, more || {}));
+const rectsOf = bs => bs.map(({ x, y, w, h }) => ({ x, y, w, h }));
+// fireflies drifting over the marsh water
+function fireflies(n = 16) {
+  const t = G.time;
+  for (let i = 0; i < n; i++) {
+    const a = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.7); if (a < 0.35) continue;
+    const x = ((hash(i, 1, 500) * W + Math.sin(t * 0.6 + i) * 16 + t * 3) % W + W) % W, y = ((hash(i, 2, 500) * H + Math.cos(t * 0.8 + i * 2) * 10) % H + H) % H;
+    ctx.fillStyle = `rgba(214,255,140,${a.toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    if (a > 0.82) { ctx.fillStyle = 'rgba(214,255,140,.22)'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); }
+  }
+}
+const critter = (id, sp, x, y, cry) => ({ id, spr: sp, x, y, dir: 'down', wander: true, talk: async () => { Snd.cry && Snd.cry(sp); return say(cry); } });
+
+/* ---------- Mossmere Marsh: boardwalks over still water, between Duskhollow and Fallowmere ---------- */
+MAPS.marsh = {
+  name: 'Mossmere Marsh', music: 'route', border: 'T', ground: 'm', bg: 'forest', rate: 0.12, dark: 0.28, darkCol: '#141430', lightR: 50,
+  enc: [['gloop', 20, 27, 29], ['mossnail', 18, 27, 29], ['mistpup', 16, 27, 30], ['antlet', 14, 27, 29], ['glimmoth', 14, 28, 30], ['dimwick', 10, 28, 30], ['deluglop', 4, 30, 30], ['bloomshell', 4, 29, 30]],
+  rows: paint(30, 18, '.', [
+    ['T', 0, 0, 30, 1], ['T', 0, 17, 30, 1], ['T', 0, 0, 1, 17], ['T', 29, 0, 1, 17],
+    ['"', 1, 1, 12, 4], ['"', 19, 1, 10, 4], ['~', 13, 1, 6, 4], ['T', 1, 1, 2, 1], ['T', 27, 1, 2, 2], ['T', 12, 1], ['T', 19, 1],
+    ['u', 5, 2], ['u', 6, 3], ['u', 24, 2], ['u', 25, 3],
+    ['~', 5, 6, 17, 10], ['"', 8, 9, 8, 3], ['u', 9, 10], ['u', 14, 9], ['.', 8, 9], ['.', 15, 11],
+    ['"', 23, 7, 6, 5], ['~', 25, 8, 3, 2], ['u', 24, 11], ['u', 28, 7],
+    ['"', 1, 14, 4, 3], ['"', 23, 14, 6, 3], ['u', 2, 16], ['u', 27, 16], ['T', 9, 16, 3, 1], ['T', 16, 16, 2, 1],
+    ['u', 1, 7], ['u', 2, 9], ['u', 1, 11], [',', 4, 8], [',', 4, 11], [',', 23, 13],
+    ['=', 0, 13, 4, 1], ['=', 3, 5, 1, 9], ['=', 3, 5, 20, 1], ['+', 13, 5, 6, 1], ['=', 22, 5, 1, 9], ['=', 22, 13, 8, 1], ['+', 11, 6, 1, 3],
+    ['l', 2, 6], ['l', 23, 6], ['l', 23, 12], ['S', 2, 12]]),
+  warps: [{ x: 0, y: 13, to: 'duskhollow', tx: 22, ty: 15, dir: 'left' }, { x: 29, y: 13, to: 'fallow', tx: 1, ty: 13, dir: 'right' }],
+  lit: () => true,
+  signs: { '2,12': 'MOSSMERE MARSH|Mind the boardwalks: the water is deeper than it looks.|West: Duskhollow   East: Fallowmere' },
+  items: [{ x: 14, y: 10, item: 'bigtonic', n: 2, flag: 'i_mm1' }, { x: 27, y: 15, item: 'dusklantern', n: 3, flag: 'i_mm2' }, { x: 26, y: 2, item: 'spring', n: 1, flag: 'i_mm3' }],
+  hud: () => fireflies(),
+  paint: c => paintMarsh(c),
+  npcs: [
+    { id: 'mw1', look: 'bug', x: 24, y: 9, dir: 'left', tamer: { name: 'Bug Catcher Nell', team: [['antlet', 28], ['glimmoth', 29], ['mossnail', 28]], sight: 2, flag: 't_mw1', intro: "NELL: Shh! The fireflies only come out when it's quiet. Let's battle quietly!", lose: "NELL: That was NOT quiet.", after: "NELL: The fireflies here aren't wildlings. Probably. I've been trying to catch one for three summers." } },
+    { id: 'mw2', look: 'fisher', x: 9, y: 4, dir: 'down', tamer: { name: 'Angler Brin', team: [['gloop', 29], ['glimfin', 29], ['shellsnap', 29]], sight: 1, flag: 't_mw2', intro: "BRIN: Nothing's biting. You'll have to do!", lose: "BRIN: Hooked, landed, and thrown back.", after: "BRIN: The marsh water is fresh, not salty. Different fish, different fights." } },
+    { id: 'mfrog', look: 'elder', x: 4, y: 9, dir: 'right', talk: async () => say(fl('morrow') ? "I've walked these boardwalks every evening for sixty years. The marsh is the only place where Duskhollow's dusk and the canyon sun meet.|Some nights the whole water glows. Gloops, mostly. Bright little things." : "The marsh? Lovely this time of year. Damp, but lovely.") },
+    critter('mgloop', 'gloop', 26, 12, 'The Gloop burbles happily and wobbles in place.')]
+};
+
+// lily pads drift on the still water, and cattails crowd its banks
+function paintMarsh(c) {
+  const M = MAPS.marsh, at = (x, y) => (M.rows[y] || '')[x];
+  for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
+    if (at(x, y) !== '~') continue; const X = x * 16, Y = y * 16, h = hash(x, y, 610);
+    if (at(x, y - 1) && at(x, y - 1) !== '~' && at(x, y - 1) !== '+') for (let i = 0; i < 3; i++) {
+      const sx = X + 2 + Math.floor(hash(x, y, 620 + i) * 12), top = Y + 1 + Math.floor(hash(x, y, 630 + i) * 3);
+      R(c, sx, top, 1, 9, '#4a7a3a'); R(c, sx - 1, top + 1, 3, 4, '#2a1f2a'); R(c, sx, top + 1, 1, 3, '#7a4a2a');
+    }
+    else if (h < 0.22) {
+      const px = X + 3 + Math.floor(hash(x, y, 611) * 7), py = Y + 4 + Math.floor(hash(x, y, 612) * 7);
+      R(c, px, py + 1, 7, 3, '#2a5a3a'); R(c, px + 1, py, 5, 5, '#2a5a3a'); R(c, px + 1, py + 1, 5, 3, '#5fae46'); R(c, px + 3, py, 1, 2, '#2a5a3a');
+      if (h < 0.06) { R(c, px + 2, py + 1, 2, 2, '#ff9ac8'); R(c, px + 2, py + 1, 1, 1, '#ffffff'); }
+    }
+  }
+}
+
+/* ---------- Fallowmere: windmill, fields and a little farm ---------- */
+const FALLOW_B = bldOf([['inn', 2, 2, 6, 5, [4, 6], ['fallow_inn', 5, 7], { roof: '#b0603a' }], ['shop', 18, 3, 5, 4, [20, 6], ['fallow_shop', 4, 7], { roof: '#4a86d0' }],
+  ['house', 7, 14, 5, 4, [9, 17], ['fallow_farm', 4, 7], { roof: '#a8503a' }], ['house', 18, 14, 5, 4, [20, 17], ['fallow_mill', 4, 7], { roof: '#7a6a4a' }]]);
+MAPS.fallow = {
+  name: 'Fallowmere', music: 'town', border: 'T', bg: 'field',
+  rows: paint(26, 20, '.', [
+    ['T', 0, 0, 26, 1], ['T', 0, 19, 26, 1], ['T', 0, 0, 1, 19], ['T', 25, 0, 1, 19], ['T', 9, 1, 2, 1], ['T', 23, 1, 2, 1], ['T', 1, 18], ['T', 24, 17, 1, 2],
+    ['Q', 11, 2, 4, 4], ['=', 1, 7, 24, 1], ['=', 2, 8, 1, 5], ['=', 16, 8, 1, 5], ['=', 0, 13, 26, 1], ['=', 9, 18, 1, 1], ['=', 20, 18, 1, 1],
+    ['#', 4, 8, 11, 1], ['#', 4, 12, 11, 1], ['#', 4, 9, 1, 3], ['#', 14, 9, 1, 3], ['Q', 5, 9, 9, 3],
+    ['#', 18, 8, 7, 1], ['#', 18, 12, 7, 1], ['#', 18, 9, 1, 3], ['#', 24, 9, 1, 3],
+    ['~', 2, 15, 4, 3], ['*', 9, 3], ['*', 16, 2], ['*', 23, 16], ['*', 14, 17], ['*', 1, 9], [',', 15, 15], [',', 6, 18], [',', 13, 1],
+    ['l', 8, 6], ['l', 17, 6], ['l', 13, 14], ['S', 1, 12]], rectsOf(FALLOW_B)),
+  buildings: FALLOW_B,
+  warps: [{ x: 0, y: 13, to: 'marsh', tx: 28, ty: 13, dir: 'left' }, { x: 25, y: 13, to: 'dustway', tx: 1, ty: 13, dir: 'right' }],
+  lit: () => true,
+  signs: { '1,12': 'FALLOWMERE|Sweet berries, slow days, and a windmill that never stops.|West: Mossmere Marsh   East: Dustway Canyon' },
+  paint: c => paintFallow(c), draw: (c, cx, cy) => drawFallow(c, cx, cy),
+  npcs: [
+    { id: 'farmer', look: 'hiker', x: 3, y: 10, dir: 'right', talk: () => farmerQuest() },
+    { id: 'fkid', look: 'kid', x: 12, y: 16, dir: 'down', wander: true, talk: async () => say("The windmill goes squeak, squeak... squeak. I think it's saying hello.|I say hello back. Every single day.") },
+    { id: 'fgran', look: 'elder', x: 21, y: 7, dir: 'down', wander: true, talk: async () => say("The Berry Tonic in every shop in the valley? Those berries grew right here.|We send a cart to Coppervale every week. Mind you don't step on the vines!") },
+    { id: 'fpen', look: 'lass', x: 17, y: 10, dir: 'right', talk: async () => say("These are the farm's wildlings. Nibbit keeps the weeds down, Thumphare keeps the Nibbit in line, and Mossnail...|...Mossnail mostly just sits there. We love it anyway.") },
+    critter('fnib', 'nibbit', 20, 10, 'Nibbit: Nib nib! It sniffs your shoes, then hops away.'),
+    critter('fthump', 'thumphare', 22, 9, 'Thumphare thumps its big foot twice. That seems to mean hello.'),
+    critter('fsnail', 'mossnail', 21, 11, 'The Mossnail is very, very slowly going somewhere.')]
+};
+async function farmerQuest() {
+  if (fl('fq_done')) return say("FARMER: Look at that field! Ploughed straight as an arrow. You come back any time, hear?");
+  if (!fl('fq_ask')) { setf('fq_ask'); await say("FARMER: Hoo, this soil's hard as rock this year. My old Fernhart used to plough it, rest her.|I don't suppose you've got a GROUND wildling with you? Just one row's all I need."); }
+  const m = S.party.find(w => w.hp > 0 && (SPECIES[w.sp].t === 'ground' || SPECIES[w.sp].t2 === 'ground'));
+  if (!m) return say("FARMER: A GROUND wildling, that's what I need. Diggers. Burrowers. Come back if you find one!");
+  await say(`FARMER: Is that a ${SPECIES[m.sp].n}? Perfect! Would it mind...?`);
+  await say(`${m.nick || SPECIES[m.sp].n} digs one long, straight furrow across the field! The farmer nearly cries.`);
+  setf('fq_done'); await say("FARMER: Straight as an arrow! Here. You've earned the good stuff.");
+  await give('grandtonic', 3); await give('sunlantern', 3);
+}
+function paintFallow(c) {
+  const k = '#2a1f2a';
+  { // the windmill: stone tower, wooden cap, a little door
+    const X = 11 * 16, Y = 2 * 16;
+    R(c, X + 9, Y - 2, 46, 66, k); R(c, X + 10, Y - 1, 44, 64, '#d8ccb0'); R(c, X + 10, Y - 1, 6, 64, '#ece2ca'); R(c, X + 46, Y - 1, 8, 64, '#b8aa8c');
+    for (let r = 0; r < 6; r++) R(c, X + 10, Y + 10 + r * 9, 44, 1, '#c4b698');
+    R(c, X + 6, Y - 8, 52, 12, k); R(c, X + 7, Y - 7, 50, 10, '#8a4a2a'); R(c, X + 7, Y - 7, 50, 2, '#b0603a');
+    R(c, X + 26, Y + 46, 12, 17, k); R(c, X + 27, Y + 47, 10, 16, '#6a4028'); R(c, X + 22, Y + 20, 8, 8, k); R(c, X + 23, Y + 21, 6, 6, '#9fd8f2');
+  }
+  // rows of berry bushes and wheat in the field
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) {
+    const X = (5 + i) * 16, Y = (9 + j) * 16;
+    R(c, X, Y, 16, 16, '#7a5a3a'); R(c, X, Y + 13, 16, 3, '#5a4028');
+    if (j === 1) { for (let s = 0; s < 4; s++) { R(c, X + 1 + s * 4, Y + 2, 2, 11, '#c8a83a'); R(c, X + 1 + s * 4, Y + 1, 2, 3, '#f0d870'); } }
+    else { R(c, X + 2, Y + 3, 12, 10, k); R(c, X + 3, Y + 4, 10, 8, '#3f8a3a'); R(c, X + 4, Y + 4, 6, 3, '#5fae46'); R(c, X + 5, Y + 8, 2, 2, '#e8366a'); R(c, X + 10, Y + 6, 2, 2, '#e8366a'); R(c, X + 8, Y + 10, 2, 2, '#9a3ae8'); }
+  }
+}
+function drawFallow(c, cx, cy) {
+  // the windmill sails turn slowly
+  const ox = 13 * 16 - cx, oy = 2 * 16 + 6 - cy; if (ox < -60 || oy < -60 || ox > W + 60 || oy > H + 60) return;
+  const a0 = G.time * 0.8;
+  for (let s = 0; s < 4; s++) {
+    const a = a0 + s * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    for (let r = 4; r < 28; r++) { const x = Math.round(ox + ca * r), y = Math.round(oy + sa * r); R(c, x, y, 2, 2, '#5a3a22'); if (r > 8) { const px = Math.round(ox + ca * r - sa * 4), py = Math.round(oy + sa * r + ca * 4); R(c, px, py, 2, 2, r % 4 < 2 ? '#f2ead6' : '#dcd0b4'); } }
+  }
+  R(c, ox - 2, oy - 2, 5, 5, '#2a1f2a'); R(c, ox - 1, oy - 1, 3, 3, '#c8a86a');
+}
+Object.assign(MAPS, {
+  fallow_inn: innOf('Fallowmere', 'fallow', 4, 6, [{ id: 'trav', look: 'man', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I came for one night. That was three weeks ago. The pie here is dangerous.") }], 'Guest book: "Woke up to a Nibbit eating my hat. 10/10, would stay again."'),
+  fallow_shop: shopOf('Fallowmere', 'fallow', 20, 6, [{ id: 'cust', look: 'lass', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Every Berry Tonic on these shelves was picked a mile from here. That's why they taste so good!") }]),
+  fallow_farm: houseOf("Farmhouse", 'fallow', 9, 17, [{ id: 'fwife', look: 'mom', x: 6, y: 3, dir: 'down', talk: async () => { await say("Come in, come in! You look like you've walked a long way. Sit, have some stew."); await healAll(); await say('A bowl of warm stew later, your whole team feels great!'); } }]),
+  fallow_mill: houseOf("Miller's House", 'fallow', 20, 17, [{ id: 'miller', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("Fifty years that mill's been turning. My grandfather built it, and a Galecrest kept the sails spinning when the wind died down.|These days the wind does it alone. But I still leave a seed cake out, just in case.") }])
+});
+TOWNS.push({ id: 'fallow', n: 'Fallowmere', at: ['fallow', 4, 7], ok: () => fl('v_fallow') });
+
+/* ---------- Palmcrest Oasis: a pool of fresh water halfway across the dunes ---------- */
+const OASIS_B = bldOf([['inn', 1, 13, 6, 5, [3, 17], ['oasis_inn', 5, 7], { roof: '#c8784a' }], ['shop', 17, 13, 5, 4, [19, 16], ['oasis_shop', 4, 7], { roof: '#4a86d0' }],
+  ['house', 9, 14, 5, 4, [11, 17], ['oasis_house', 4, 7], { roof: '#b8904a' }]]);
+MAPS.oasis = {
+  name: 'Palmcrest Oasis', music: 'canyon', border: 'd', ground: ':', bg: 'canyon',
+  rows: paint(24, 20, ':', [
+    ['d', 0, 0, 24, 1], ['d', 0, 19, 24, 1], ['d', 0, 0, 1, 19], ['d', 23, 0, 1, 19],
+    ['Q', 6, 1, 3, 2], ['Q', 10, 1, 4, 2], ['Q', 15, 1, 3, 2],
+    ['=', 0, 8, 5, 1], ['=', 4, 3, 1, 10], ['=', 19, 3, 1, 10], ['=', 4, 3, 16, 1], ['=', 4, 12, 16, 1], ['=', 19, 10, 5, 1],
+    ['~', 8, 5, 8, 6], [':', 8, 5], [':', 15, 5], [':', 8, 10], [':', 15, 10], ['+', 11, 11, 2, 1],
+    ['J', 7, 5], ['J', 16, 5], ['J', 7, 10], ['J', 16, 10], ['J', 6, 7], ['J', 17, 8], ['J', 21, 4], ['J', 2, 11],
+    ['d', 1, 1, 3, 2], ['d', 20, 1, 3, 2], ['d', 21, 17, 2, 2], ['d', 7, 18, 2, 1], ['o', 2, 5], ['Y', 21, 7], ['Y', 15, 18], ['S', 2, 9]], rectsOf(OASIS_B)),
+  buildings: OASIS_B,
+  warps: [{ x: 0, y: 8, to: 'glassdune', tx: 44, ty: 6, dir: 'left' }, { x: 23, y: 10, to: 'hourwell', tx: 1, ty: 10, dir: 'right' }],
+  signs: { '2,9': "PALMCREST OASIS|The only fresh water between Sandmere and Hourwell.|Drink, rest, trade. And please don't swim with the Sunkoi." },
+  paint: c => paintOasis(c),
+  npcs: [
+    { id: 'otrade', look: 'nomad', x: 11, y: 3, dir: 'down', talk: async () => say("Welcome to the market! Glass from the dunes, spice from the south, and a cold drink from the pool.|Everyone passes through Palmcrest sooner or later. Even the Gloam stopped for water once. They didn't tip.") },
+    { id: 'okid', look: 'kid2', x: 13, y: 12, dir: 'up', wander: true, talk: async () => say("There's a golden Sunkoi in the pool! My mom says if you see it, you get a wish.|I've seen it nine times. I'm saving the wishes.") },
+    { id: 'oold', look: 'elder', x: 18, y: 6, dir: 'left', talk: async () => say("This pool never dries, not even in the worst summer. They say the Keeper of Hours stopped time here once, just to keep it cool.|Whether that's true or not, it's the best water in the valley.") },
+    { id: 'ocamel', look: 'nomad', x: 5, y: 6, dir: 'right', talk: async () => say(fl('sunniva') ? "The caravans run again now that the sandstorms have settled. Hourwell's sundial is ticking, they say." : "My caravan's heading to Hourwell. The sandstorms there have been strange lately. Hot one minute, freezing the next.") },
+    { id: 'ot1', look: 'explorer', x: 20, y: 6, dir: 'down', tamer: { name: 'Treasure Hunter Oz', team: [['sandillo', 38], ['basklet', 39], ['excavole', 38]], sight: 3, flag: 't_oz', intro: "OZ: Did you see something shiny on the road? No? Then battle me while I look!", lose: "OZ: I found something! ...It's defeat.", after: "OZ: There's old glass buried all over Glassdune Road. Some of it is older than Hourwell itself." } },
+    critter('osand', 'sandillo', 9, 13, 'The Sandillo rolls into a ball, then rolls right back out again.')]
+};
+function paintOasis(c) {
+  tent(c, 6 * 16 - 2, 16 - 8, 52, 40, '#c8503a'); tent(c, 10 * 16 - 2, 16 - 8, 68, 40, '#3a7ac8'); tent(c, 15 * 16 - 2, 16 - 8, 52, 40, '#d8a830');
+  // fruit and jars on the market stalls
+  for (const [x, cols] of [[7, ['#e8693a', '#ffd040']], [11, ['#9fd8f2', '#5fae46']], [16, ['#c8503a', '#f4dca0']]]) for (let i = 0; i < 4; i++) { R(c, x * 16 + i * 6, 2 * 16 + 14, 4, 4, '#2a1f2a'); R(c, x * 16 + i * 6 + 1, 2 * 16 + 15, 2, 2, cols[i % 2]); }
+}
+Object.assign(MAPS, {
+  oasis_inn: innOf('Palmcrest', 'oasis', 3, 17, [{ id: 'trav', look: 'nomad', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("Sand in my boots, sand in my bag, sand in my sandwich. You get used to it.") }], 'Guest book: "Fell asleep by the pool. Woke up with a Sunkoi staring at me. It did not blink."'),
+  oasis_shop: shopOf('Palmcrest', 'oasis', 19, 16, [{ id: 'cust', look: 'explorer', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Stock up here! There isn't another shop until Hourwell, and the desert doesn't sell Tonics.") }]),
+  oasis_house: houseOf("Water-Keeper's House", 'oasis', 11, 17, [{ id: 'wkeep', look: 'elder', x: 6, y: 3, dir: 'down', talk: async () => say("I keep the pool clean, and I count the Sunkoi. Forty-one at last count.|Forty-two if you count the golden one. Nobody ever believes me about the golden one.") }])
+});
+TOWNS.push({ id: 'oasis', n: 'Palmcrest Oasis', at: ['oasis', 3, 18], ok: () => fl('v_oasis') });
+
+/* ---------- Lumen Ford: a river town at the foot of the mountains ---------- */
+const FORD_B = bldOf([['inn', 3, 2, 6, 5, [5, 6], ['ford_inn', 5, 7], { roof: '#7a4a8a' }], ['shop', 17, 3, 5, 4, [19, 6], ['ford_shop', 4, 7], { roof: '#4a86d0' }],
+  ['house', 4, 13, 5, 4, [6, 16], ['ford_house', 4, 7], { roof: '#5a7a4a' }], ['house', 19, 14, 5, 4, [21, 17], ['ford_lamp', 4, 7], { roof: '#b8603a' }]]);
+MAPS.ford = {
+  name: 'Lumen Ford', music: 'harbor', border: 'T', bg: 'field',
+  rows: paint(26, 20, '.', [
+    ['T', 0, 0, 26, 1], ['T', 0, 19, 26, 1], ['T', 0, 0, 1, 19], ['T', 25, 0, 1, 19], ['T', 1, 1, 2, 1], ['T', 23, 1, 2, 2], ['T', 9, 15, 2, 2], ['T', 1, 17, 1, 2], ['T', 16, 17, 2, 2],
+    ['~', 12, 0, 3, 20], ['Q', 9, 3, 3, 3],
+    ['=', 0, 10, 12, 1], ['+', 12, 10, 3, 1], ['=', 15, 10, 6, 1], ['=', 20, 10, 1, 3], ['=', 20, 12, 6, 1],
+    ['=', 5, 7, 1, 3], ['=', 19, 7, 1, 3], ['=', 2, 11, 1, 7], ['=', 2, 17, 5, 1], ['=', 24, 13, 1, 6], ['=', 21, 18, 4, 1],
+    ['l', 11, 9], ['l', 15, 9], ['l', 11, 11], ['l', 15, 11], ['S', 10, 9],
+    ['*', 22, 6], ['*', 7, 8], ['*', 17, 15], [',', 3, 8], [',', 9, 12], [',', 22, 2]], rectsOf(FORD_B)),
+  buildings: FORD_B,
+  warps: [{ x: 0, y: 10, to: 'coppervale', tx: 34, ty: 7, dir: 'left' }, { x: 25, y: 12, to: 'starfall', tx: 1, ty: 26, dir: 'right' }],
+  lit: () => true,
+  signs: { '10,9': 'LUMEN FORD|Where every lantern in the valley comes to float home.|West: Coppervale   East: Starfall Ridge' },
+  items: [{ x: 1, y: 15, item: 'starlantern', n: 2, flag: 'i_lf1' }],
+  paint: c => paintFord(c), draw: (c, cx, cy) => drawFord(c, cx, cy),
+  npcs: [
+    { id: 'fkeep', look: 'man', x: 8, y: 11, dir: 'up', talk: async () => say("On Lantern Night, everyone in the valley sets a little paper lantern on the river.|They all float down to Lumen Ford, and we fish them out and light them again for next year. Hundreds of them!") },
+    { id: 'fboy', look: 'kid', x: 16, y: 13, dir: 'left', wander: true, talk: async () => say("I'm not allowed on the bridge after dark. Not because it's dangerous. Because I keep dropping things off it.") },
+    { id: 'fang', look: 'angler', x: 11, y: 14, dir: 'right', talk: async () => say("The river comes all the way down from the snow on Starfall Ridge. Cold as ice!|The Glimfin love it. Bring a rod and drop a line off the bank.") },
+    { id: 'fhik', look: 'hiker', x: 22, y: 11, dir: 'left', talk: async () => say(fl('vega') ? "Starfall Ridge is clear all the way up now. The view from the summit pass... you'll never forget it." : "East of here the road climbs Starfall Ridge, all the way to Starwatch. Get some rest first. It's a long way up.") },
+    critter('fduck', 'kitefin', 9, 8, 'The Kitefin flaps its fins and glides a few feet. It looks very proud of itself.')]
+};
+tamerPair('ford', { id: 'flu', look: 'lass', x: 17, y: 9, dir: 'down' }, { id: 'fmei', look: 'girl', x: 17, y: 11, dir: 'up' }, {
+  name: 'Sisters Lu & Mei', team: [['glimfin', 42], ['kitefin', 41], ['skyray', 42], ['lumangler', 43]], sight: 1, flag: 't_ford2', reward: 2400,
+  intro: "LU: Toll bridge! The toll is one battle!|MEI: ...A DOUBLE battle! Pay up!", intro2: "MEI: Hey! You have to pay the bridge toll!|LU: One double battle, please!",
+  lose: "LU: You paid in full.|MEI: With interest!", after: "LU: There's no real toll. We just like battling people.", after2: "MEI: Don't tell Dad about the toll thing."
+});
+function paintFord(c) {
+  const k = '#2a1f2a', X = 9 * 16, Y = 3 * 16;
+  // the mill house, its wheel turning in the river beside it
+  R(c, X - 1, Y - 6, 50, 54, k); R(c, X, Y + 8, 48, 39, '#c8b89a'); for (let r = 0; r < 5; r++) R(c, X, Y + 14 + r * 7, 48, 1, '#a8987a');
+  R(c, X - 2, Y - 6, 52, 16, k); R(c, X - 1, Y - 5, 50, 14, '#6a5a8a'); for (let i = 0; i < 50; i += 6) R(c, X - 1 + i, Y - 5, 2, 14, '#5a4a7a');
+  R(c, X + 8, Y + 30, 12, 17, k); R(c, X + 9, Y + 31, 10, 16, '#6a4028'); R(c, X + 28, Y + 20, 12, 10, k); R(c, X + 29, Y + 21, 10, 8, '#ffd88a');
+}
+function drawFord(c, cx, cy) {
+  const t = G.time;
+  { // the waterwheel
+    const ox = 12 * 16 + 6 - cx, oy = 4 * 16 + 8 - cy;
+    if (ox > -40 && oy > -40 && ox < W + 40 && oy < H + 40) {
+      disc(c, ox, oy, 15, '#2a1f2a'); disc(c, ox, oy, 13, '#8a5a32'); disc(c, ox, oy, 10, '#3a6a9a');
+      for (let s = 0; s < 8; s++) { const a = t * 1.4 + s * Math.PI / 4; for (let r = 2; r < 15; r++) R(c, Math.round(ox + Math.cos(a) * r), Math.round(oy + Math.sin(a) * r), 2, 2, r > 11 ? '#c8a86a' : '#6a4028'); }
+      disc(c, ox, oy, 3, '#2a1f2a'); disc(c, ox, oy, 2, '#c8a86a');
+      for (let i = 0; i < 5; i++) R(c, ox - 6 + i * 3, oy + 13 + ((t * 30 + i * 4) % 6), 1, 1, '#e8f6ff');
+    }
+  }
+  // paper lanterns bobbing down the river
+  for (let i = 0; i < 4; i++) {
+    const y = ((t * 9 + i * 85) % 340) - 10, x = 12 * 16 + 8 + Math.round(Math.sin(t + i * 2) * 10 + (i % 3 - 1) * 6);
+    const X = x - cx, Y = Math.round(y) - cy; if (Y < -10 || Y > H + 10 || Y + cy > 10 * 16 - 6 && Y + cy < 10 * 16 + 14) continue;
+    R(c, X - 3, Y - 1, 7, 7, '#2a1f2a'); R(c, X - 2, Y, 5, 5, ['#ff8a4a', '#ffd040', '#ff6a8a', '#9fd8f2'][i]); R(c, X - 1, Y + 1, 3, 2, '#fff4c0');
+    c.fillStyle = 'rgba(255,220,140,.18)'; c.fillRect(X - 6, Y - 4, 13, 13);
+  }
+  // strings of lanterns over the road
+  for (const [x0, x1, y] of [[1, 11, 9], [15, 24, 11]]) {
+    const Y0 = y * 16 + 2 - cy; if (Y0 < -12 || Y0 > H) continue;
+    for (let x = x0 * 16; x < x1 * 16; x += 2) { const s = Math.sin((x - x0 * 16) / ((x1 - x0) * 16) * Math.PI); R(c, x - cx, Math.round(Y0 + s * 6), 2, 1, '#4a3a2a'); }
+    for (let x = x0 * 16 + 8, i = 0; x < x1 * 16; x += 16, i++) { const s = Math.sin((x - x0 * 16) / ((x1 - x0) * 16) * Math.PI), Y = Math.round(Y0 + s * 6) + 1; R(c, x - cx - 1, Y, 4, 4, '#2a1f2a'); R(c, x - cx, Y + 1, 2, 2, ['#ff8a4a', '#ffd040', '#ff6a8a', '#9fd8f2'][i % 4]); }
+  }
+}
+Object.assign(MAPS, {
+  ford_inn: innOf('Lumen Ford', 'ford', 5, 6, [{ id: 'trav', look: 'stargazer', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I'm on my way up to Starwatch. Everyone says to rest here first. Everyone is right. My legs already hurt.") }], 'Guest book: "Watched the river lanterns from the window all night. Didn\'t sleep a wink. Worth it."'),
+  ford_shop: shopOf('Lumen Ford', 'ford', 19, 6, [{ id: 'cust', look: 'hiker', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Climbing Starfall Ridge? Buy more Tonics than you think you need. Then buy a few more.") }]),
+  ford_house: houseOf("Ferryman's House", 'ford', 6, 16, [{ id: 'ferry', look: 'sailor', x: 6, y: 3, dir: 'down', talk: async () => say("Before the bridge, I rowed folks across this river every day. Forty years!|Now I just row for fun. And for the river lanterns, every Lantern Night.") }]),
+  ford_lamp: houseOf("Lantern Mender's House", 'ford', 21, 17, [{ id: 'mender', look: 'elder', x: 7, y: 3, dir: 'left', talk: async () => say(fl('ch4') ? "When the Gloam fell, every lantern in my workshop lit up at once. All by themselves!|Strangest night of my life. Happiest, too." : "Some of these lanterns floated here from Hollowbrook. Some from Kindle Summit. One even came down from Starwatch.|Every lantern finds its way home eventually. That's what I tell the ones I fix.") }])
+});
+TOWNS.push({ id: 'ford', n: 'Lumen Ford', at: ['ford', 5, 7], ok: () => fl('v_ford') });
+
+/* ---------- stitch the new areas into the roads between the old ones ---------- */
+{
+  const re = (id, x, y, to, tx, ty) => { const w = MAPS[id].warps.find(w => w.x === x && w.y === y); Object.assign(w, { to, tx, ty }); };
+  re('duskhollow', 23, 15, 'marsh', 1, 13);
+  re('dustway', 0, 13, 'fallow', 24, 13);
+  re('glassdune', 45, 6, 'oasis', 1, 8);
+  re('hourwell', 0, 10, 'oasis', 22, 10);
+  re('coppervale', 35, 7, 'ford', 1, 10);
+  re('starfall', 0, 26, 'ford', 24, 12);
+  MAPS.duskhollow.signs['13,14'] = 'DUSKHOLLOW|The town where the sun never rises.|East: Mossmere Marsh';
+}
+
+</script>
+<script>
+/* ================= the LAMPLIGHT: Ned's old skiff, and Gullwing Bay past Rillmouth harbor ================= */
+// Once the Great Lantern is lit again (and the Gloam chased off Beacon Peak), Ned lends you his skiff.
+// Walk onto it from the pier to climb aboard; drive into any dock or beach to step ashore. It waits
+// wherever you leave it. West of the lighthouse the sea opens into Gullwing Bay.
+
+Object.assign(SONGS, {
+  sea: { bpm: 132, ch: [
+    { v: 0.05, s: 'D5 . F#5 . A5 . F#5 . | G5 . B5 . A5 . F#5 . | E5 . G5 . F#5 . D5 . | E5 . . . A4 . . . | D5 . F#5 . A5 . D6 . | C#6 . B5 . A5 . G5 . | F#5 . E5 . D5 . C#5 . | D5 . . . . . - .' },
+    { w: 'triangle', v: 0.16, s: 'D3 . A3 . D3 . A3 . | G2 . D3 . G2 . D3 . | A2 . E3 . D3 . A2 . | A2 . E3 . A2 . C#3 . | D3 . A3 . F#3 . A3 . | A2 . E3 . G2 . D3 . | D3 . A3 . A2 . E3 . | D3 . A2 . D3 . . .' }] }
+});
+
+const SKIFF_HOME = ['rillmouth', 19, 6, 'left'];
+// where the skiff is moored (null while you're aboard)
+const skiffAt = () => S.boat ? null : (S.boatAt || SKIFF_HOME);
+const skiffHere = (x, y) => { const b = skiffAt(); return b && b[0] === World.mid && b[1] === x && b[2] === y; };
+
+/* ---------- the skiff itself ---------- */
+// side view (bow to the left), or end-on (bow up or down). 'back' is the inside and far rail, 'front' the near hull.
+const SK = { k: '#2a1f2a', hull: '#d8603a', dk: '#a8402a', trim: '#f6f1e6', deck: '#8a5a32', deck2: '#6a4024', seat: '#b97f4a', motor: '#4a4a5a', motor2: '#7a7a8a', pole: '#5a3a22' };
+function skiffLamp(c, x, y) {
+  const g = 0.5 + 0.25 * Math.sin(G.time * 5);
+  c.fillStyle = `rgba(255,220,120,${(g * 0.35).toFixed(2)})`; c.fillRect(x - 3, y - 3, 8, 8);
+  R(c, x - 1, y - 1, 4, 5, SK.k); R(c, x, y, 2, 3, '#ffd65a'); R(c, x, y, 1, 1, '#fffbe0'); R(c, x - 1, y - 2, 4, 1, SK.k);
+}
+function skiffSide(c, X, Y, flip, part) {
+  // drawn facing left; flip mirrors it about the tile centre
+  const r = (x, y, w, h, col) => R(c, flip ? X + 16 - x - w : X + x, Y + y, w, h, col);
+  if (part !== 'front') {
+    r(-3, -1, 1, 10, SK.pole); skiffLamp(c, flip ? X + 16 + 3 - 2 : X - 4, Y - 4);
+    r(19, 5, 5, 7, SK.k); r(20, 6, 3, 5, SK.motor); r(20, 6, 3, 1, SK.motor2); r(23, 10, 2, 3, SK.k);
+    r(-2, 7, 22, 2, SK.k); r(-1, 8, 20, 1, SK.trim);
+    r(-1, 9, 20, 1, SK.deck2);
+    if (part === 'all') { r(6, 6, 5, 3, SK.k); r(7, 7, 3, 1, SK.seat); }
+  }
+  if (part !== 'back') {
+    r(-5, 9, 26, 1, SK.k); r(-4, 10, 25, 1, SK.k); r(-3, 11, 23, 1, SK.k); r(-1, 12, 20, 1, SK.k); r(1, 13, 16, 1, SK.k);
+    r(-4, 10, 24, 1, SK.trim); r(-3, 11, 22, 1, SK.hull); r(-1, 12, 19, 1, SK.dk);
+    r(-5, 9, 1, 1, SK.k); r(3, 11, 2, 1, '#f2c443'); r(7, 11, 1, 1, '#f2c443');
+  }
+}
+// end-on: bow pointing away (up) or toward you (down), 20 px wide so the rails show either side of you
+const SK_UP = [
+  '.........kk.........', '........kwwk........', '.......kwbbwk.......', '......kwbbbbwk......', '.....krwbbbbwrk.....', '....krwbbbbbbwrk....',
+  '...krwbbbbbbbbwrk...', '..krrwbbbbbbbbwrrk..', '..krwbbbbbbbbbbwrk..', '.krrwbbbbbbbbbbwrrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.',
+  '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbbbbbbbbbbbbwrk.',
+  '.krwkkkkkkkkkkkkwrk.', '.krwsssssssssssswrk.', '.kdwwwwwwwwwwwwwwdk.', '.kddddddddddddddddk.', '..kkkkkkkkkkkkkkkk..', '.......kmmmmk.......',
+  '.......kMmmmk.......', '........kkkk........'];
+const SK_DOWN = [
+  '........kkkk........', '.......kMmmmk.......', '..kkkkkkmmmmkkkkkk..', '.krwwwwwwwwwwwwwwrk.', '.krwsssssssssssswrk.', '.krwkkkkkkkkkkkkwrk.',
+  '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.', '.krwbBbbbbbbbbBbwrk.',
+  '.krwbbbbbbbbbbbbwrk.', '.krwbbbbbbbbbbbbwrk.', '.krwbbbbbbbbbbbbwrk.', '.krwwwwwwwwwwwwwwrk.', '.krrrrrrrrrrrrrrrrk.', '.kdrrrrrrrrrrrrrrdk.',
+  '..kdrrrryrryrrrrdk..', '..kddrrrrrrrrrrddk..', '...kddrrrrrrrrddk...', '....kddrrrrrrddk....', '.....kddrrrrddk.....', '......kddrrddk......',
+  '.......kddddk.......', '........kkkk........'];
+const SK_PAL = { k: SK.k, r: SK.hull, d: SK.dk, w: SK.trim, b: SK.deck, B: SK.deck2, s: SK.seat, m: SK.motor, M: SK.motor2, y: '#f2c443' };
+function skRows(c, X, Y, rows, y0, y1) {
+  for (let y = y0; y < y1 && y < rows.length; y++) { const r = rows[y]; for (let x = 0; x < r.length; x++) { const ch = r[x]; if (ch !== '.' && SK_PAL[ch]) R(c, X + x, Y + y, 1, 1, SK_PAL[ch]); } }
+}
+function skiffEnd(c, X, Y, up, part) {
+  const rows = up ? SK_UP : SK_DOWN, ox = X - 2, oy = Y - 6, cut = up ? 18 : 15;
+  if (part !== 'front') {
+    skRows(c, ox, oy, rows, 0, rows.length);
+    if (up) { R(c, X + 7, oy - 4, 2, 5, SK.pole); skiffLamp(c, X + 7, oy - 7); }
+  }
+  if (part !== 'back') {
+    skRows(c, ox, oy, rows, cut, rows.length);
+    if (!up) skiffLamp(c, X + 7, oy + rows.length - 1);
+  }
+}
+function skiff(c, X, Y, dir, part = 'all') {
+  if (dir === 'up' || dir === 'down') skiffEnd(c, X, Y, dir === 'up', part); else skiffSide(c, X, Y, dir === 'right', part);
+}
+// a little ring of ripples where the hull meets the water
+function skiffRipple(c, X, Y, side) {
+  const a = 0.35 + 0.2 * Math.sin(G.time * 3);
+  c.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+  if (side) { c.fillRect(X - 6, Y + 14, 28, 1); c.fillRect(X - 3, Y + 15, 22, 1); }
+  else { c.fillRect(X - 4, Y + 12, 1, 6); c.fillRect(X + 19, Y + 12, 1, 6); c.fillRect(X - 1, Y + 20, 18, 1); }
+}
+// foam streaming off the stern while you drive
+function skiffWake(c, X, Y, dir) {
+  c.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 6; i++) {
+    const t = (G.time * 6 + i * 0.37) % 1, s = Math.round(t * 10), w = 3 - Math.floor(t * 3);
+    if (dir === 'left') { c.fillRect(X + 24 + s, Y + 12 - (i % 2) * 3, w, 1); }
+    else if (dir === 'right') { c.fillRect(X - 9 - s - w, Y + 12 - (i % 2) * 3, w, 1); }
+    else if (dir === 'up') { c.fillRect(X + 3 + (i % 2) * 8, Y + 22 + s, 1, w); }
+    else { c.fillRect(X + 3 + (i % 2) * 8, Y - 8 - s - w, 1, w); }
+  }
+}
+// you, driving: the hull hides your legs
+function drawRider(c, X, Y, e) {
+  if (e.mv && e.mv.jump) { // hopping in: the skiff bobs where it's tied, you jump into it
+    const sx = Math.round(e.x * 16 - World.cx), sy = Math.round(e.y * 16 - World.cy), side = e.dir === 'left' || e.dir === 'right';
+    skiffRipple(c, sx, sy, side); skiff(c, sx, sy, e.dir, 'all');
+    c.drawImage(charImg(e.look, e.dir, 0), X, Y + 14 - CH_H + Math.round(rpos(e)[2]) - 2);
+    return;
+  }
+  const bob = Math.round(Math.sin(G.time * 3) * 1), side = e.dir === 'left' || e.dir === 'right', Yb = Y + bob, im = charImg(e.look, e.dir, 0);
+  skiffRipple(c, X, Y, side);
+  if (e.mv) skiffWake(c, X, Yb, e.dir);
+  skiff(c, X, Yb, e.dir, 'back');
+  const cut = 16; c.drawImage(im, 0, 0, CH_W, cut, X, Yb + (side ? 9 : e.dir === 'up' ? 13 : 11) - cut, CH_W, cut);
+  skiff(c, X, Yb, e.dir, 'front');
+}
+// the skiff tied up and waiting (drawn by whichever area it's in, so you see it from next door too)
+function drawMoored(id) {
+  return (c, cx, cy) => {
+    const b = skiffAt(); if (!b || b[0] !== id) return;
+    const X = b[1] * 16 - cx, Y = b[2] * 16 - cy + Math.round(Math.sin(G.time * 1.7) * 1); if (X < -32 || Y < -32 || X > W + 32 || Y > H + 32) return;
+    const d = b[3] || 'left', side = d === 'left' || d === 'right';
+    skiffRipple(c, X, Y, side); skiff(c, X, Y, d, 'all');
+  };
+}
+
+/* ---------- getting in, driving, getting out ---------- */
+{
+  const cw0 = canWalk;
+  // aboard, only open water is passable
+  canWalk = function (x, y, e) {
+    if (e !== World.p || !S.boat || World.map.indoor) return cw0(x, y, e);
+    const M = World.map; if (x < 0 || y < 0 || x >= M.w || y >= M.h) return false;
+    if (M.rows[y][x] !== '~' || (M.blockAt && M.blockAt(x, y))) return false;
+    return !World.npcs.some(n => n.x === x && n.y === y);
+  };
+  const st0 = World.step;
+  World.step = function (d, runF) {
+    const p = this.p, M = this.map, [dx, dy] = DIRS[d], nx = p.x + dx, ny = p.y + dy;
+    if (M.indoor) return st0.call(this, d, runF);
+    if (!S.boat) {
+      // stepping onto the moored skiff climbs aboard (once Ned has said you can)
+      if (skiffHere(nx, ny) && fl('skiff')) { p.dir = d; boardSkiff(nx, ny); return true; }
+      return st0.call(this, d, runF);
+    }
+    p.dir = d;
+    const inside = nx >= 0 && ny >= 0 && nx < M.w && ny < M.h;
+    if (inside && M.rows[ny][nx] !== '~') {
+      S.boat = 0; const ok = canWalk(nx, ny, p); S.boat = 1;
+      if (ok) { leaveSkiff(nx, ny, d); return true; }
+    }
+    const r = st0.call(this, d, runF);
+    if (p.mv) p.mv.d = runF ? 0.075 : 0.12;
+    return r;
+  };
+  const in0 = World.interact;
+  World.interact = function () {
+    const p = this.p, [dx, dy] = DIRS[p.dir], x = p.x + dx, y = p.y + dy;
+    if (!S.boat && !this.map.indoor && skiffHere(x, y) && !this.npcAt(x, y)) return run(skiffTalk);
+    return in0.call(this);
+  };
+  // any trip that doesn't end on open water (a fade, blacking out...) sends the skiff home to its pier
+  const ld0 = World.load;
+  World.load = function (id, x, y, dir, seamless) {
+    ld0.call(this, id, x, y, dir, seamless);
+    if (S.boat && (this.map.indoor || tileOf(this.map, x, y) !== '~')) { S.boat = 0; S.boatAt = null; }
+  };
+}
+function boardSkiff(x, y) {
+  const p = World.p;
+  S.boat = 1; S.boatAt = null; Snd.sfx('ledge');
+  p.mv = { fx: p.x, fy: p.y, t: 0, d: 0.32, jump: true }; p.x = x; p.y = y; p.par ^= 1;
+  if (World.mid === 'rillmouth' && !fl('skiff_1st')) { setf('skiff_1st'); p.mv.cb = () => { S.x = p.x; S.y = p.y; run(() => say("The LAMPLIGHT's little motor coughs, then purrs.|Steer with the arrows. Hold B for full throttle. Drive up to any dock or beach to step ashore.|West past the lighthouse lies Gullwing Bay!")); }; }
+}
+function leaveSkiff(x, y, d) {
+  const p = World.p;
+  S.boat = 0; S.boatAt = [World.mid, p.x, p.y, d === 'up' || d === 'down' ? 'left' : d]; Snd.sfx('ledge');
+  p.mv = { fx: p.x, fy: p.y, t: 0, d: 0.32, jump: true }; p.x = x; p.y = y; p.par ^= 1;
+}
+async function skiffTalk() {
+  if (fl('skiff')) return say('The LAMPLIGHT bobs gently, waiting for you. Walk onto it to climb aboard.');
+  return say(fl('beacon') ? 'A little red skiff with a lantern on its bow. The name LAMPLIGHT is painted on the side.|A tag on the rope reads: PROPERTY OF NED. ASK FIRST!' : 'A little red skiff with a lantern on its bow. Its lamp is dark.|A tag on the rope reads: PROPERTY OF NED. NOT SAILING UNTIL THE COAST LAMPS ARE LIT.');
+}
+
+/* ---------- Ned, harbormaster ---------- */
+async function nedTalk() {
+  if (!fl('beacon')) return say("NED: With the coast lamps going dark, no boat leaves this harbor.|That red skiff is my old LAMPLIGHT. She'll sail again once the lights are back.");
+  if (!fl('skiff')) {
+    await say("NED: {P}! Did you hear? The Great Lantern on Beacon Peak is blazing again, and every coast lamp with it!|Folks say a young tamer ran the Gloam right off the mountain. ...Hold on. That was YOU?");
+    await say("NED: Then the LAMPLIGHT is yours to borrow, for as long as you like.|She's small, but she's quick, and her bow lantern never goes out.");
+    setf('skiff'); Snd.jingle('item'); await say("{P} can now sail Ned's skiff, the LAMPLIGHT!");
+    return say("NED: Step onto her from the pier to climb aboard. Drive into any dock or beach to hop out. She'll wait right where you leave her.|Head west past the lighthouse and you'll find GULLWING BAY. Islands, an old shipwreck... and some odd wildlings riding the waves.");
+  }
+  const b = skiffAt();
+  if (b && (b[0] !== SKIFF_HOME[0] || b[1] !== SKIFF_HOME[1] || b[2] !== SKIFF_HOME[2])) {
+    const r = await ask("NED: Left the LAMPLIGHT out in the bay? Want me to fetch her back to the pier?", ['YES', 'NO']);
+    if (r === 0) { S.boatAt = null; Snd.sfx('ok'); return say("NED: Done! She's tied up right where she belongs."); }
+    return say('NED: Fair winds, {P}!');
+  }
+  return say("NED: Fair winds, {P}! If you ever leave her somewhere out in the bay, I'll fetch her back for you.");
+}
+MAPS.rillmouth.npcs.push({ id: 'ned2', look: 'sailor', x: 17, y: 4, dir: 'right', cond: () => fl('nerys'), talk: () => nedTalk() });
+{
+  // the inn sailor heard the news too
+  const sl = MAPS.rill_inn.npcs.find(n => n.id === 'sailor'), t0 = sl.talk;
+  sl.talk = () => fl('beacon') ? say(fl('skiff') ? "Out on the bay in Ned's old skiff, are you? Watch out for the shipwreck. Strange lights down there at night." : "The coast lamps are lit again! Ned's been looking all over the pier for you.") : t0();
+  const d0 = MAPS.rillmouth.draw, dm = drawMoored('rillmouth');
+  MAPS.rillmouth.draw = (c, cx, cy) => { d0(c, cx, cy); dm(c, cx, cy); };
+  // the west edge of the harbor runs out into the bay: by boat on the water, on foot along the beach
+  for (let y = 0; y <= 17; y++) MAPS.rillmouth.warps.push({ x: 0, y, to: 'bay', tx: 38, ty: y + 16, dir: 'left' });
+}
+
+/* ---------- Gullwing Bay ---------- */
+const BAY_B = bldOf([['house', 6, 4, 5, 4, [8, 7], ['bay_cottage', 4, 7], { roof: '#4a6a8a' }]]);
+const WRECK = { x: 4, y: 20, w: 6, h: 4 };
+MAPS.bay = {
+  name: 'Gullwing Bay', music: 'sea', border: '~', bg: 'shore', rate: 0.08, encOn: '"~',
+  borderAt: (x, y) => y >= 35 || (x < 7 && y >= 30) ? '^' : '~',
+  enc: [['kitefin', 26, 27, 31], ['gloop', 20, 27, 30], ['shellsnap', 18, 27, 31], ['breezle', 14, 28, 31], ['pearlet', 6, 28, 31], ['deluglop', 7, 30, 32], ['reefclaw', 6, 30, 32], ['skyray', 3, 31, 33]],
+  rows: paint(40, 36, '~', [
+    // the beach carries on west from Rillmouth, under the cliffs
+    ['^', 0, 35, 40, 1], ['^', 0, 30, 7, 5], ['^', 7, 32, 2, 3],
+    [':', 9, 33, 31, 2], [':', 14, 32, 15, 1], [':', 32, 32, 6, 1], ['~', 39, 32],
+    ['o', 39, 34], ['o', 10, 33], ['o', 21, 34], ['J', 15, 33], ['J', 26, 34], ['J', 34, 33], ['S', 36, 33], ['*', 19, 33], ['*', 30, 34],
+    // Lamp Isle, where the old lamp keeper lives
+    [':', 3, 3, 13, 10], ['~', 3, 3], ['~', 15, 3], ['~', 3, 12], ['~', 15, 12],
+    ['.', 4, 4, 11, 8], ['T', 4, 4], ['T', 4, 5], ['T', 14, 4], ['T', 4, 11], ['T', 5, 11], ['T', 14, 11],
+    ['"', 11, 9, 3, 2], ['+', 16, 8, 2, 1], ['l', 5, 8], ['l', 13, 6], ['*', 12, 5], ['*', 7, 10], ['S', 15, 9],
+    // Gull Rock
+    [':', 27, 9, 4, 3], ['o', 27, 9], ['o', 30, 9], ['o', 30, 11],
+    // the sandbar
+    [':', 17, 22, 11, 1], [':', 19, 21, 6, 1], [':', 20, 23, 4, 1],
+    // the hidden lagoon: a ring of rock and sand with one gap to the south
+    [':', 31, 1, 7, 1], [':', 31, 7, 7, 1], [':', 31, 2, 1, 5], [':', 37, 2, 1, 5], ['~', 34, 7],
+    ['o', 31, 1], ['o', 33, 1], ['o', 37, 1], ['o', 31, 4], ['o', 37, 3], ['o', 37, 6], ['o', 31, 7], ['o', 36, 7]], rectsOf(BAY_B)),
+  buildings: BAY_B,
+  warps: [...range(16, 33).map(y => ({ x: 39, y, to: 'rillmouth', tx: 1, ty: y - 16, dir: 'right' }))],
+  blockAt: (x, y) => x >= WRECK.x && x < WRECK.x + WRECK.w && y >= WRECK.y && y < WRECK.y + WRECK.h,
+  signs: { '36,33': "GULLWING BAY|Rillmouth's sheltered bay. Lamp Isle to the northwest, the old wreck of the MARIGOLD to the west.|Mind the sandbar!", '15,9': 'LAMP ISLE|The lamp keeper\'s cottage. Visitors welcome. Boats tie up at the jetty.' },
+  items: [{ x: 11, y: 34, item: 'bigtonic', n: 2, flag: 'i_bay1' }, { x: 28, y: 10, item: 'grandtonic', n: 2, flag: 'i_bay2' }, { x: 17, y: 22, item: 'sunlantern', n: 3, flag: 'i_bay3' }, { x: 5, y: 6, item: 'spring', n: 1, flag: 'i_bay4' }, { x: 32, y: 2, item: 'starlantern', n: 2, flag: 'i_bay5' }],
+  draw: (c, cx, cy) => drawBay(c, cx, cy),
+  npcs: [
+    { id: 'wynn', look: 'elder', x: 9, y: 9, dir: 'down', talk: () => wynnTalk() },
+    { id: 'bayf', look: 'fisher', x: 31, y: 34, dir: 'left', tamer: { name: 'Fisher Moe', team: [['glimfin', 30], ['pearlet', 30], ['lumangler', 31]], sight: 4, flag: 't_bay1', intro: "MOE: You walked all the way round the cliffs to my secret beach? Respect. Now battle!", lose: "MOE: Reeled in!", after: "MOE: Cast your line by the old wreck. The dark water there hides LUMANGLERS." } },
+    { id: 'bays', look: 'sailor', x: 26, y: 22, dir: 'left', tamer: { name: 'Sailor Hal', team: [['shellsnap', 30], ['kitefin', 31], ['reefclaw', 32]], sight: 4, flag: 't_bay2', intro: "HAL: Ahoy! Nobody beaches on my sandbar without a battle!", lose: "HAL: Run aground!", after: "HAL: That ring of rocks to the northeast? Something big flaps around inside it. Never could catch it." } },
+    { id: 'bayr', look: 'ranger', x: 13, y: 10, dir: 'left', tamer: { name: 'Ranger Cass', team: [['breezle', 30], ['galecrest', 31], ['skyray', 31]], sight: 3, flag: 't_bay3', intro: "CASS: I come out here to count the sea birds. Want to be counted?", lose: "CASS: Ha! One more for the notebook.", after: "CASS: Wynn's lived on this island longer than the Rillmouth lighthouse has stood." } },
+    { id: 'gull', spr: 'breezle', x: 29, y: 10, dir: 'down', talk: async () => { Snd.cry && Snd.cry('breezle'); return say('The Breezle puffs up its feathers and squawks at the waves.'); } },
+    { id: 'ray', spr: 'skyray', x: 34, y: 4, dir: 'down', cond: () => !fl('bay_ray'), talk: () => rayTalk() }]
+};
+Object.assign(MAPS, {
+  bay_cottage: houseOf("Keeper's Cottage", 'bay', 8, 7, [{ id: 'wynnc', look: 'man', x: 7, y: 3, dir: 'down', talk: async () => { await say("WYNN'S NEPHEW: Uncle Wynn won't leave this island. Says the lamps need somebody to remember them.|You look worn out. Rest a while!"); await healAll(); await say('Your team had a good rest by the fire.'); } }])
+});
+FISH_SPOTS.bay = ['sea', 27, 33, x => x < 12 ? 'dark' : null];
+
+async function wynnTalk() {
+  if (fl('wynn_gift')) return say("WYNN: Before the Great Lantern, before Rillmouth's lighthouse, there was a lamp on this island. I kept it for forty years.|Now I keep the stories instead. Come back any time, {P}.");
+  await say("WYNN: A visitor! And in Ned's old LAMPLIGHT, too. Ha!|So you're the one who brought the light back to the coast. The sea has been brighter these past nights. I noticed.");
+  setf('wynn_gift'); await give('grandtonic', 3);
+  return say("WYNN: For the road. Or the sea, I suppose.|Keep the lamp lit, young keeper.");
+}
+async function rayTalk() {
+  const n = npc('ray');
+  await say('A huge, glittering SKYRAY glides in slow circles over the still lagoon. It has never seen a boat before.');
+  const r = await ask('Approach the SKYRAY?', ['YES', 'NO']);
+  if (r !== 0) return say('The Skyray keeps circling.');
+  const res = await fight({ wild: mkMon('skyray', 34), bg: 'shore', intro: 'The wild SKYRAY swooped down!' });
+  if (res === 'caught') { setf('bay_ray'); hide('ray'); return; }
+  if (res === 'win') { setf('bay_ray'); Snd.sfx('throw'); if (n) await tween(700, t => { n.alpha = 1 - t; }); hide('ray'); return say('The Skyray soared up and away over the sea.'); }
+  return say('The Skyray drifts back to its lazy circles.');
+}
+
+// the wreck of the MARIGOLD, gulls, and glints on the water
+function drawBay(c, cx, cy) {
+  const X = WRECK.x * 16 - cx, Y = WRECK.y * 16 - cy, k = '#2a1f2a', wd = '#7a4e2c', wd2 = '#5a3620', wd3 = '#9a6a3c';
+  if (X > -120 && X < W + 40 && Y > -80 && Y < H + 40) {
+    // a broken hull tipped on its side, half sunk
+    R(c, X + 2, Y + 30, 92, 30, k); R(c, X + 4, Y + 32, 88, 24, wd2);
+    for (let i = 0; i < 8; i++) R(c, X + 6 + i * 11, Y + 32, 2, 24, wd);
+    R(c, X + 4, Y + 32, 88, 3, wd3); R(c, X + 4, Y + 44, 88, 2, wd);
+    R(c, X + 30, Y + 38, 10, 8, '#1a1220'); R(c, X + 60, Y + 40, 8, 7, '#1a1220');
+    R(c, X - 6, Y + 36, 12, 12, k); R(c, X - 4, Y + 38, 10, 8, wd2); // the bow
+    // the snapped mast and a torn sail
+    R(c, X + 44, Y - 6, 4, 38, k); R(c, X + 45, Y - 5, 2, 36, wd); R(c, X + 47, Y + 2, 18, 16, k); R(c, X + 48, Y + 3, 16, 12, '#d8cfb8'); R(c, X + 56, Y + 12, 8, 4, k);
+    R(c, X + 50, Y + 5, 6, 2, '#ece4d0');
+    // name board
+    R(c, X + 12, Y + 48, 26, 6, k); R(c, X + 13, Y + 49, 24, 4, '#c8a060'); for (let i = 0; i < 6; i++) R(c, X + 15 + i * 4, Y + 50, 2, 2, '#6a4024');
+    // water lapping against it
+    const a = 0.5 + 0.2 * Math.sin(G.time * 2); c.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+    c.fillRect(X - 8, Y + 58, 106, 1); c.fillRect(X - 4, Y + 61, 98, 1);
+    if (Math.floor(G.time * 1.3) % 3 === 0) { c.fillStyle = 'rgba(160,255,230,.55)'; c.fillRect(X + 34, Y + 41, 2, 2); }
+  }
+  // the skyray's lagoon ripples
+  if (!fl('bay_ray')) { const lx = 34 * 16 + 8 - cx, ly = 4 * 16 + 14 - cy, t = (G.time * 0.8) % 1; c.fillStyle = `rgba(255,255,255,${(0.5 * (1 - t)).toFixed(2)})`; const r = 6 + t * 16; c.fillRect(lx - r, ly, r * 2, 1); c.fillRect(lx - r * 0.7, ly + 3, r * 1.4, 1); }
+  // gulls wheeling over the bay
+  for (let i = 0; i < 5; i++) {
+    const gx = ((i * 137 + G.time * (14 + i * 3)) % 800) - cx + (i % 2) * 120 - 100, gy = 40 + i * 110 + Math.sin(G.time * 1.3 + i) * 12 - cy, f = Math.floor(G.time * 5 + i) % 2;
+    if (gx < -8 || gx > W + 8 || gy < -8 || gy > H + 8) continue;
+    c.fillStyle = '#f6f3ec'; c.fillRect(Math.round(gx), Math.round(gy), 2, 1); c.fillRect(Math.round(gx) + 3, Math.round(gy), 2, 1);
+    c.fillStyle = '#5a5168'; c.fillRect(Math.round(gx) - 1, Math.round(gy) - f, 1, 1); c.fillRect(Math.round(gx) + 2, Math.round(gy) + 1, 1, 1); c.fillRect(Math.round(gx) + 5, Math.round(gy) - f, 1, 1);
+  }
+  drawMoored('bay')(c, cx, cy);
 }
 
 </script>

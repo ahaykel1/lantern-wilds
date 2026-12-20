@@ -449,14 +449,16 @@ const World = {
     const ents = [p, ...this.npcs, ...others.filter(o => !o.item && onScreen(o))].map(e => ({ e, r: rpos(e) })).sort((a, b) => a.r[1] - b.r[1]);
     for (const { e, r } of ents) {
       const X = Math.round(r[0] - cx), Y = Math.round(r[1] - cy);
-      if (X < -16 || Y < -24 || X > W || Y > H + 8) continue;
+      const big = e.big || 0; // a legend in its own home can be drawn at twice the size
+      if (X < -16 - big / 2 || Y < -24 || X > W + big / 2 || Y > H + 8 + big) continue;
       if (e.spr) {
-        const b = Math.round(Math.sin(G.time * 2.4) * 2);
-        ctx.fillStyle = 'rgba(20,10,40,.3)'; ctx.fillRect(X + 1, Y + 13, 14, 2); ctx.fillRect(X + 3, Y + 12, 10, 4);
-        ctx.globalAlpha = e.alpha == null ? 1 : e.alpha; ctx.drawImage(monSprite(e.spr, 32, e.flip ? 'flip' : ''), X - 8, Y - 22 + b); ctx.globalAlpha = 1;
+        const b = Math.round(Math.sin(G.time * 2.4) * 2), z = big || 32;
+        ctx.fillStyle = 'rgba(20,10,40,.3)'; if (big) { ctx.fillRect(X - 8, Y + 13, 32, 2); ctx.fillRect(X - 4, Y + 12, 24, 4); } else { ctx.fillRect(X + 1, Y + 13, 14, 2); ctx.fillRect(X + 3, Y + 12, 10, 4); }
+        ctx.globalAlpha = e.alpha == null ? 1 : e.alpha; ctx.drawImage(monSprite(e.spr, z, e.flip ? 'flip' : ''), X + 8 - z / 2, Y + 10 - z + b); ctx.globalAlpha = 1;
         if (e.emote) bubble(ctx, X, Y - 34, e.emote);
         continue;
       }
+      if (e === p && S.boat && typeof drawRider === 'function') { drawRider(ctx, X, Y, e); if (e.emote) bubble(ctx, X, Y - 23, e.emote); continue; }
       ctx.fillStyle = 'rgba(20,40,20,.24)'; ctx.fillRect(X + 3, Y + 12, 10, 3); ctx.fillRect(X + 2, Y + 13, 12, 1);
       const fr = frameOf(e), bob = fr && !e.mv?.jump ? 1 : 0;
       if (e.alpha != null) ctx.globalAlpha = e.alpha; ctx.drawImage(charImg(e.look, e.dir, fr), X, Y + 14 - CH_H + Math.round(r[2]) + bob); ctx.globalAlpha = 1;

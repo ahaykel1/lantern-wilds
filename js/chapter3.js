@@ -320,7 +320,7 @@ const TOWNS = [
   { id: 'sandmere', n: 'Sandmere', at: ['sandmere', 5, 15], ok: () => fl('v_sandmere') }];
 {
   const load0 = World.load;
-  World.load = function (id, x, y, dir) { load0.call(this, id, x, y, dir); if (TOWNS.some(t => t.id === id)) setf('v_' + id); };
+  World.load = function (id, x, y, dir, seamless) { load0.call(this, id, x, y, dir, seamless); if (TOWNS.some(t => t.id === id)) setf('v_' + id); };
 }
 innHeal = async function () {
   const inn = World.map.name || 'Hearth Inn', coach = fl('ch2');
@@ -875,7 +875,6 @@ async function ch3End(caught) {
   await say(caught ? "JUNO: You... you actually caught it! {P}, that's incredible!" : "JUNO: It's gone... Wow. I guess some things just aren't meant to be held onto.");
   await say("JUNO: Vesper's still out there. But without Veilux, the Gloam's big plan is finished. For now.|Let's head home and tell Ivy everything. Whatever comes next, we'll face it together!");
   setf('ch3'); saveGame();
-  await scene(Banner, { ch: 3, crests: ['bram', 'nerys', 'tessa', 'soren', 'morrow', 'ocher'], text: caught ? 'Veilux is yours, and the ritual is broken! But Vesper escaped... Chapter 4 awaits!' : 'Veilux faded away, and the ritual is broken. But Vesper escaped... Chapter 4 awaits!' });
 }
 
 /* ---------- Duskhollow & Sandmere ---------- */
@@ -917,11 +916,17 @@ async function rivalFive(talked) {
   await walkTo(j, 22, 15); hide('juno'); saveGame();
 }
 async function talkOcher() {
-  if (fl('ocher')) return say("OCHER: Go on, kid! Veilmere Shrine is straight north. Whatever the Gloam is doing up there, put a stop to it!");
+  if (fl('ocher')) {
+    if (fl('den') && !fl('den_told') && !fl('sh_in')) { setf('den_told'); return say("OCHER: You're back! And that look says you found something.|...Stolen lantern light. Jars of it, poured into the shrine to wake that thing up. Vesper's plan, start to finish.|Right. My guards are standing down. Go on, kid. Veilmere Shrine is straight north. End this!"); }
+    if (!fl('den') && !fl('sh_in')) return say("OCHER: Coppervale, kid! The old smelter on Foundry Row, on the west side of the city.|Find out what the Gloam are filling those jars with. Fly there from any inn!");
+    return say("OCHER: Go on, kid! Veilmere Shrine is straight north. Whatever the Gloam is doing up there, put a stop to it!");
+  }
   await say("OCHER: Ha! A challenger! I'm Ocher, Keeper of Sandmere. Solid ground, solid team, solid heart!|My GROUND wildlings have weathered a hundred sandstorms. Let's see if you can shake 'em!");
   const r = await fight({ trainer: { name: 'Keeper Ocher', look: 'ocher', team: [['sandillo', 34], ['excavole', 35], ['armadune', 37]], lose: 'OCHER: Ha ha! You knocked the sand right out of my boots!' }, bg: 'canyon', music: 'boss', reward: 2900 });
   if (r !== 'win') return;
   setf('ocher'); Snd.jingle('crest'); await say('{P} received the DUNE CREST!');
-  await say("OCHER: You earned it! Now listen. Two nights ago, a pillar of violet light rose over Veilmere Shrine, north of town.|Hooded folks have been hauling glowing jars up that road. My guards have kept everyone else away.|But you? You're exactly who should go. The guards will let you through. Rest up first!");
+  await say("OCHER: You earned it! Now listen. Two nights ago, a pillar of violet light rose over Veilmere Shrine, north of town.|Hooded folks have been hauling glowing jars up that road. My guards have kept everyone else away.");
+  await say("OCHER: But those jars come from somewhere. My scouts trailed the carts west... all the way to Coppervale.|Keeper Tessa says lights have been moving in the old smelter on Foundry Row. Nobody's worked that place in twenty years.");
+  await say("OCHER: Before anyone walks up to that shrine, I want to know what's in those jars.|Find their den, shut it down, and come back. Fly there from any inn. Go on, kid!");
   saveGame();
 }

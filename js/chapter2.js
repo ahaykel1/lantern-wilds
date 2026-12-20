@@ -585,5 +585,4 @@ async function beaconEvent() {
   await say("JUNO: I'm going to tell Warden Ivy everything. Keep training, {P}. Something tells me this is just the beginning.");
   await walk(j, 'down', 2, 0.16); hide('juno');
   setf('ch2'); saveGame();
-  await scene(Banner, { ch: 2, crests: ['bram', 'nerys', 'tessa', 'soren'], text: 'The Great Lantern shines again, but the Gloam escaped into the dark. Chapter 3 awaits!' });
 }

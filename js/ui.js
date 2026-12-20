@@ -382,24 +382,37 @@ class Dex {
 
 /* ================= trainer card ================= */
 class Card {
-  constructor(res) { this.res = res; }
+  constructor(res) { this.res = res; if (!S.tid) S.tid = 10000 + Math.floor(Math.random() * 90000); }
   get opaque() { return true; }
   update() { if (P('a') || P('b') || I.tap) { Snd.sfx('back'); pop(this); this.res(); } }
   draw() {
+    const gold = fl('ch5'), lab = '#8a7a9a';
     ctx.fillStyle = '#2e5a6e'; ctx.fillRect(0, 0, W, H);
-    box(6, 14, W - 12, 148, '#fff3da');
-    card(12, 20, W - 24, 16, '#e8693a'); text('TAMER CARD', 20, 24, '#fff');
-    ctx.fillStyle = '#cfe8f2'; ctx.fillRect(16, 44, 40, 48); ctx.drawImage(charImg('player', 'down', 0), 20, 47, 32, CH_H * 2);
-    text('NAME', 64, 46, '#8a7a9a'); text(S.name, 64, 56);
-    text('COINS', 64, 70, '#8a7a9a'); text('¢' + S.coins, 64, 80);
-    const nc = DEX.filter(s => S.caught[s]).length;
-    text('JOURNAL', 16, 100, '#8a7a9a'); textR(`${nc} caught`, W - 16, 100);
-    const t = Math.floor(S.time / 60); text('TIME', 16, 114, '#8a7a9a'); textR(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, W - 16, 114);
-    const own = CRESTS.filter(c => fl(c.flag));
-    text(own.length > 1 ? 'CRESTS' : 'CREST', 16, 130, '#8a7a9a');
-    const cg = own.length > 7 ? 13 : own.length > 6 ? 14 : own.length > 4 ? 16 : 20, c0 = own.length > 7 ? 56 : own.length > 6 ? 58 : own.length > 4 ? 66 : 70;
-    if (own.length) own.forEach((c, i) => drawCrest(c0 + i * cg, 126, 1, c)); else text('none yet', 70, 130, '#b0a6bc');
+    for (let y = 0; y < H; y += 8) { ctx.fillStyle = '#33627a'; ctx.fillRect(0, y, W, 4); }
+    box(5, 5, W - 10, 166, '#fff3da');
+    // header: title and ID number (a Lightbearer's card turns gold, with the First Flame)
+    card(10, 10, W - 20, 16, gold ? '#d8962a' : '#e8693a'); text(gold ? 'LIGHTBEARER' : 'TAMER CARD', 15, 14, '#fff');
+    if (gold && typeof flameAt === 'function') flameAt(ctx, 103, 17, Math.floor(G.time * 6), 0.8);
+    textR(String(S.tid).slice(-5), W - 14, 14, '#ffe6c8');
+    // portrait in the current outfit
+    card(12, 31, 42, 50, '#cfe8f2', '#8fb4c4'); ctx.fillStyle = '#b8dcea'; ctx.fillRect(13, 64, 40, 16);
+    ctx.drawImage(charImg('player', 'down', 0), 17, 34, 32, CH_H * 2);
+    text('NAME', 60, 32, lab); text(S.name.slice(0, 13), 60, 42);
+    text('COINS', 60, 58, lab); text('¢' + S.coins, 60, 68);
+    // journal and time
+    const nc = DEX.filter(s => S.caught[s]).length, ns = DEX.filter(s => S.seen[s]).length, t = Math.floor(S.time / 60);
+    const row = (l, v, y) => { text(l, 12, y, lab); textR(v, W - 12, y); ctx.fillStyle = '#e6d6b4'; ctx.fillRect(12, y + 10, W - 24, 1); };
+    row('CAUGHT', String(nc), 86); row('SEEN', String(ns), 98); row('TIME', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 110);
+    // crest case: one socket per trial, filled as they are won
+    const own = CRESTS.filter(c => fl(c.flag)).length, n = CRESTS.length, gap = Math.min(19, Math.floor((W - 26) / n)), x0 = Math.round(W / 2 - (gap * (n - 1) + 16) / 2);
+    text('CRESTS', 12, 123, lab); textR(`${own}/${n}`, W - 12, 123);
+    card(9, 133, W - 18, 31, '#e9dcbc', '#c9b48a');
+    CRESTS.forEach((c, i) => fl(c.flag) ? drawCrest(x0 + i * gap, 138, 1, c) : crestSocket(x0 + i * gap, 138));
   }
+}
+function crestSocket(x, y) {
+  ctx.fillStyle = '#c9b48a'; ctx.beginPath(); ctx.moveTo(x + 8, y); ctx.lineTo(x + 16, y + 6); ctx.lineTo(x + 14, y + 16); ctx.lineTo(x + 8, y + 21); ctx.lineTo(x + 2, y + 16); ctx.lineTo(x, y + 6); ctx.fill();
+  ctx.fillStyle = '#ddcda7'; ctx.beginPath(); ctx.moveTo(x + 8, y + 2); ctx.lineTo(x + 14, y + 7); ctx.lineTo(x + 12.5, y + 15); ctx.lineTo(x + 8, y + 19); ctx.lineTo(x + 3.5, y + 15); ctx.lineTo(x + 2, y + 7); ctx.fill();
 }
 
 /* ================= shop ================= */
