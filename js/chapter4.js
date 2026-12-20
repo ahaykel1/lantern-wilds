@@ -467,9 +467,9 @@ function ruinDoor(c, M, X, Y, tx, ty) {
     if (!fl('ch3') || fl('ch4')) return ivy0();
     await say("IVY: {P}! You found your way out of Veilux's dream. Juno told me everything. Let me look after your team.");
     await healAll();
-    if (fl('aeonyx_taken')) return say("IVY: The Gloam took the Keeper of Hours? Then Vesper will want the Keeper of Places next.|Starwatch sits on the ridge past Coppervale. If Orrerix lives anywhere, it's up among the stars there.");
+    if (fl('aeonyx_taken')) return say("IVY: The Gloam took the Keeper of Time? Then Vesper will want the Keeper of Space next.|Starwatch sits on the ridge past Coppervale. If Orrerix lives anywhere, it's up among the stars there.");
     await say("IVY: Vesper dropped her notebook at the shrine. Most of it is in an old cipher, but two names repeat on every page:|AEONYX, who keeps the hours, and ORRERIX, who keeps every place in its place.");
-    await say("IVY: The notes say the Keeper of Hours sleeps in ruins east of Sandmere, past the Glassdune Road.|Whatever Vesper wants with them, it can't be good. Be careful out there, {P}.");
+    await say("IVY: The notes say the Keeper of Time sleeps in ruins east of Sandmere, past the Glassdune Road.|Whatever Vesper wants with them, it can't be good. Be careful out there, {P}.");
     setf('ivy4');
   };
 }
@@ -520,7 +520,7 @@ Object.assign(MAPS, {
     npcs: [
       { id: 'kesh', look: 'nomad', x: 10, y: 11, dir: 'up', tamer: { name: 'Nomad Kesh', team: [['basklet', 38], ['sandillo', 38], ['dialtle', 39]], sight: 1, flag: 't_kesh', intro: "KESH: The dunes sing at night, did you know? Let's make some noise of our own!", lose: "KESH: The dunes will sing about this one.", after: "KESH: Basklets sunbathe on the glass all day. Hit them with TIDE and they sizzle right out." } },
       { id: 'pia', look: 'digger', x: 5, y: 14, dir: 'up', tamer: { name: 'Digger Pia', team: [['snoutle', 38], ['excavole', 39]], sight: 1, flag: 't_pia', intro: "PIA: I'm digging for star-glass! Found you instead. Battle!", lose: "PIA: Back to digging...", after: "PIA: The glass out here formed when a star fell, ages ago. Or that's what the Hourwell folks say." } },
-      { id: 'gdg', look: 'grunt', x: 21, y: 10, dir: 'up', cond: () => !fl('t_gdg'), tamer: { name: ch4g, team: [['shadewick', 39], ['excavole', 39], ['kilnhorn', 40]], sight: 3, flag: 't_gdg', music: 'gloam', reward: 1300, intro: "GRUNT: Hey! Admin Quill said no tourists on the road to Hourwell!", lose: "GRUNT: Quill's gonna lecture me for an HOUR...", then: async () => { await say("GRUNT: You'll never stop him anyway. He's going to read the dials in the old ruins and wake the Keeper of Hours!"); hide('gdg'); } } },
+      { id: 'gdg', look: 'grunt', x: 21, y: 10, dir: 'up', cond: () => !fl('t_gdg'), tamer: { name: ch4g, team: [['shadewick', 39], ['excavole', 39], ['kilnhorn', 40]], sight: 3, flag: 't_gdg', music: 'gloam', reward: 1300, intro: "GRUNT: Hey! Admin Quill said no tourists on the road to Hourwell!", lose: "GRUNT: Quill's gonna lecture me for an HOUR...", then: async () => { await say("GRUNT: You'll never stop him anyway. He's going to read the dials in the old ruins and wake the Keeper of Time!"); hide('gdg'); } } },
       { id: 'tove', look: 'ranger', x: 34, y: 13, dir: 'left', tamer: { name: 'Ranger Tove', team: [['armadune', 39], ['solarisk', 40]], sight: 3, flag: 't_tove', intro: "TOVE: The sun's high and so is my spirit. Let's go!", lose: "TOVE: Sunstroke. Had to be.", after: "TOVE: Hourwell's Keeper Sunniva battles with the heat of high noon. Bring TIDE or GROUND." } },
       { id: 'ossian', look: 'nomad', x: 25, y: 11, dir: 'down', tamer: { name: 'Wanderer Ossian', team: [['sandillo', 39], ['basklet', 39], ['armadune', 40]], sight: 1, flag: 't_ossian', intro: "OSSIAN: Rest by the water if you like. But first, a battle! The desert taught me to never waste a chance.", lose: "OSSIAN: Hah! Like a sandstorm, you are.", after: "OSSIAN: Out here, a waterhole is worth more than gold. Drink up before the storm stretch to the east." } },
       { id: 'parch', look: 'hiker', x: 33, y: 11, dir: 'right', talk: async () => say(fl('gd_mirage') ? "TRAVELER: The water's gone again... It keeps moving away from me.|The waterhole by the two palms is real, you say? Then that's where I'm going!" : "TRAVELER: Water! Look, a lake with palm trees, just over there!|...Every time I walk toward it, it slides further away. Is the desert playing tricks on me?").then(() => setf('gd_mirage')) },
@@ -557,7 +557,7 @@ Object.assign(MAPS, {
   },
   hour_inn: innOf('Hourwell', 'hourwell', 4, 17, [{ id: 'trav', look: 'stargazer', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I came down from Starwatch to buy lens glass. The road through Starfall Ridge has been closed for weeks.") }], 'Guest book: "The sundial outside was three minutes slow. I fixed it. You\'re welcome." The next line reads: "PLEASE stop fixing the sundial."'),
   hour_shop: shopOf('Hourwell', 'hourwell', 18, 6),
-  hour_house: houseOf('Dialmaker\'s House', 'hourwell', 18, 16, [{ id: 'dmk', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("My family has built sundials for nine generations. The first one learned from the ruins.|The ancient builders worshipped Aeonyx, the Keeper of Hours. They say it can turn back a single moment, or a thousand years.") }]),
+  hour_house: houseOf('Dialmaker\'s House', 'hourwell', 18, 16, [{ id: 'dmk', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("My family has built sundials for nine generations. The first one learned from the ruins.|The ancient builders worshipped Aeonyx, the Keeper of Time. They say it can turn back a single moment, or a thousand years.") }]),
   hour_hall: hallOf('hourwell', 5, 7, '#e8693a', 'ruins', ['xxxxxxxxxxxx', 'xZxxxxxxxxZx', 'xxxxxxxxxxxx', 'xxxZxxxxZxxx', 'xxxxxxxxxxxx', 'xZxxxxxxxxZx', 'xxxxxxxxxxxx', 'xxxZxxxxZxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'], [
     { id: 'rho', look: 'nomad', x: 4, y: 9, dir: 'right', tamer: { name: 'Sunseeker Rho', team: [['basklet', 41], ['kilnhorn', 41]], sight: 2, flag: 't_rho', intro: "RHO: Feel that heat? That's the Keeper's flame. You'll need more than sunscreen!", lose: "RHO: Totally scorched.", after: "RHO: Basklets bask in the sun to power up. Knock them out before they get going!" } },
     { id: 'ila', look: 'girl', x: 8, y: 6, dir: 'left', tamer: { name: 'Sunseeker Ila', team: [['coalbug', 41], ['solarisk', 42]], sight: 4, flag: 't_ila', intro: "ILA: High noon, high stakes! Let's battle!", lose: "ILA: Sun's setting on me...", after: "ILA: Keeper Sunniva's Solarisk can melt sand into glass. That's not a figure of speech." } },
@@ -724,7 +724,7 @@ Object.assign(MAPS, {
     npcs: [
       { id: 'lyra', look: 'stargazer', x: 16, y: 25, dir: 'down', tamer: { name: 'Stargazer Lyra', team: [['lumote', 43], ['glimmoth', 44]], sight: 1, flag: 't_lyra', intro: "LYRA: Shh! I'm counting falling stars! ...You made me lose count. Battle!", lose: "LYRA: Now I'm seeing stars.", after: "LYRA: Lumotes are bits of starlight that woke up. They're ASTRAL. DRAGON and GHOST wildlings can't stand them!" } },
       { id: 'bo', look: 'hiker', x: 12, y: 18, dir: 'down', tamer: { name: 'Hiker Bo', team: [['granitusk', 44], ['galecrest', 44]], sight: 2, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
-      { id: 'sfg', look: 'grunt', x: 17, y: 10, dir: 'left', cond: () => !fl('t_sfg'), tamer: { name: ch4g, team: [['stormoth', 44], ['shadewick', 45], ['dialtle', 45]], sight: 2, flag: 't_sfg', music: 'gloam', reward: 1500, intro: "GRUNT: Vesper's waiting for the stars to line up, and you're NOT invited!", lose: "GRUNT: Snuffed... again...", then: async () => { await say("GRUNT: You're too late anyway. Quill says the Keeper of Hours will make the stars line up early!"); hide('sfg'); } } },
+      { id: 'sfg', look: 'grunt', x: 17, y: 10, dir: 'left', cond: () => !fl('t_sfg'), tamer: { name: ch4g, team: [['stormoth', 44], ['shadewick', 45], ['dialtle', 45]], sight: 2, flag: 't_sfg', music: 'gloam', reward: 1500, intro: "GRUNT: Vesper's waiting for the stars to line up, and you're NOT invited!", lose: "GRUNT: Snuffed... again...", then: async () => { await say("GRUNT: You're too late anyway. Quill says the Keeper of Time will make the stars line up early!"); hide('sfg'); } } },
       { id: 'nim', look: 'stargazer', x: 5, y: 2, dir: 'down', tamer: { name: 'Stargazer Nim', team: [['lumote', 44], ['astrelle', 45]], sight: 3, flag: 't_nim', intro: "NIM: You found my secret lookout! Now you have to battle me. Those are the rules.", lose: "NIM: The stars did not foresee this.", after: "NIM: Up here, the sky feels close enough to touch. Sometimes I think it touches back." } },
       { id: 'edda', look: 'hiker', x: 17, y: 16, dir: 'left', tamer: { name: 'Mountaineer Edda', team: [['granitusk', 44], ['galecrest', 44], ['glimmoth', 45]], sight: 3, flag: 't_edda', intro: "EDDA: Halfway up already? Most climbers turn back at the scree. Show me you've got the legs for it!", lose: "EDDA: Good grip, good heart. You'll make the summit.", after: "EDDA: Above the camp it's snow and ice. Stay on the trail, and don't rush the bridge." } },
       { id: 'holt', look: 'man', x: 20, y: 17, dir: 'down', talk: async () => { await say("HOLT: Welcome to the climbers' camp! Sit by the fire a while. The air's thin up here."); await healAll(); await say('Your wildlings warmed up by the fire. They look full of energy!'); } }]
@@ -758,7 +758,7 @@ Object.assign(MAPS, {
   },
   star_inn: innOf('Starwatch', 'starwatch', 18, 6, [{ id: 'trav', look: 'stargazer', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I've been waiting at this inn for a week to see the Alignment. Yes, I'm the one snoring in room three. Sorry.") }], 'Guest book: "Saw a shooting star. Wished for a Lumote. Woke up with one asleep on my pillow!"'),
   star_shop: shopOf('Starwatch', 'starwatch', 5, 13, [{ id: 'cust', look: 'stargazer', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Comet Lanterns burn like falling stars. ASTRAL wildlings can't resist them! The clerk sells them to holders of the Star Crest.") }]),
-  star_house: houseOf("Astronomer's House", 'starwatch', 18, 13, [{ id: 'astro', look: 'stargazer', x: 7, y: 3, dir: 'left', talk: async () => say("The old star-charts speak of the Folded Sky, where Orrerix keeps every place in its place.|A rhyme from the charts: 'Right, then right, then left, then right; that is how you fold the night.' Nobody knows what it means.") }]),
+  star_house: houseOf("Astronomer's House", 'starwatch', 18, 13, [{ id: 'astro', look: 'stargazer', x: 7, y: 3, dir: 'left', talk: async () => say("The old star-charts speak of the Folded Sky, where Orrerix keeps every place in its place.|One chart says: 'When the sky is folded, the falling stars know the way.' Nobody knows what it means.") }]),
   star_hall: hallOf('starwatch', 4, 6, '#c25ac8', 'stars', ['xxxxxxxxxxxx', 'xXxxxxxxxxXx', 'xxxxxxxxxxxx', 'xxxXxxxxXxxx', 'xxxxxxxxxxxx', 'xXxxxxxxxxXx', 'xxxxxxxxxxxx', 'xxxXxxxxXxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'], [
     { id: 'orin', look: 'stargazer', x: 4, y: 9, dir: 'right', tamer: { name: 'Astronomer Orin', team: [['lumote', 45], ['glimmoth', 46]], sight: 2, flag: 't_orin', intro: "ORIN: Calculating... calculating... yes! There's a 100% chance of a battle!", lose: "ORIN: My math was off by one decimal. A big one.", after: "ORIN: The Keeper's Astrelle moves faster than light. Well, almost." } },
     { id: 'cass', look: 'lass', x: 8, y: 6, dir: 'left', tamer: { name: 'Astronomer Cass', team: [['stormoth', 46], ['astrelle', 46]], sight: 4, flag: 't_cass', intro: "CASS: The stars say you'll lose! ...The stars are usually right.", lose: "CASS: The stars need new glasses.", after: "CASS: ASTRAL wildlings hate GHOST moves. Spooky stuff gets right under their glow." } },
@@ -767,7 +767,7 @@ Object.assign(MAPS, {
     name: 'Starwatch Observatory', indoor: true, wall: 'stone', floor: 'x', music: 'stars', bg: 'stars',
     rows: ['WWWWWWWWWWWW', 'VkVVwVVwVVkV', 'xxxxxxxxxxxx', 'xxxxxMMxxxxx', 'xCCxxMMxxCCx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxmmxxxxx'],
     exit: { to: 'starwatch', x: 11, y: 7, dir: 'down' },
-    signs: { '1,1': 'Star-charts cover every inch of the shelves.', '10,1': 'A dusty chart is pinned to the shelf: "RIGHT, RIGHT, LEFT, RIGHT: THE FOLDED SKY."', '1,4': 'Lens glass from the Glassdune Road, polished until it shines.', '2,4': 'A logbook: "Alignment due at midnight. Keeper Vega insists on watching it herself."', '9,4': 'Brass gears and a star-globe.', '10,4': 'Brass gears and a star-globe.' },
+    signs: { '1,1': 'Star-charts cover every inch of the shelves.', '10,1': 'A dusty chart is pinned to the shelf: "WHERE THE STARS FALL, THE SKY FOLDS TRUE."', '1,4': 'Lens glass from the Glassdune Road, polished until it shines.', '2,4': 'A logbook: "Alignment due at midnight. Keeper Vega insists on watching it herself."', '9,4': 'Brass gears and a star-globe.', '10,4': 'Brass gears and a star-globe.' },
     use: { '5,4': () => useScope(), '6,4': () => useScope() },
     over: (c, cx, cy) => drawScope(c, cx, cy),
     enter: () => obsEnter(),
@@ -777,13 +777,13 @@ Object.assign(MAPS, {
       { id: 'og1', look: 'grunt', x: 3, y: 7, dir: 'right', cond: () => fl('vega') && !fl('rift_open') },
       { id: 'og2', look: 'grunt', x: 8, y: 7, dir: 'left', cond: () => fl('vega') && !fl('rift_open') },
       { id: 'aeonyx', spr: 'aeonyx', x: 8, y: 3, dir: 'down', glow: 30, chain: [[96, 66], [150, 40]], cond: () => fl('vega') && !fl('rift_open') },
-      { id: 'vega', look: 'vega', x: 9, y: 6, dir: 'left', cond: () => fl('rift_open') && !fl('ch4'), talk: async () => say(fl('orrerix_taken') ? "VEGA: Vesper went through a fold in the sky. Wherever it leads, the telescope will take you to its edge." : "VEGA: The telescope is pointed at the tear in the sky. Look through it, and you'll fall right in.|Remember the old rhyme: right, right, left, right!") }]
+      { id: 'vega', look: 'vega', x: 9, y: 6, dir: 'left', cond: () => fl('rift_open') && !fl('ch4'), talk: async () => say(fl('orrerix_taken') ? "VEGA: Vesper went through a fold in the sky. Wherever it leads, the telescope will take you to its edge." : "VEGA: The telescope is pointed at the tear in the sky. Look through it, and you'll fall right in.|Remember the old charts: where the stars fall, the sky folds true!") }]
   }
 });
 TOWNS.push({ id: 'starwatch', n: 'Starwatch', at: ['starwatch', 18, 7], ok: () => fl('v_starwatch') });
 
 /* ---------- the Folded Sky: islands of star-glass in the void, joined by rifts ---------- */
-// each rift carries you to a spot on another island. The way to the core: right, right, left, right.
+// each rift carries you to a spot on another island. Falling stars streak into the true rift on each island.
 const RIFTS = {
   '8,15': [3, 12, 'left'], '4,12': [8, 16, 'down'],      // A (left) and B (bottom right) lead to each other
   '11,15': [16, 12, 'right'], '15,12': [11, 16, 'down'], // A (right) and C (bottom left)
@@ -793,13 +793,14 @@ const RIFTS = {
   '18,5': [10, 17, 'up'],                                // F tumbles you back to the start
   '11,8': [9, 5, 'up'], '12,5': [10, 8, 'down']          // the middle isle and the core
 };
+const RIFT_TRUE = ['11,15', '18,9', '1,5', '11,8'];
 MAPS.rift = {
   name: 'The Folded Sky', music: 'rift', border: 'N', ground: 'E', bg: 'stars', tint: 'rgba(60,30,140,.10)',
   rows: paint(20, 20, 'N', [
     ['E', 8, 15, 4, 4], ['E', 1, 9, 4, 4], ['E', 15, 9, 4, 4], ['E', 1, 2, 4, 4], ['E', 15, 2, 4, 4], ['E', 8, 8, 4, 5], ['E', 7, 1, 6, 5],
     ...Object.keys(RIFTS).map(k => ['O', ...k.split(',').map(Number)]), ['O', 10, 18], ['K', 7, 1], ['K', 7, 5], ['K', 1, 12], ['K', 18, 2], ['S', 8, 18]]),
   warps: [{ x: 10, y: 18, to: 'obs', tx: 6, ty: 5, dir: 'down' }],
-  signs: { '8,18': 'A plaque of star-glass: "RIGHT, RIGHT, LEFT, RIGHT."' },
+  signs: { '8,18': 'A plaque of star-glass: "WHEN THE SKY IS FOLDED, FOLLOW THE FALLING STARS."' },
   triggers: Object.keys(RIFTS).map(k => { const [x, y] = k.split(',').map(Number); return { x, y, run: () => riftHop(k) }; }).concat([{ x: 12, y: 1, run: () => keepFold() }]),
   draw: (c, cx, cy) => drawRift(c, cx, cy), over: (c, cx, cy) => chainOver(c, cx, cy),
   enter: () => riftEnter(),
@@ -875,6 +876,17 @@ function drawRift(c, cx, cy) {
     for (let i = 0; i < line.length - 1; i++) { const [a, b] = line[i], [d, e] = line[i + 1], n = Math.round(Math.hypot(d - a, e - b) / 3); for (let j = 0; j <= n; j++) { c.fillStyle = 'rgba(150,140,255,.35)'; c.fillRect(Math.round(lerp(a, d, j / n) - cx), Math.round(lerp(b, e, j / n) - cy), 1, 1); } }
     for (const [a, b] of line) { c.fillStyle = '#fff3c0'; c.fillRect(a - cx - 1, b - cy, 3, 1); c.fillRect(a - cx, b - cy - 1, 1, 3); }
   }
+  // a falling star streaks into the true rift on each island, every few seconds
+  RIFT_TRUE.forEach((k, i) => {
+    const [x, y] = k.split(',').map(Number), t = (G.time / 2.6 + i * 0.29) % 1; if (t > 0.5) return;
+    const u = t / 0.36, X = x * 16 + 8 - cx, Y = y * 16 + 8 - cy, s = x < 10 ? -1 : 1;
+    if (u <= 1) {
+      const e = u * u, hx = X + s * 80 * (1 - e), hy = Y - 100 * (1 - e);
+      for (let j = 0; j < 22; j++) { const v = Math.max(0, e - j * 0.025), px = X + s * 80 * (1 - v), py = Y - 100 * (1 - v); c.fillStyle = `rgba(255,236,170,${Math.max(0, 0.85 - j * 0.04).toFixed(2)})`; c.fillRect(Math.round(px), Math.round(py), 2, 2); }
+      c.fillStyle = 'rgba(255,243,192,.45)'; c.fillRect(Math.round(hx) - 3, Math.round(hy) - 3, 7, 7);
+      c.fillStyle = '#ffffff'; c.fillRect(Math.round(hx) - 2, Math.round(hy), 5, 1); c.fillRect(Math.round(hx), Math.round(hy) - 2, 1, 5); c.fillRect(Math.round(hx) - 1, Math.round(hy) - 1, 3, 3);
+    } else { const w = (u - 1) / 0.39, r = Math.round(4 + w * 16); c.fillStyle = `rgba(255,243,192,${Math.max(0, 0.9 - w * 0.9).toFixed(2)})`; c.fillRect(X - r, Y, r * 2 + 1, 1); c.fillRect(X, Y - r, 1, r * 2 + 1); c.fillRect(X - 2, Y - 2, 5, 5); }
+  });
   if (fl('orrerix_taken') && !fl('ch4')) {
     const X = 12 * 16 + 8 - cx, Y = 16 + 8 - cy;
     for (let r = 9; r > 0; r -= 2) { c.fillStyle = r > 6 ? '#1a1040' : r > 4 ? '#5a3a7a' : r > 2 ? '#c8a0ff' : '#ffffff'; const w = Math.round(r * (1 + Math.sin(G.time * 4 + r) * 0.1)); c.fillRect(X - w, Y - r, w * 2, r * 2); }
@@ -910,7 +922,7 @@ async function rivalSix(talked) {
   const j = npc('juno'); if (!j) return;
   World.p.moving = false;
   if (!talked) { await emote(j, '!'); await approach(j); } else faceTo(j, World.p);
-  await say("JUNO: {P}! Ivy showed me Vesper's notebook too. Keeper of Hours, Keeper of Places... it sounds like a fairy tale!|But if the Gloam believe it, it's real enough to stop. Let's warm up first. Round six!");
+  await say("JUNO: {P}! Ivy showed me Vesper's notebook too. Keeper of Time, Keeper of Space... it sounds like a fairy tale!|But if the Gloam believe it, it's real enough to stop. Let's warm up first. Round six!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
   const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 40], ['skyray', 41], ['wraithound', 41], ['dialtle', 40], [fin, 43]], lose: "JUNO: Six times?! You're a force of nature, {P}!" }, bg: 'glass', reward: 2200 });
   if (r !== 'win') return;
@@ -938,7 +950,7 @@ async function talkSunniva() {
   if (r !== 'win') return;
   setf('sunniva'); Snd.jingle('crest'); await say('{P} received the CINDER CREST!');
   await give('grandtonic', 2);
-  await say("SUNNIVA: Now listen closely. For weeks, a hooded scholar has been sneaking into the Hourglass Ruins. Spectacles, ink on his fingers, very polite.|He always comes out frustrated. He can't make the dial-stones work.|The ruins were built for Aeonyx, the Keeper of Hours. If he's from the Gloam, I don't like what he wants with it.");
+  await say("SUNNIVA: Now listen closely. For weeks, a hooded scholar has been sneaking into the Hourglass Ruins. Spectacles, ink on his fingers, very polite.|He always comes out frustrated. He can't make the dial-stones work.|The ruins were built for Aeonyx, the Keeper of Time. If he's from the Gloam, I don't like what he wants with it.");
   await say("SUNNIVA: Take the Cinder Crest to my apprentices at the temple gate. They'll let you in. And {P}... the dial-stones carry you through time. Don't get lost in it.");
   saveGame();
 }
@@ -964,7 +976,7 @@ async function heartScene() {
   const p = World.p, a = npc('aeonyx'); p.moving = false;
   if (!fl('heart_seen')) {
     setf('heart_seen');
-    await say("A great wildling lies coiled around a towering hourglass on a golden dais. Its horns point like the hands of a clock, and the sand inside the glass falls very slowly.|AEONYX, the Keeper of Hours.");
+    await say("A great wildling lies coiled around a towering hourglass on a golden dais. Its horns point like the hands of a clock, and the sand inside the glass falls very slowly.|AEONYX, the Keeper of Time.");
     if (a) await emote(a, '?');
     await say("Aeonyx tilts its head at you, curious. It's been a very long time since anyone walked the hours to find it.");
   }
@@ -992,7 +1004,7 @@ async function heartScene() {
   Snd.stop(); await stillhourStart(a || q, ['quill', 'mott']);
   await say("...and time STOPS.|The dust in the air hangs motionless. The light stops flickering. You can't move a single muscle!");
   await say("QUILL: Ah, a Stillhour. The chain keeps me just outside of it, you see. Don't worry. You'll start again once we're gone. Probably.");
-  await say("QUILL: The Unlit Engine needs the Keeper of Hours to turn time back. And at the Great Alignment, it will need the Keeper of Places, too.|Starwatch, I believe. Do try to keep up, young reader.");
+  await say("QUILL: The Unlit Engine needs the Keeper of Time to turn time back. And at the Great Alignment, it will need the Keeper of Space, too.|Starwatch, I believe. Do try to keep up, young reader.");
   await walkTo(m, 2, 7); hide('mott');
   if (a) await tween(700, t => a.alpha = 1 - t); hide('aeonyx');
   await walkTo(q, 2, 2); await walkTo(q, 2, 7); hide('quill');
@@ -1017,14 +1029,14 @@ async function starIntro() {
 }
 async function talkVega() {
   if (fl('ch4') && !fl('orrerix_caught') && !fl('orrerix_gone')) return say("VEGA: The Folded Sky has closed, {P}. But look at the peak behind the observatory! Something up there is shining like a whole constellation.|I've unbolted the back door. The old Star Stair will take you to the top.");
-  if (fl('vega')) return say(fl('rift_open') ? "VEGA: The observatory, {P}! The sky is open. Right, right, left, right!" : "VEGA: Meet me at the observatory. Whatever the Gloam are planning, they'll try it tonight.");
+  if (fl('vega')) return say(fl('rift_open') ? "VEGA: The observatory, {P}! The sky is open. Follow the falling stars!" : "VEGA: Meet me at the observatory. Whatever the Gloam are planning, they'll try it tonight.");
   await say("VEGA: Hm? Oh! A challenger. Sorry, I was counting. Four thousand and twelve... I'm Vega, Keeper of Starwatch.|My wildlings are made of starlight. They're very old, and very bright. Shall we?");
   const r = await fight({ trainer: { name: 'Keeper Vega', look: 'vega', team: [['lumote', 46], ['stormoth', 47], ['astrelle', 49]], lose: 'VEGA: A new star in the sky. Oh, wait. That was you.' }, bg: 'stars', music: 'boss', reward: 3800 });
   if (r !== 'win') return;
   setf('vega'); Snd.jingle('crest'); await say('{P} received the STAR CREST!');
   await give('cometlantern', 5);
-  await say("VEGA: Comet Lanterns. ASTRAL wildlings follow their glow anywhere. The shop will sell them to you now.|...The Gloam took the Keeper of Hours? Then I know exactly what they want here.");
-  await say("VEGA: Orrerix, the Keeper of Places, lives in the Folded Sky, beyond the stars. Every place in the valley is stitched to every other by Orrerix.|Tonight is the Great Alignment. The sky above the observatory will grow thin. If anyone can tear it open, it's tonight.|Meet me at the observatory, {P}. The guard will let you in.");
+  await say("VEGA: Comet Lanterns. ASTRAL wildlings follow their glow anywhere. The shop will sell them to you now.|...The Gloam took the Keeper of Time? Then I know exactly what they want here.");
+  await say("VEGA: Orrerix, the Keeper of Space, lives in the Folded Sky, beyond the stars. Every place in the valley is stitched to every other by Orrerix.|Tonight is the Great Alignment. The sky above the observatory will grow thin. If anyone can tear it open, it's tonight.|Meet me at the observatory, {P}. The guard will let you in.");
   saveGame();
 }
 async function obsEnter() {
@@ -1055,10 +1067,10 @@ async function obsEnter() {
     await say(id === 'og1' ? "GRUNT: Forget this! I'm going home. Is home still there?" : "GRUNT: Vesper can fold the sky by herself!");
     hide(id);
   }
-  const vg = spawn({ id: 'vega', look: 'vega', x: 6, y: 9, dir: 'up', talk: async () => say("VEGA: Right, right, left, right. Go!") });
+  const vg = spawn({ id: 'vega', look: 'vega', x: 6, y: 9, dir: 'up', talk: async () => say("VEGA: Watch where the stars fall. Go!") });
   await walkTo(vg, 6, 8); faceTo(vg, p); faceTo(p, vg);
   await say("VEGA: {P}! I saw the light from the hall... Stars above, they actually tore the sky open!|The telescope is pointed straight at the tear. Look through it and you'll fall right in.");
-  await say("VEGA: The old charts say the Folded Sky is a maze of rifts. And they leave one rhyme: RIGHT, RIGHT, LEFT, RIGHT.|I'll hold the tear open as long as I can. Go, {P}!");
+  await say("VEGA: The old charts say the Folded Sky is a maze of rifts. And they say only this: the stars themselves fall toward the true path.|I'll hold the tear open as long as I can. Go, {P}!");
   setf('rift_open'); SCOPE_BEAM = 0; saveGame();
 }
 async function useScope() {
@@ -1091,7 +1103,7 @@ async function quillRift() {
   if (fl('q_rift')) return;
   const q = npc('quill'); if (!q) return;
   World.p.moving = false; await emote(q, '!'); await approach(q);
-  await say("QUILL: Ah. You found the right rifts. Of course you did.|I spent a month on that rhyme. You probably read it on a plaque.");
+  await say("QUILL: Ah. You found the right rifts. Of course you did.|I spent a month charting where the stars fall. You probably just looked up.");
   await say("QUILL: I'm afraid I can't let you reach the core, young reader. Vesper is about to make history. Or rather... unmake it.");
   const r = await fight({ trainer: { name: 'Admin Quill', look: 'quill', team: [['dialtle', 46], ['shadewick', 47], ['solistoise', 48], ['astrelle', 48]], lose: 'QUILL: Remarkable. I shall write a footnote about you.' }, bg: 'stars', music: 'gloam', reward: 4200 });
   if (r !== 'win') return;
@@ -1103,14 +1115,14 @@ async function quillRift() {
 async function riftCore() {
   const v = npc('vesper'), o = npc('orrerix'), p = World.p; if (!v || !o) return;
   p.moving = false; await wait(200);
-  await say("At the heart of the Folded Sky, a vast whale swims slowly through the starry dark. A golden ring circles its body, and tiny worlds ride along it.|ORRERIX, the Keeper of Places.");
+  await say("At the heart of the Folded Sky, a vast whale swims slowly through the starry dark. A golden ring circles its body, and tiny worlds ride along it.|ORRERIX, the Keeper of Space.");
   await say("VESPER: Every place in the valley is stitched to every other by this one wildling. Pull a single thread, and the whole cloth moves.");
   Snd.sfx('ghost'); o.chain = [[7 * 16 + 8, 2 * 16], [11 * 16 + 8, 2 * 16], [8 * 16, 5 * 16], [11 * 16, 5 * 16]];
   await emote(o, '!');
   await say("Dark chains lash out from Vesper's hands and wrap around Orrerix! It thrashes, and the tiny worlds on its ring grind to a stop.");
   await tween(600, t => World.wave = Math.sin(t * Math.PI) * 4); World.wave = null;
   v.dir = 'down'; faceTo(p, v);
-  await say("VESPER: With the Keeper of Hours, I'll turn the valley back to the Unlit Hour: the last moment before the first lantern was ever lit.|With the Keeper of Places, I'll stretch that single hour over every place at once. Forever.");
+  await say("VESPER: With the Keeper of Time, I'll turn the valley back to the Unlit Hour: the last moment before the first lantern was ever lit.|With the Keeper of Space, I'll stretch that single hour over every place at once. Forever.");
   await say("VESPER: No lanterns. No bonds. No one left holding an empty lantern in the rain.|Come to the Keep, if you can find it, lantern-bearer. I want you to see it. You of all people.");
   Snd.sfx('warp'); await tween(500, t => { v.alpha = 1 - t; o.alpha = 1 - t; World.wave = t * 5; });
   hide('vesper'); hide('orrerix'); World.wave = null;
@@ -1156,7 +1168,7 @@ async function vesperFinale() {
   p.moving = false; p.dir = 'up';
   Snd.play('unlit');
   v.dir = 'down'; await wait(400);
-  await say("VESPER: You came. Good.|Look at them. The Keeper of Hours and the Keeper of Places, side by side for the first time in a thousand years.");
+  await say("VESPER: You came. Good.|Look at them. The Keeper of Time and the Keeper of Space, side by side for the first time in a thousand years.");
   await say("VESPER: When the Engine turns, Aeonyx will roll the valley's hours back to the Unlit Hour, the last moment before the first lantern was lit.|And Orrerix will stretch that single hour over every place there is. No lanterns. No bonds.");
   await say("VESPER: No wildling will ever again give up everything for a person who didn't deserve it.|If you want to stop me, lantern-bearer... you'll have to put out my light first.");
   const r = await fight({ trainer: { name: 'Vesper', look: 'vesper', team: [['shadewick', 51], ['armadune', 51], ['stormoth', 52], ['solarisk', 52], ['lumidrake', 54]], lose: 'VESPER: ...Even now. Even now, your light won\'t go out.' }, bg: 'keep', music: 'unlit', reward: 7000 });
@@ -1230,7 +1242,7 @@ async function junoEpilogue() {
   await say("JUNO: Eight crests, two legends, and one very weird clock. What a chapter, huh?|I'm going to go tell Ivy everything. Again. She's going to need a bigger notebook!");
   setf('j4done'); await vanish('juno');
 }
-// the Keepers of Hours and Places, waiting where they belong: catch one, or lose it forever
+// the Keepers of Time and Space, waiting where they belong: catch one, or lose it forever
 async function legendFight(id, lv, bg, flagC, flagG, lines) {
   const n = npc(id);
   await say(lines.meet);
@@ -1251,7 +1263,7 @@ async function talkAeonyx() {
     meet: "Aeonyx lies coiled around its hourglass on the golden dais, free of its chains. It looks at you, and for a moment you hear every clock in Hourwell tick at once.",
     wait: 'Aeonyx settles back around its hourglass and waits. It has all the time in the world.',
     intro: 'Aeonyx turned back the hours to meet you!',
-    caught: 'The lantern fills with slowly falling golden sand. The Keeper of Hours has chosen to travel with you.',
+    caught: 'The lantern fills with slowly falling golden sand. The Keeper of Time has chosen to travel with you.',
     gone: "The sand in Aeonyx's hourglass runs out... and it slips away between one tick and the next.|It's gone. Somehow, you know it will never return." });
 }
 async function talkOrrerix() {
@@ -1260,7 +1272,7 @@ async function talkOrrerix() {
     meet: "Orrerix swims slowly above the great orrery, the tiny worlds on its ring circling round it. Its song fills the whole temple, and the stars all around seem to lean in closer.",
     wait: 'Orrerix sings softly and keeps swimming, patient as the stars.',
     intro: 'Orrerix folded space around you!',
-    caught: 'The lantern fills with tiny circling stars. The Keeper of Places has found its place: with you.',
+    caught: 'The lantern fills with tiny circling stars. The Keeper of Space has found its place: with you.',
     gone: "Orrerix's song fades... and it swims away into the starlight.|It's gone. Somehow, you know it will never return." });
 }
 

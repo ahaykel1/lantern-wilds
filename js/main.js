@@ -43,7 +43,9 @@ function capture() {
   if (World.map && G.scenes.includes(World)) { S.map = World.mid; S.x = World.p.x; S.y = World.p.y; S.dir = World.p.dir; }
   S.t = Date.now(); return S;
 }
-function saveGame() { if (S) Store.write(capture()); }
+// the journey is only written when you choose SAVE in the menu: nothing saves by itself
+function saveGame() {}
+function saveNow() { if (S) Store.write(capture()); }
 function loadSave(o) {
   const s = Object.assign(fresh(), JSON.parse(JSON.stringify(o)));
   for (const m of [...s.party, ...s.box]) { if (!SPECIES[m.sp]) continue; m.moves = (m.moves || []).filter(x => MV[x.id]); calc(m); m.hp = clamp(m.hp, 0, m.mhp); }

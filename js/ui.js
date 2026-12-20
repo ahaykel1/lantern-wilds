@@ -147,7 +147,7 @@ class Pause {
       else if (v === 'card') await scene(Card);
       else if (v === 'style') await editMe();
       else if (v === 'xfer') await transferMenu('pause');
-      else if (v === 'save') { const r = await ask('Save your journey?', ['YES', 'NO']); if (r === 0) { saveGame(); Snd.jingle('heal'); await say('{P} saved the journey.'); } }
+      else if (v === 'save') { const r = await ask('Save your journey?', ['YES', 'NO']); if (r === 0) { saveNow(); Snd.jingle('heal'); await say('{P} saved the journey.'); } }
       this.build();
     } finally { this.busy = false; }
   }

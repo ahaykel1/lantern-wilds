@@ -107,7 +107,7 @@ async function transferMenu(from) {
   const pick = ch[r];
   if (pick === 'COPY CODE') {
     let o;
-    if (from === 'pause') { saveGame(); o = capture(); } else o = Store.best();
+    if (from === 'pause') { saveNow(); o = capture(); } else o = Store.best();
     await xferPanel('out', saveCode(o), saveSummary(o).line);
     if (from === 'pause') await say('{P} saved the journey too, so both copies match.');
     return;
