@@ -45,7 +45,7 @@ Object.assign(SPECIES, {
       p.eye(22, 25.5, { w: 5, h: 6, iris: '#2a6a9a' });
       p.blush(27, 30);
     } },
-  lumangler: { n: 'Lumangler', t: 'tide', b: [88, 94, 70, 60], cr: 60, xp: 168,
+  lumangler: { n: 'Lumangler', t: 'tide', t2: 'spark', b: [88, 94, 70, 60], cr: 60, xp: 168,
     learn: [[1, 'bump'], [1, 'dazzle'], [5, 'bubble'], [9, 'static'], [13, 'clamp'], [18, 'ripple'], [24, 'glare'], [28, 'zapbolt'], [34, 'torrent']],
     d: 'It waits in the darkest water with its lamp swaying, and swallows anything that swims up to look.',
     draw(p) {

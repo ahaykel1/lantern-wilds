@@ -290,13 +290,13 @@ Object.assign(SPECIES, {
   wickfly: { n: 'Wickfly', t: 'swarm', b: [46, 50, 44, 82], cr: 180, xp: 56, evo: [46, 'lampyra'],
     learn: L([1, 'nip'], [1, 'dazzle'], [5, 'peck'], [9, 'static'], [14, 'swarmrush'], [20, 'aircut'], [27, 'lanternlure'], [34, 'zapbolt'], [40, 'lightswarm']),
     d: 'On summer nights, swarms of Wickfly drift over the meadows. Children catch them in jars to light their way home.', draw: ART.wickfly.draw },
-  lampyra: { n: 'Lampyra', t: 'swarm', b: [76, 92, 70, 118], cr: 60, xp: 168,
+  lampyra: { n: 'Lampyra', t: 'swarm', t2: 'spark', b: [76, 92, 70, 118], cr: 60, xp: 168,
     learn: L([1, 'nip'], [1, 'dazzle'], [5, 'peck'], [9, 'static'], [14, 'swarmrush'], [20, 'aircut'], [27, 'lanternlure'], [34, 'zapbolt'], [40, 'lightswarm'], [46, 'gale'], [50, 'hivestorm'], [56, 'thunder']),
     d: 'Its tail glows like a paper lantern. Old stories say the first Lamplighters learned their craft by watching it.', draw: ART.lampyra.draw },
   craglet: { n: 'Craglet', t: 'dragon', b: [62, 80, 76, 48], cr: 20, xp: 84, evo: [50, 'basalisk'],
     learn: L([1, 'scaleswipe'], [1, 'glare'], [6, 'cinder'], [12, 'rocktoss'], [18, 'drakefang'], [26, 'rockslam'], [34, 'drakedance'], [42, 'flamelash'], [48, 'wyrmflame']),
     d: 'It hatches from eggs left in cooling lava, deep under Mount Kindle. It is found nowhere else in the valley.', draw: ART.craglet.draw },
-  basalisk: { n: 'Basalisk', t: 'dragon', b: [104, 126, 120, 74], cr: 8, xp: 280,
+  basalisk: { n: 'Basalisk', t: 'dragon', t2: 'ember', b: [104, 126, 120, 74], cr: 8, xp: 280,
     learn: L([1, 'scaleswipe'], [1, 'glare'], [6, 'cinder'], [12, 'rocktoss'], [18, 'drakefang'], [26, 'rockslam'], [34, 'drakedance'], [42, 'flamelash'], [48, 'wyrmflame'], [50, 'basaltcrush'], [60, 'groundswell']),
     d: 'Columns of basalt grow along its back for hundreds of years. Magma still glows between them when it is angry.', draw: ART.basalisk.draw }
 });

@@ -797,11 +797,13 @@ function lanternIcon(c, x, y, glow) {
 function building(c, b) {
   const X = b.x * 16, Y = b.y * 16, w = b.w * 16, h = b.h * 16, k = '#2a1f2a';
   const wallH = b.kind === 'store' ? 60 : b.kind === 'hall' || b.kind === 'lodge' ? 34 : 26, roofH = h - wallH;
-  const rc = b.roof, rr = ramp(rc);
-  const wall = { house: ['#f4e7cc', '#d9c6a2'], lodge: ['#c48a52', '#9a6434'], inn: ['#f8e0c2', '#e2bf98'], shop: ['#eef0f4', '#c8ccd8'], hall: ['#b8b2aa', '#958e86'], boutique: ['#fbf1f2', '#e2c8cc'], store: ['#ece4d4', '#cdbfa6'] }[b.kind];
+  const th = b.kind === 'hall' && b.theme && typeof HALL_T !== 'undefined' ? HALL_T[b.theme].ext : null;
+  const rc = (th && th.roof) || b.roof, rr = ramp(rc);
+  const wall = th ? th.wall : { house: ['#f4e7cc', '#d9c6a2'], lodge: ['#c48a52', '#9a6434'], inn: ['#f8e0c2', '#e2bf98'], shop: ['#eef0f4', '#c8ccd8'], hall: ['#b8b2aa', '#958e86'], boutique: ['#fbf1f2', '#e2c8cc'], store: ['#ece4d4', '#cdbfa6'] }[b.kind];
   // walls
   R(c, X + 1, Y + roofH - 2, w - 2, wallH + 2, k); R(c, X + 2, Y + roofH, w - 4, wallH - 1, wall[0]);
   if (b.kind === 'lodge') for (let yy = Y + roofH + 3; yy < Y + h - 2; yy += 4) { R(c, X + 2, yy, w - 4, 1, wall[1]); R(c, X + 2, yy - 2, w - 4, 1, '#dca56c'); }
+  else if (th) th.pat(c, X + 2, Y + roofH, w - 4, wallH - 1);
   else if (b.kind === 'hall') for (let r = 0, yy = Y + roofH + 2; yy < Y + h - 3; yy += 6, r++) { R(c, X + 2, yy, w - 4, 1, wall[1]); for (let xx = X + 4 + (r % 2) * 6; xx < X + w - 3; xx += 12) R(c, xx, yy, 1, 6, wall[1]); }
   else if (b.kind === 'store') { for (let yy = Y + roofH + 4; yy < Y + h - 4; yy += 5) R(c, X + 2, yy, w - 4, 1, wall[1]); R(c, X + 2, Y + roofH, 4, wallH - 1, '#8a6a4a'); R(c, X + w - 6, Y + roofH, 4, wallH - 1, '#8a6a4a'); }
   else { R(c, X + 2, Y + roofH, 3, wallH - 1, '#9a6a46'); R(c, X + w - 5, Y + roofH, 3, wallH - 1, '#9a6a46'); }
@@ -816,8 +818,9 @@ function building(c, b) {
   if (b.kind === 'house' || b.kind === 'inn') { const cx = X + w - 22; R(c, cx, Y - 6, 9, 10, k); R(c, cx + 1, Y - 5, 7, 9, '#b25a46'); R(c, cx + 1, Y - 5, 7, 2, '#d8826a'); R(c, cx + 1, Y - 1, 7, 1, '#8a4032'); }
   // door
   const dx = (b.door[0] - b.x) * 16 + X, dy = Y + h - 20;
-  R(c, dx + 2, dy - 1, 12, 20, k); R(c, dx + 3, dy, 10, 18, b.kind === 'hall' ? '#6a5a80' : '#9a5f34');
-  R(c, dx + 3, dy, 10, 1, tone(b.kind === 'hall' ? '#6a5a80' : '#9a5f34', 0.12, 1)); R(c, dx + 7, dy + 1, 1, 17, 'rgba(0,0,0,.25)'); R(c, dx + 10, dy + 9, 2, 2, '#ffd25a');
+  const doorC = (th && th.door) || (b.kind === 'hall' ? '#6a5a80' : '#9a5f34');
+  R(c, dx + 2, dy - 1, 12, 20, k); R(c, dx + 3, dy, 10, 18, doorC);
+  R(c, dx + 3, dy, 10, 1, tone(doorC, 0.12, 1)); R(c, dx + 7, dy + 1, 1, 17, 'rgba(0,0,0,.25)'); R(c, dx + 10, dy + 9, 2, 2, '#ffd25a');
   R(c, dx + 1, Y + h - 2, 14, 2, '#8a8078');
   // windows
   const winY = Y + roofH + Math.max(4, Math.floor((wallH - 16) / 2));
@@ -841,7 +844,7 @@ function building(c, b) {
   }
   for (const tx of (b.kind === 'store' ? [] : wins)) {
     const wx = (tx - b.x) * 16 + X + 2;
-    R(c, wx, winY, 12, 12, k); R(c, wx + 1, winY + 1, 10, 10, b.kind === 'hall' ? '#8ab0d8' : '#9fd8f2'); R(c, wx + 1, winY + 1, 10, 3, '#cfeeff'); R(c, wx + 6, winY + 1, 1, 10, k); R(c, wx + 1, winY + 6, 10, 1, k); R(c, wx + 2, winY + 2, 2, 1, '#fff');
+    R(c, wx, winY, 12, 12, k); R(c, wx + 1, winY + 1, 10, 10, b.kind === 'hall' ? (th && th.win) || '#8ab0d8' : '#9fd8f2'); R(c, wx + 1, winY + 1, 10, 3, '#cfeeff'); R(c, wx + 6, winY + 1, 1, 10, k); R(c, wx + 1, winY + 6, 10, 1, k); R(c, wx + 2, winY + 2, 2, 1, '#fff');
     if (b.kind === 'shop') { for (let i = 0; i < 14; i += 2) R(c, wx - 1 + i, winY - 4, 2, 3, i % 4 ? '#ffffff' : '#4a86d0'); R(c, wx - 1, winY - 1, 14, 1, '#2f5ea6'); }
     else if (b.kind === 'boutique' || b.kind === 'store') {
       // a little shirt (or a mannequin in the big store) in each display window, under a striped awning
@@ -857,11 +860,12 @@ function building(c, b) {
   // signage
   if (b.label || b.kind === 'inn' || b.kind === 'shop' || b.kind === 'hall' || b.kind === 'boutique' || b.kind === 'store') {
     const label = b.label || (b.kind === 'inn' ? 'INN' : b.kind === 'shop' ? 'SHOP' : b.kind === 'boutique' ? 'CLOTHES' : b.kind === 'store' ? 'OUTFITTERS' : 'TRIAL'), lw = label.length * 8 + 6, lx = b.kind === 'store' ? X + w / 2 - lw / 2 : dx + 8 - lw / 2, ly = b.kind === 'store' ? Y + roofH + 4 : dy - 13;
-    R(c, lx, ly, lw, 12, k); R(c, lx + 1, ly + 1, lw - 2, 10, b.lc || (b.kind === 'inn' ? '#e8693a' : b.kind === 'shop' ? '#3f7fd0' : b.kind === 'boutique' ? (b.aw || '#e05a7a') : b.kind === 'store' ? '#8a5a3a' : '#6a4a9a'));
+    R(c, lx, ly, lw, 12, k); R(c, lx + 1, ly + 1, lw - 2, 10, b.lc || (b.kind === 'inn' ? '#e8693a' : b.kind === 'shop' ? '#3f7fd0' : b.kind === 'boutique' ? (b.aw || '#e05a7a') : b.kind === 'store' ? '#8a5a3a' : (th && th.sign) || '#6a4a9a'));
     text(label, lx + 3, ly + 2, '#fff6e2', c);
   }
   if (b.kind === 'lodge') { lanternIcon(c, dx + 17, dy - 2, '#ffc24a'); const sx2 = X + 6; R(c, sx2, Y + roofH + 6, 20, 12, k); R(c, sx2 + 1, Y + roofH + 7, 18, 10, '#e9d3a3'); R(c, sx2 + 6, Y + roofH + 9, 8, 6, '#4f9a5a'); R(c, sx2 + 9, Y + roofH + 8, 2, 8, '#2f6a3a'); }
-  if (b.kind === 'hall') for (const bx of [X + 8, X + w - 20]) { R(c, bx, Y + roofH + 4, 12, 20, k); R(c, bx + 1, Y + roofH + 5, 10, 17, b.banner || '#7a4ab0'); R(c, bx + 4, Y + roofH + 9, 4, 6, '#f2c443'); R(c, bx + 3, Y + roofH + 12, 6, 2, '#f2c443'); R(c, bx + 1, Y + roofH + 20, 3, 3, b.banner || '#7a4ab0'); R(c, bx + 8, Y + roofH + 20, 3, 3, b.banner || '#7a4ab0'); }
+  if (b.kind === 'hall') for (const bx of [X + 8, X + w - 20]) { R(c, bx, Y + roofH + 4, 12, 20, k); R(c, bx + 1, Y + roofH + 5, 10, 17, b.banner || '#7a4ab0'); if (th) hallEmblem(c, b.theme, bx + 2, Y + roofH + 8, '#f2c443'); else { R(c, bx + 4, Y + roofH + 9, 4, 6, '#f2c443'); R(c, bx + 3, Y + roofH + 12, 6, 2, '#f2c443'); } R(c, bx + 1, Y + roofH + 20, 3, 3, b.banner || '#7a4ab0'); R(c, bx + 8, Y + roofH + 20, 3, 3, b.banner || '#7a4ab0'); }
+  if (th && th.deco) th.deco(c, { X, Y, w, h, roofH, wallH, dx, dy, k, b });
 }
 
 /* ================= little sprites ================= */

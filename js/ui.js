@@ -179,13 +179,15 @@ class Team {
         const r = await ask(`What should ${mname(m)} do?`, ['SEND OUT', 'SUMMARY', 'CANCEL']);
         if (r === 0) {
           if (m.hp <= 0) await say(`${mname(m)} has no energy left to battle!`);
-          else if (i === this.o.cur) await say(`${mname(m)} is already out there!`);
+          else if (i === this.o.cur) { if (this.o.keep) return this.close(i); await say(`${mname(m)} is already out there!`); }
+          else if (this.o.out && this.o.out.includes(i)) await say(`${mname(m)} is already battling!`);
           else return this.close(i);
         } else if (r === 1) await scene(Summary, i);
       } else {
-        const r = await ask(`What about ${mname(m)}?`, ['SUMMARY', 'SWITCH', 'CANCEL']);
+        const r = await ask(`What about ${mname(m)}?`, ['SUMMARY', 'SWITCH', 'NICKNAME', 'CANCEL']);
         if (r === 0) await scene(Summary, i);
         else if (r === 1) { this.swap = i; this.msg = 'Move to where?'; }
+        else if (r === 2) await nickname(m, false);
       }
     } finally { this.busy = false; }
   }
@@ -207,13 +209,14 @@ class Team {
   }
 }
 class Summary {
-  constructor(res, i) { this.res = res; this.i = i; }
+  constructor(res, i) { this.res = res; this.i = i; this.page = 0; }
   get opaque() { return true; }
   update() {
     const n = S.party.length, tp = tapped(this);
-    if (N('up') || N('left')) { this.i = (this.i + n - 1) % n; Snd.sfx('sel'); }
-    if (N('down') || N('right')) { this.i = (this.i + 1) % n; Snd.sfx('sel'); }
-    if (P('a') || P('b') || tp !== undefined) { Snd.sfx('back'); pop(this); this.res(); }
+    if (N('up')) { this.i = (this.i + n - 1) % n; Snd.sfx('sel'); }
+    if (N('down')) { this.i = (this.i + 1) % n; Snd.sfx('sel'); }
+    if (N('left') || N('right') || tp === 'page') { this.page ^= 1; Snd.sfx('sel'); return; }
+    if (P('a') || P('b') || (tp !== undefined && tp !== 'page')) { Snd.sfx('back'); pop(this); this.res(); }
   }
   draw() {
     const m = S.party[this.i], sp = SPECIES[m.sp], t = TYPES[sp.t];
@@ -221,14 +224,27 @@ class Summary {
     box(0, 0, W, 62);
     ctx.fillStyle = lerpHex(t[1], '#ffffff', 0.7); ctx.fillRect(6, 6, 50, 50);
     ctx.drawImage(monSprite(m.sp, 48), 7, 7 + Math.round(Math.sin(G.time * 4)));
-    text(sp.n, 60, 8); typeBadges(m.sp, 60, 18, 172);
+    text(mname(m), 60, 8); typeBadges(m.sp, 60, 18, 172);
     text('HP', 60, 33, '#8a7a9a'); bar(78, 34, 90, m.hp / m.mhp); text('Lv' + m.lvl, 60, 43); textR(`${m.hp}/${m.mhp}`, 170, 43);
     const nx = xpAt(m.lvl + 1), pv = xpAt(m.lvl);
-    ctx.fillStyle = INK; ctx.fillRect(60, 53, 110, 4); ctx.fillStyle = '#4f8fe0'; ctx.fillRect(61, 54, Math.round(108 * clamp((m.xp - pv) / (nx - pv), 0, 1)), 2);
-    box(0, 62, W, 34);
-    text('ATK ' + m.atk, 8, 68); text('DEF ' + m.def, 92, 68); text('SPD ' + m.spd, 8, 80); text('NEXT ' + Math.max(0, nx - m.xp), 92, 80);
-    box(0, 96, W, 80);
-    m.moves.forEach((x, k) => { const mv = MV[x.id], y = 104 + k * 16; card(7, y - 1, 8, 9, TYPES[mv.t][1]); text(mv.n, 19, y); textR(`${x.pp}/${mv.pp}`, 169, y, x.pp ? INK : '#b5452a'); });
+    ctx.fillStyle = INK; ctx.fillRect(60, 53, 56, 4); ctx.fillStyle = '#4f8fe0'; ctx.fillRect(61, 54, Math.round(54 * clamp((m.xp - pv) / (nx - pv), 0, 1)), 2);
+    // two pages: stats, and every move with its power and accuracy (left/right, or tap the tab)
+    card(120, 49, 52, 12, '#fff3da'); text(this.page ? 'MOVES' : 'STATS', 126, 51, '#8a7a9a'); hit(116, 44, 60, 20, 'page');
+    if (!this.page) {
+      box(0, 62, W, 34);
+      if (m.nick) { text('ATK ' + m.atk, 8, 65); text('DEF ' + m.def, 92, 65); text('SPD ' + m.spd, 8, 75); text(m.lvl >= LVL_MAX ? 'NEXT --' : 'NEXT ' + Math.max(0, nx - m.xp), 92, 75); text('THE ' + sp.n.toUpperCase(), 8, 85, '#8a7a9a'); }
+      else { text('ATK ' + m.atk, 8, 68); text('DEF ' + m.def, 92, 68); text('SPD ' + m.spd, 8, 80); text(m.lvl >= LVL_MAX ? 'NEXT --' : 'NEXT ' + Math.max(0, nx - m.xp), 92, 80); }
+      box(0, 96, W, 80);
+      m.moves.forEach((x, k) => { const mv = MV[x.id], y = 104 + k * 16; card(7, y - 1, 8, 9, TYPES[mv.t][1]); text(mv.n, 19, y); textR(`${x.pp}/${mv.pp}`, 169, y, x.pp ? INK : '#b5452a'); });
+    } else {
+      box(0, 62, W, 114);
+      m.moves.forEach((x, k) => {
+        const mv = MV[x.id], y = 69 + k * 26, t = TYPES[mv.t];
+        card(7, y - 1, 8, 9, t[1]); text(mv.n, 19, y); textR(`${x.pp}/${mv.pp}`, 169, y, x.pp ? INK : '#b5452a');
+        text(mv.p ? 'POW' : 'STATUS', 19, y + 11, '#8a7a9a'); if (mv.p) text(String(mv.p), 51, y + 11);
+        text('ACC', 99, y + 11, '#8a7a9a'); textR(mv.a ? String(mv.a) : '---', 169, y + 11);
+      });
+    }
     if (S.party.length > 1) text('↑↓', 4, 1, '#8f86a8');
   }
 }
@@ -236,14 +252,29 @@ async function pickMove(m, msg) { return scene(MovePick, m, msg); }
 class MovePick {
   constructor(res, m, msg) { this.res = res; this.m = m; this.msg = msg; this.L = new List(m.moves.map(x => ({ t: MV[x.id].n, r: `${x.pp}/${MV[x.id].pp}` })).concat([{ t: 'CANCEL' }])); }
   update() { const r = this.L.input(this); if (!r) return; pop(this); this.res(r.back || r.i >= this.m.moves.length ? -1 : r.i); }
-  draw() { box(0, H - 48, W, 48); text(this.msg, 8, H - 38); this.L.draw(8, 30, 160, 5); }
+  draw() {
+    box(0, H - 48, W, 48); text(this.msg, 8, H - 40);
+    const x = this.m.moves[this.L.sel], mv = x && MV[x.id];
+    if (mv) { card(8, H - 27, TYPES[mv.t][0].length * 8 + 4, 11, TYPES[mv.t][1]); text(TYPES[mv.t][0], 10, H - 25, '#fff'); text(mv.p ? 'POW ' + mv.p : 'STATUS', 64, H - 25, '#8a7a9a'); text('ACC ' + (mv.a || '---'), 64, H - 14, '#8a7a9a'); }
+    this.L.draw(8, 30, 160, 5);
+  }
 }
 
 /* ================= bag ================= */
+// lines of text in a box that holds n of them: longer text rolls up slowly, rests at the end, then starts over
+function scrollText(o, lines, x, y, n, lh = 12) {
+  const key = lines.join('|'); if (o._stKey !== key) { o._stKey = key; o._stT = G.time; }
+  const extra = Math.max(0, lines.length - n) * lh, roll = extra / 10, cyc = 1.6 + roll + 1.8;
+  const t = (G.time - o._stT) % (cyc || 1), off = !extra ? 0 : t < 1.6 ? 0 : t < 1.6 + roll ? Math.round((t - 1.6) * 10) : extra;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 2, y, W, n * lh + 1); ctx.clip();
+  lines.forEach((l, i) => text(l, x, y + 1 + i * lh - off));
+  ctx.restore();
+  if (extra) { const a = off < extra; ctx.fillStyle = INK; if (a && Math.floor(G.time * 3) % 2) { ctx.fillRect(W - 12, y + n * lh - 2, 5, 1); ctx.fillRect(W - 11, y + n * lh - 1, 3, 1); ctx.fillRect(W - 10, y + n * lh, 1, 1); } }
+}
 class Bag {
   constructor(res, o) { this.res = res; this.o = o || {}; this.build(); }
   get opaque() { return true; }
-  build() { const it = ITEM_ORDER.filter(k => S.bag[k] > 0).map(k => ({ t: IT[k].n, r: '×' + S.bag[k], v: k })); it.push({ t: 'CLOSE', v: null }); this.L = new List(it, { sel: this.L ? this.L.sel : 0 }); }
+  build() { const it = ITEM_ORDER.filter(k => S.bag[k] > 0).map(k => ({ t: IT[k].n, r: IT[k].use === 'toggle' ? (S.share ? 'ON' : 'OFF') : '×' + S.bag[k], v: k })); it.push({ t: 'CLOSE', v: null }); this.L = new List(it, { sel: this.L ? this.L.sel : 0 }); }
   close(v) { pop(this); this.res(v); }
   update() {
     if (this.busy) return;
@@ -255,6 +286,7 @@ class Bag {
     this.busy = true;
     try {
       const it = IT[k];
+      if (it.use === 'toggle') { S.share = !S.share; Snd.sfx(S.share ? 'ok' : 'back'); this.build(); return await say(S.share ? 'The Share Charm glows warmly. It is ON: the whole team will share XP.' : 'The Share Charm dims. It is OFF.'); }
       if (it.use === 'catch') {
         if (!this.o.battle) return await say("There's no wild wildling to invite right now!");
         if (!this.o.wild) return await say("You can't take another tamer's wildling!");
@@ -280,7 +312,7 @@ class Bag {
     this.L.draw(0, 22, W, 7);
     const cur = this.L.it[this.L.sel];
     box(0, H - 48, W, 48);
-    if (cur && cur.v) wrap(IT[cur.v].d, 20).slice(0, 3).forEach((l, i) => text(l, 8, H - 39 + i * 12)); else text('Close the bag.', 8, H - 39);
+    if (cur && cur.v) scrollText(this, wrap(IT[cur.v].d, 20), 8, H - 40, 3); else text('Close the bag.', 8, H - 39);
   }
 }
 
@@ -291,7 +323,13 @@ class Dex {
   row(d) { const n = DEX.length, r = this.sel + d * 5; if (r >= 0 && r < n) this.sel = r; else if (d > 0 && Math.floor(this.sel / 5) < Math.floor((n - 1) / 5)) this.sel = n - 1; else return; Snd.sfx('sel'); }
   update() {
     const tp = tapped(this), n = DEX.length;
-    if (this.detail) { if (P('a') || P('b') || tp !== undefined) { Snd.sfx('back'); this.detail = false; } if (N('left')) { this.sel = (this.sel + n - 1) % n; Snd.sfx('sel'); } if (N('right')) { this.sel = (this.sel + 1) % n; Snd.sfx('sel'); } return; }
+    if (this.detail) {
+      // flip through the pages you've actually filled in, never onto an unknown one
+      const flip = d => { for (let k = 1; k < n; k++) { const j = (this.sel + d * k + n * k) % n; if (S.seen[DEX[j]]) { this.sel = j; Snd.sfx('sel'); return; } } };
+      if (N('left') || tp === 'prev') flip(-1); else if (N('right') || tp === 'next') flip(1);
+      else if (P('a') || P('b') || tp !== undefined) { Snd.sfx('back'); this.detail = false; }
+      return;
+    }
     if (N('left')) { this.sel = (this.sel + n - 1) % n; Snd.sfx('sel'); }
     if (N('right')) { this.sel = (this.sel + 1) % n; Snd.sfx('sel'); }
     if (N('up') || tp === 'up') this.row(-1);
@@ -311,7 +349,7 @@ class Dex {
       if (Math.floor(i / 5) < this.top || Math.floor(i / 5) > this.top + 2) return;
       const x = 4 + (i % 5) * 34, y = 22 + (Math.floor(i / 5) - this.top) * 34, sel = i === this.sel;
       card(x, y, 32, 32, sel ? '#ffe7b0' : S.caught[sp] ? '#fffaf0' : '#d8d0c4');
-      if (S.seen[sp]) ctx.drawImage(monSprite(sp, 24, S.caught[sp] ? '' : 'sil'), x + 4, y + 4 + (sel && Math.floor(G.time * 4) % 2 ? -1 : 0));
+      if (S.seen[sp]) ctx.drawImage(monSprite(sp, 24), x + 4, y + 4 + (sel && Math.floor(G.time * 4) % 2 ? -1 : 0));
       else textC('?', x + 16, y + 12, '#9a90a8');
       if (S.caught[sp]) { ctx.fillStyle = '#e8693a'; ctx.fillRect(x + 25, y + 3, 4, 4); }
       hit(x, y, 32, 32, i);
@@ -330,13 +368,15 @@ class Dex {
     const sp = DEX[this.sel], s = SPECIES[sp], t = TYPES[s.t], c = S.caught[sp];
     box(0, 0, W, 72, '#fff3da');
     ctx.fillStyle = lerpHex(t[1], '#ffffff', 0.65); ctx.fillRect(8, 8, 56, 56);
-    ctx.drawImage(monSprite(sp, 48, c ? '' : 'sil'), 12, 12 + Math.round(Math.sin(G.time * 4)));
+    ctx.drawImage(monSprite(sp, 48), 12, 12 + Math.round(Math.sin(G.time * 4)));
     text('No.' + String(this.sel + 1).padStart(2, '0'), 72, 10, '#8a7a9a'); textR(c ? 'Caught' : 'Seen', 172, 10, c ? '#3f7a3a' : '#8a7a9a'); text(s.n, 72, 22);
     typeBadges(sp, 72, 34, 172);
     box(0, 72, W, 104);
-    const dl = c ? wrap(s.d, 20) : ['Catch one to learn', 'more about it.'], dg = dl.length > 6 ? 12 : 13;
-    dl.slice(0, 7).forEach((l, i) => text(l, 8, (dg === 12 ? 79 : 82) + i * dg));
-    text('◀▶'.replace('◀', '←').replace('▶', '→'), W - 28, 160, '#8f86a8');
+    const dl = c ? wrap(s.d, 20) : ['', 'You have only seen', 'this one so far.', '', 'Catch one to fill', 'in its page!'], dg = dl.length > 6 ? 12 : 13;
+    dl.slice(0, 7).forEach((l, i) => text(l, 8, (dg === 12 ? 79 : 82) + i * dg, c ? INK : '#8a7a9a'));
+    // page arrows (tap or ←/→)
+    card(W - 46, 158, 20, 14, '#efe2c6'); ctx.fillStyle = '#6a5f84'; for (let i = 0; i < 4; i++) ctx.fillRect(W - 39 + i, 165 - i, 1, 1 + i * 2); hit(W - 48, 154, 24, 22, 'prev');
+    card(W - 24, 158, 20, 14, '#efe2c6'); ctx.fillStyle = '#6a5f84'; for (let i = 0; i < 4; i++) ctx.fillRect(W - 11 - i, 165 - i, 1, 1 + i * 2); hit(W - 26, 154, 26, 22, 'next');
   }
 }
 
@@ -398,7 +438,7 @@ class Shop {
     this.L.draw(0, 22, W, 6);
     const cur = this.q ? this.qk : (this.L.it[this.L.sel] || {}).v;
     box(0, H - 48, W, 48);
-    if (cur) wrap(IT[cur].d, 20).slice(0, 3).forEach((l, i) => text(l, 8, H - 39 + i * 12));
+    if (cur) scrollText(this, wrap(IT[cur].d, 20), 8, H - 40, 3);
     if (this.q) {
       const it = IT[this.qk];
       box(40, 56, 136, 62, '#fff3da');
@@ -477,12 +517,12 @@ class EvoScene {
 async function evolve(m) {
   const from = m.sp, to = SPECIES[from].evo[1], sc = push(new EvoScene(from));
   Snd.stop(); await fade(0, 300);
-  await say(`What? ${SPECIES[from].n} is evolving!`);
+  await say(`What? ${m.nick || SPECIES[from].n} is evolving!`);
   sc.white = true;
   for (let i = 0; i < 16; i++) { sc.show = i % 2 ? to : from; Snd.sfx('xp'); await wait(Math.max(70, 420 - i * 24)); }
   sc.show = to; await tween(300, t => sc.glow = t); m.sp = to; calc(m); seen(to); caught(to); sc.white = false; await tween(500, t => sc.glow = 1 - t);
   await wait(Snd.jingle('evolve') * 0.4);
-  await say(`Congratulations! Your ${SPECIES[from].n} evolved into ${SPECIES[to].n}!`);
+  await say(`Congratulations! Your ${m.nick || SPECIES[from].n} evolved into ${SPECIES[to].n}!`);
   if (typeLabel(to) !== typeLabel(from)) await say(`${SPECIES[to].n} is now ${typeLabel(to)} type!`);
   for (const [l, id] of SPECIES[to].learn) if (l === m.lvl) await learnMove(m, id);
   await fade(1, 300); pop(sc);

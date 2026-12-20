@@ -54,7 +54,7 @@ Object.assign(SPECIES, {
   p.eye(9, 24, { w: 4.2, h: 5.4, iris: '#3a1a10' }); p.eye(16, 24, { w: 3.8, h: 5.4, iris: '#3a1a10', flip: true });
   p.mouth(9, 29.5, 'smile'); p.blush(5, 28); p.blush(19, 28);
     } },
-  colonarch: { n: 'Colonarch', t: 'swarm', b: [76, 92, 82, 74], cr: 60, xp: 155,
+  colonarch: { n: 'Colonarch', t: 'swarm', t2: 'ground', b: [76, 92, 82, 74], cr: 60, xp: 155,
     learn: [[1, 'bump'], [1, 'antspray'], [5, 'nip'], [9, 'dash'], [13, 'leafflick'], [17, 'swarmrush'], [20, 'howl'], [24, 'tunnel'], [32, 'hivestorm'], [40, 'groundswell']],
     d: 'A whole colony lives in the hill on its back. If it is threatened, hundreds of tiny ants pour out.',
     draw(p) {

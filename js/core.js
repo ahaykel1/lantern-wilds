@@ -113,19 +113,26 @@ const Snd = {
       try {
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
         this.ac = new AC(); this.out = this.ac.createGain(); this.out.gain.value = this.on ? 0.22 : 0; this.out.connect(this.ac.destination);
-        setInterval(() => this.tick(), 40);
+        if (!this.iv) this.iv = setInterval(() => this.tick(), 40);
         if (this.name) { const n = this.name; this.name = null; this.play(n); }
       } catch (e) { this.ac = null; return; }
     }
-    if (this.ac.state === 'suspended') this.ac.resume().catch(() => {});
+    // iPhones can pause the sound engine ('suspended' or 'interrupted', e.g. after a call or while muted); a tap wakes it
+    if (this.ac.state !== 'running' && this.ac.state !== 'closed') this.ac.resume().catch(() => {});
+    if (this.ac.state === 'closed') { this.ac = null; this.tracks = []; const n = this.name; this.name = null; this.unlock(); if (n && !this.name) this.play(n); }
+  },
+  setVol() {
+    if (!this.out) return; const g = this.out.gain, t = this.ac.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(this.on ? 0.22 : 0, t);
   },
   toggle() {
-    this.on = !this.on; if (this.out) this.out.gain.value = this.on ? 0.22 : 0;
+    this.on = !this.on; this.setVol();
+    if (this.on && this.ac) { this.ac.resume().catch(() => {}); for (const k of this.tracks) if (k.next < this.ac.currentTime) k.next = this.ac.currentTime + 0.05; }
     bS.setAttribute('aria-pressed', this.on); bS.textContent = this.on ? 'SOUND' : 'MUTED';
     try { localStorage.setItem('lanternwilds.sound', this.on ? '1' : '0'); } catch (e) {}
   },
   note(f, t, d, w = 'square', v = 0.1, slide, dest) {
-    if (!f) return;
+    if (!f || !this.on) return; // muted: nothing is made at all, so nothing piles up to play the moment sound comes back
     const o = this.ac.createOscillator(), g = this.ac.createGain();
     o.type = w; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
@@ -134,7 +141,7 @@ const Snd = {
     o.connect(g); g.connect(dest || this.out); o.start(t); o.stop(t + d + 0.03);
   },
   noise(t, d, v = 0.2, hp = 0) {
-    const ac = this.ac;
+    const ac = this.ac; if (!this.on) return;
     if (!this.nb) { const b = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; this.nb = b; }
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.nb;
     let node = s;
@@ -217,6 +224,10 @@ const Snd = {
       case 'ghost': for (let i = 0; i < 3; i++) T(520 - i * 60, i * 0.12, 0.3, 'sine', 0.12, 0.7); T(260, 0.05, 0.45, 'triangle', 0.08, 1.4); break;
       case 'ground': this.noise(t, 0.45, 0.4, 220); T(70, 0, 0.4, 'triangle', 0.35, 0.6); T(55, 0.12, 0.35, 'square', 0.05, 0.7); break;
       case 'dragon': this.noise(t, 0.4, 0.22, 700); T(140, 0, 0.45, 'sawtooth', 0.07, 2.4); T(210, 0.08, 0.4, 'square', 0.05, 2); break;
+      case 'heart': T(62, 0, 0.13, 'sine', 0.55, 0.55); T(54, 0.2, 0.16, 'sine', 0.45, 0.55); break;
+      case 'crack': this.noise(t, 0.06, 0.22, 2800); T(2600 + Math.random() * 900, 0, 0.04, 'square', 0.04, 0.5); break;
+      case 'scare': this.noise(t, 1.1, 0.6, 300); T(880, 0, 1.0, 'sawtooth', 0.16, 0.42); T(933, 0, 1.0, 'sawtooth', 0.16, 0.47); T(1318, 0, 0.9, 'square', 0.09, 0.38); T(92, 0, 1.2, 'sawtooth', 0.22, 0.5); T(1976, 0.03, 0.5, 'square', 0.06, 0.6); break;
+      case 'shatter': this.noise(t, 0.7, 0.4, 2400); for (let i = 0; i < 14; i++) T(irnd(1800, 5200), i * 0.03 + Math.random() * 0.03, 0.09, 'triangle', 0.09, 0.6); T(180, 0, 0.3, 'triangle', 0.25, 0.4); break;
     }
   }
 };

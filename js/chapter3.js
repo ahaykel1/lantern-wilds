@@ -76,24 +76,34 @@ Object.assign(SPECIES, {
       p.eye(12.5, 22, { w: 4.4, h: 5.4, iris: '#6a4ab0' });
       p.dot(4.5, 26, '#3a2a5a'); p.mouth(8, 30, 'open'); p.blush(16, 28, '#d8a8f0');
     } },
-  wraithound: { n: 'Wraithound', t: 'ghost', b: [74, 96, 62, 108], cr: 60, xp: 158,
-    learn: [[1, 'bump'], [1, 'spook'], [10, 'dash'], [15, 'wail'], [20, 'haunt'], [26, 'soulsip'], [32, 'howl'], [36, 'shadeburst']],
-    d: 'It runs ahead of the night itself. Where it howls, lanterns flicker blue for a moment, then burn brighter than before.',
+  wraithound: { n: 'Wraithound', t: 'ghost', t2: 'gust', b: [74, 96, 62, 108], cr: 60, xp: 158,
+    learn: [[1, 'bump'], [1, 'spook'], [10, 'dash'], [15, 'wail'], [20, 'haunt'], [26, 'soulsip'], [30, 'aircut'], [32, 'howl'], [36, 'shadeburst'], [42, 'skydive']],
+    d: 'A hound of mist that rides the night wind. Its back legs blow away like smoke, so it never leaves tracks, only a cold gust and a far-off howl.',
     draw(p) {
-      const B = '#5a4a92', Bd = '#45397a', M = '#a898e8', Gw = '#8af0e0';
-      p.f(K(38, 27, 46, 15, 3.4, 1), M); p.f(E(46, 13, 1.6, 2), M);
-      p.f(Pg([[15, 14], [19, 3], [23, 11], [28, 3], [30, 13], [36, 8], [35, 20], [27, 25], [18, 21]]), M, { k: 2.5 });
-      p.f(K(35, 35, 39, 44, 2.8, 1.4), Bd); p.f(K(30, 37, 31, 45, 2.6, 1.4), Bd);
-      p.f(E(29, 30, 12, 8, -0.2), B);
-      p.f(K(18, 34, 15, 45, 3, 2.4), B); p.f(K(24, 36, 23, 45, 2.8, 2.2), B);
-      p.f(E(13, 21, 8.5, 7, -0.1), B);
-      p.f(E(5.5, 24, 5.5, 3.6, 0.1), B);
-      p.f(Pg([[11, 17], [14, 6], [19, 15]]), B); p.f(Pg([[13, 15], [14, 9.5], [16.5, 14.5]]), Gw, { flat: true, line: false });
-      p.eye(10, 20, { w: 4, h: 4, iris: Gw, look: 'angry' });
-      p.dot(1.5, 23, '#1d1626'); p.mouth(5.5, 27, 'fang');
-      p.dot(30, 27, Gw); p.dot(35, 30, Gw); p.dot(26, 31, Gw);
+      // a hound made of evening mist and wind: ears and mane stream back in gusts, its hind legs blow away into wisps
+      const B = '#c4bcea', Bd = '#8a7fc0', Ms = '#fbf9ff', Wd = '#6fd8d0', Wl = '#b8f2ec', Gw = '#7af8ea';
+      p.f(chain([[35, 26], [41, 22], [45, 15], [43, 9], [38, 8], [36, 12], [39, 14]], 3.4, 1), Ms, { k: 2 });
+      p.f(chain([[43, 9], [38, 8], [36, 12], [39, 14]], 1.8, 0.8), Wd, { flat: true });
+      p.f(chain([[31, 32], [35, 37], [38, 41], [43, 42]], 2.6, 0.7), Bd);
+      p.f(K(16, 32, 15, 43, 2.4, 2), Bd); p.f(E(14.5, 43.8, 2.8, 1.5), Bd);
+      p.f(E(28, 27, 11.5, 6.8, -0.12), B);
+      p.f(U(E(19, 28.5, 6.5, 7.2, 0.25), Pg([[14, 30], [17, 37], [19, 33], [21, 37.5], [23, 32]])), Ms);
+      p.f(chain([[29, 31], [31, 37], [30, 42], [34, 45], [38, 44]], 3.2, 0.6), B);
+      p.f(K(21, 32, 22, 43, 2.7, 2.3), B); p.f(E(22.5, 44, 3.2, 1.7), B);
+      p.f(Pg([[14, 15], [26, 6.5], [31, 5.5], [22, 14.5]]), Bd, { k: 2 });
+      p.f(E(13.5, 20, 8.4, 7.2, -0.2), B);
+      p.f(K(9.5, 23, 2.2, 24.8, 3.5, 2.4), B);
+      p.f(Pg([[16, 17], [29, 10.5], [32, 10.5], [23, 17.5]]), B, { k: 2 });
+      p.f(Pg([[18, 16.5], [27, 11.8], [22, 16.8]]), Wl, { flat: true, line: false });
+      p.f(chain([[17, 15.5], [23, 12.5], [29, 14], [35, 12], [41, 6]], 1.7, 0.6), Wd, { k: 1.5 });
+      p.f(chain([[20, 21], [27, 19.5], [33, 21], [40, 17.5], [44, 18.5]], 1.5, 0.5), Wl, { k: 1.5 });
+      p.f(chain([[22, 24], [28, 23.5], [34, 25.5]], 1, 0.5), Wd, { flat: true });
+      p.eye(11.5, 19, { w: 5.2, h: 4.8, iris: Gw, look: 'angry', glow: '#e8fffc' });
+      p.dot(1.6, 23.5, '#1d1626'); p.mouth(6, 27, 'fang');
+      for (const [x, y] of [[8, 39], [12, 41], [27, 45], [40, 46]]) { p.dot(x, y, Wl); p.dot(x + 1.2, y, Wl); p.dot(x + 2.4, y - 0.4, Wd); }
+      p.dot(30, 24.5, Gw); p.dot(35, 27, Gw);
     } },
-  dimwick: { n: 'Dimwick', t: 'ghost', b: [50, 58, 52, 50], cr: 160, xp: 60, evo: [31, 'shadewick'],
+  dimwick: { n: 'Dimwick', t: 'ghost', t2: 'ember', b: [50, 58, 52, 50], cr: 160, xp: 60, evo: [31, 'shadewick'],
     learn: [[1, 'cinder'], [1, 'spook'], [6, 'glare'], [12, 'wail'], [18, 'soulsip'], [24, 'haunt'], [29, 'flamelash']],
     d: 'A lost candle flame that found a body. It nibbles the light from lanterns left out overnight, so keep yours close.',
     draw(p) {
@@ -108,7 +118,7 @@ Object.assign(SPECIES, {
       p.eye(19.5, 30, { w: 3.6, h: 4.4, iris: '#6a4ab0' }); p.eye(26.5, 30, { w: 3.6, h: 4.4, iris: '#6a4ab0' });
       p.mouth(23, 35.5, 'smile'); p.blush(16.5, 34, '#f0a0b8'); p.blush(29.5, 34, '#f0a0b8');
     } },
-  shadewick: { n: 'Shadewick', t: 'ghost', b: [80, 98, 78, 74], cr: 60, xp: 160,
+  shadewick: { n: 'Shadewick', t: 'ghost', t2: 'ember', b: [80, 98, 78, 74], cr: 60, xp: 160,
     learn: [[1, 'cinder'], [1, 'spook'], [12, 'wail'], [18, 'soulsip'], [24, 'haunt'], [29, 'flamelash'], [31, 'shadeburst'], [37, 'inferno']],
     d: 'Its three flames burn with stolen light. On moonless nights it wanders graveyards, guiding lost wildlings home.',
     draw(p) {
@@ -177,8 +187,8 @@ Object.assign(SPECIES, {
       p.eye(11, 33, { w: 3.6, h: 4, iris: '#5a3a24' });
       p.dot(4, 37.5, '#5a3a24'); p.mouth(8, 40.5, 'smile'); p.blush(15.5, 37);
     } },
-  armadune: { n: 'Armadune', t: 'ground', b: [80, 88, 118, 48], cr: 60, xp: 158,
-    learn: [[1, 'bump'], [1, 'shellup'], [6, 'sandtoss'], [11, 'mudshot'], [17, 'rocktoss'], [23, 'tunnel'], [28, 'stoneskin'], [30, 'groundswell'], [36, 'rockslam']],
+  armadune: { n: 'Armadune', t: 'ground', t2: 'iron', b: [80, 88, 118, 48], cr: 60, xp: 158,
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'sandtoss'], [11, 'mudshot'], [17, 'rocktoss'], [23, 'tunnel'], [28, 'stoneskin'], [30, 'groundswell'], [32, 'ironbash'], [36, 'rockslam']],
     d: 'Its shell is ridged like wind-blown dunes. When it curls up and rolls, it leaves canyons in its wake.',
     draw(p) {
       const Sh = '#c88a4a', Rd = '#f0c880', Sp = '#8a5a2a', Sk = '#e8c89a', Hn = '#f4ead8';
@@ -234,8 +244,8 @@ Object.assign(SPECIES, {
       p.eye(11, 12, { w: 3.6, h: 4, iris: '#e8a020', look: 'angry' });
       p.dot(2.5, 15, '#1d1626'); p.mouth(6, 18.5, 'fang');
     } },
-  lumidrake: { n: 'Lumidrake', t: 'dragon', b: [100, 134, 100, 98], cr: 5, xp: 270,
-    learn: [[1, 'scaleswipe'], [1, 'drakefang'], [26, 'drakedance'], [32, 'wyrmflame'], [38, 'skydive'], [44, 'starbreath']],
+  lumidrake: { n: 'Lumidrake', t: 'dragon', t2: 'astral', b: [100, 134, 100, 98], cr: 5, xp: 270,
+    learn: [[1, 'scaleswipe'], [1, 'drakefang'], [26, 'drakedance'], [32, 'wyrmflame'], [38, 'skydive'], [44, 'starbreath'], [48, 'nova']],
     d: 'Ancient songs say the first lantern was lit from its breath. When it spreads its wings, the night sky shows through them.',
     draw(p) {
       const B = '#3a46b8', Bd = '#262e86', Wm = '#6ad8d0', Bl = '#ffd27a', Hn = '#f4f0ff', Cr = '#fff4c0';
@@ -314,6 +324,11 @@ const TOWNS = [
 }
 innHeal = async function () {
   const inn = World.map.name || 'Hearth Inn', coach = fl('ch2');
+  if (fl('bram') && !S.bag.sharecharm) {
+    await say("KEEPER: Oh! You're {P}, aren't you? A parcel came for you from Warden Ivy in Hollowbrook.");
+    S.share = true; await give('sharecharm');
+    await say("It's a Share Charm! While it's ON, team members that sit out a battle still earn half the XP.|You can switch it ON or OFF from your bag.");
+  }
   const r = await ask(`KEEPER: Welcome to the ${inn}! ${coach ? 'Rest by the fire, or ride the Lantern Coach?' : 'Shall your wildlings rest by the fire?'}`, coach ? ['REST', 'TRAVEL', 'NO'] : ['YES', 'NO']);
   if (coach && r === 1) {
     const here = World.map.exit && World.map.exit.to, list = TOWNS.filter(t => t.ok() && t.id !== here);
@@ -396,7 +411,7 @@ Object.assign(MAPS, {
   dusk_house: houseOf('Candlemaker\'s House', 'duskhollow', 16, 7, [{ id: 'wick', look: 'elder', x: 7, y: 3, dir: 'left', talk: () => tutorWick() }]),
   dusk_hall: hallOf('duskhollow', 6, 7, '#7a5fb0', 'dusk', ['xxxxxxxxxxxx', 'xgxxxxxxxxgx', 'xxxxxxxxxxxx', 'xxxgxxxxgxxx', 'xxxxxxxxxxxx', 'xgxxxxxxxxgx', 'xxxxxxxxxxxx', 'xxxgxxxxgxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'], [
     { id: 'sable', look: 'medium', x: 4, y: 9, dir: 'right', tamer: { name: 'Medium Sable', team: [['mistpup', 29], ['dimwick', 30]], sight: 2, flag: 't_sable', intro: "SABLE: Shh... can you hear them? The spirits want a battle!", lose: "SABLE: The spirits have gone quiet.", after: "SABLE: The Keeper's Wraithound is as fast as a shadow. EMBER moves won't scare it." } },
-    { id: 'fen', look: 'medium', x: 8, y: 6, dir: 'left', tamer: { name: 'Mystic Fen', team: [['dimwick', 30], ['shadewick', 31]], sight: 2, flag: 't_fen', intro: "FEN: My candles never go out. Not even for you!", lose: "FEN: Snuffed!", after: "FEN: GHOST wildlings fear other GHOST moves. Spooky, huh?" } },
+    { id: 'fen', look: 'medium', x: 8, y: 6, dir: 'left', tamer: { name: 'Mystic Fen', team: [['dimwick', 30], ['shadewick', 31]], sight: 4, flag: 't_fen', intro: "FEN: My candles never go out. Not even for you!", lose: "FEN: Snuffed!", after: "FEN: GHOST wildlings fear other GHOST moves. Spooky, huh?" } },
     { id: 'morrow', look: 'morrow', x: 5, y: 2, dir: 'down', talk: () => talkMorrow() }]),
   dustway: {
     name: 'Dustway Canyon', music: 'canyon', border: '^', ground: ':', bg: 'canyon', rate: 0.12,
@@ -471,7 +486,7 @@ Object.assign(MAPS, {
   sand_house: houseOf('Oasis House', 'sandmere', 16, 7, [{ id: 'oldie', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("The old shrine at Veilmere was built to honor Veilux. It's said to fold the world like a sheet of paper.|If you ever meet it, they say you won't know if you're awake or dreaming. Brr.") }]),
   sand_hall: hallOf('sandmere', 6, 7, '#c69a52', 'canyon', ['xxxxxxxxxxxx', 'xqxxxxxxxxqx', 'xxxxxxxxxxxx', 'xxxqxxxxqxxx', 'xxxxxxxxxxxx', 'xqxxxxxxxxqx', 'xxxxxxxxxxxx', 'xxxqxxxxqxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'], [
     { id: 'rufus', look: 'miner', x: 4, y: 9, dir: 'right', tamer: { name: 'Digger Rufus', team: [['snoutle', 33], ['excavole', 34]], sight: 2, flag: 't_rufus', intro: "RUFUS: Dig in! This hall's floor is packed with sand from wall to wall!", lose: "RUFUS: Dug my own hole there.", after: "RUFUS: TIDE and LEAF moves turn our sand into mud. Don't tell the Keeper I said that." } },
-    { id: 'mae', look: 'ranger', x: 8, y: 6, dir: 'left', tamer: { name: 'Ranger Mae', team: [['sandillo', 33], ['armadune', 34]], sight: 2, flag: 't_mae', intro: "MAE: Hold it! The Keeper's busy. Battle me first!", lose: "MAE: Tough as a sandstorm, you are.", after: "MAE: The Keeper's Armadune has the hardest shell in the desert." } },
+    { id: 'mae', look: 'ranger', x: 8, y: 6, dir: 'left', tamer: { name: 'Ranger Mae', team: [['sandillo', 33], ['armadune', 34]], sight: 4, flag: 't_mae', intro: "MAE: Hold it! The Keeper's busy. Battle me first!", lose: "MAE: Tough as a sandstorm, you are.", after: "MAE: The Keeper's Armadune has the hardest shell in the desert." } },
     { id: 'ocher', look: 'ocher', x: 5, y: 2, dir: 'down', talk: () => talkOcher() }]),
   veilmere: {
     name: 'Veilmere Shrine', music: 'gloam', border: '~', ground: ':', bg: 'shrine', dark: () => fl('dream_solved') ? 0.4 : 0.6, darkCol: '#0c0626', lightR: 52,
@@ -511,7 +526,7 @@ const DREAMY = { wave: 1.2, tint: 'rgba(120,60,190,.14)', music: 'dream' };
       { x: 9, y: 17, to: 'dreamhollow', tx: 9, ty: 1, dir: 'down' }, { x: 10, y: 17, to: 'dreamhollow', tx: 10, ty: 1, dir: 'down' }],
     signs: { '3,15': "WARDEN IVY'S LODGE|Wildling research and ca... The rest of the sign has been scratched away." },
     use: Object.assign(pond, { '11,3': () => seamSign(), '5,14': () => seamDoor() }),
-    enter: () => dreamEnter(), draw: (c, cx, cy) => drawSeams(c, cx, cy), hud: () => seamHud(),
+    enter: () => dreamEnter(), draw: (c, cx, cy) => drawSeams(c, cx, cy), over: (c, cx, cy) => drawMirrorFx(c, cx, cy), hud: () => seamHud(),
     npcs: [
       { id: 'tobin', look: 'kid', x: 8, y: 2, dir: 'right', talk: async () => say("TOBIN: Leave? Why would anyone leave Hollowbrook?|Nobody ever leaves. Nobody ever leaves. Nobody ever leaves.") },
       { id: 'rose', look: 'girl', x: 4, y: 2, dir: 'down', wander: true, talk: async () => say("ROSE: Warden Ivy? Who's that? There's no warden in Hollowbrook, silly.|...Why are you looking at me like that?") },
@@ -557,8 +572,165 @@ async function seamDouble() {
   if (fl('seam_double')) return;
   const d = npc('doppel');
   await say("???: ...Oh. Hi there.|I'm {P}. I live here. I've always lived here.|Wait. If I'm {P}... then who are you?");
-  await seam('double', 'The other {P} stares at you without blinking.');
-  if (d) { Snd.sfx('ghost'); await tween(500, t => d.alpha = 1 - t); hide('doppel'); await say('...and then it ripples like a reflection in water, and is gone.'); }
+  if (d) await reflectionBreaks(d);
+  await seam('double', 'Where the other {P} stood, the air itself is cracked, like a broken mirror.');
+}
+
+/* ---------- the reflection breaks: cracks, bleeding eyes, and a face at the glass ---------- */
+// a seeded crack pattern: jagged lines spreading out from one point, with a few side branches
+function crackLines(seed, cx, cy, n, len) {
+  let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, out = [];
+  for (let i = 0; i < n; i++) {
+    let a = (i / n) * Math.PI * 2 + rnd() * 0.7, x = cx, y = cy; const pts = [[x, y]], L = len * (0.55 + rnd() * 0.6), st = 4 + Math.floor(rnd() * 3);
+    for (let k = 0; k < st; k++) { a += (rnd() - 0.5) * 0.9; x += Math.cos(a) * L / st; y += Math.sin(a) * L / st; pts.push([x, y]); }
+    out.push(pts);
+    if (rnd() < 0.65) { const [bx, by] = pts[2], ba = a + (rnd() < 0.5 ? -1 : 1) * (0.7 + rnd() * 0.5); out.push([[bx, by], [bx + Math.cos(ba) * L * 0.22, by + Math.sin(ba) * L * 0.22], [bx + Math.cos(ba + 0.4) * L * 0.4, by + Math.sin(ba + 0.4) * L * 0.4]]); }
+  }
+  return out;
+}
+// draws the first fraction t of every crack as a bright line with a dark edge
+function drawCracks(c, lines, t, ox = 0, oy = 0, col = '#f2f6ff', dark = 'rgba(16,8,32,.75)') {
+  for (const pts of lines) {
+    const segs = pts.length - 1, upto = t * segs;
+    for (let i = 0; i < segs && i < upto; i++) {
+      const f = Math.min(1, upto - i), [x0, y0] = pts[i], [x1, y1] = pts[i + 1], x2 = x0 + (x1 - x0) * f, y2 = y0 + (y1 - y0) * f, n = Math.max(1, Math.ceil(Math.hypot(x2 - x0, y2 - y0)));
+      for (let k = 0; k <= n; k++) { const x = Math.round(ox + x0 + (x2 - x0) * k / n), y = Math.round(oy + y0 + (y2 - y0) * k / n); c.fillStyle = dark; c.fillRect(x + 1, y + 1, 1, 1); c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+    }
+  }
+}
+// where the eyes are on a character frame (so blood can come from them)
+function eyePixels(look, dir) {
+  const img = charImg(look, dir, 0), d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data, pal = lookPal(look), out = [];
+  const is = (x, y, hex) => { const [r, g, b] = hx(hex), i = (y * img.width + x) * 4; return d[i + 3] > 200 && Math.abs(d[i] - r) < 6 && Math.abs(d[i + 1] - g) < 6 && Math.abs(d[i + 2] - b) < 6; };
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (is(x, y, pal.e)) out.push([x, y]);
+  // the whites of the eyes go red too
+  const rows = new Set(out.map(p => p[1])), cols = out.map(p => p[0]);
+  for (const y of rows) for (let x = Math.min(...cols) - 2; x <= Math.max(...cols) + 2; x++) if (x >= 0 && x < img.width && is(x, y, pal.w)) out.push([x, y, 1]);
+  return out;
+}
+// the world overlay while the reflection cracks: drawn on top of the doppelganger
+function drawMirrorFx(c, cx, cy) {
+  const f = World.mirrorFx; if (!f || !f.e || f.e.hidden) return;
+  const r = rpos(f.e), X = Math.round(r[0] - cx) + (f.jit ? irnd(-1, 1) : 0), Y = Math.round(r[1] - cy) + 14 - CH_H + Math.round(r[2]);
+  if (f.blood > 0) {
+    if (!f.eyes || f.eyesDir !== f.e.dir) { f.eyes = eyePixels(f.e.look, f.e.dir); f.eyesDir = f.e.dir; }
+    for (const [ex, ey, white] of f.eyes) {
+      c.fillStyle = white ? '#c8142c' : '#ff3048'; c.fillRect(X + ex, Y + ey, 1, 1);
+      if (white) continue;
+      const len = Math.round(f.blood * (5 + ((ex * 7 + ey) % 4)));
+      c.fillStyle = '#9a0a1e'; c.fillRect(X + ex, Y + ey + 1, 1, len);
+      if (len > 2) { c.fillStyle = '#d81830'; c.fillRect(X + ex, Y + ey + len, 1, 1); }
+    }
+  }
+  if (f.crack > 0) drawCracks(c, f.lines, f.crack, X, Y, 'rgba(240,246,255,.85)');
+}
+// a face, up close: your own, pale, cracked like glass, with bleeding eyes and a grin that's far too wide
+function scareFace() {
+  const c = mk(88, 88), x = c.getContext('2d'), m = myLook(), sk = SKINS[m.s] || SKINS[0], hr = HAIRS[m.h] || HAIRS[0];
+  const skin = lerpHex(sk[0], '#c4ccd8', 0.42), skinD = lerpHex(sk[1], '#7a8296', 0.45), skinDD = shadeHex(skinD, -0.35);
+  const P = (px, py, col) => { x.fillStyle = col; x.fillRect(px, py, 1, 1); };
+  x.fillStyle = '#000'; x.fillRect(0, 0, 88, 88);
+  for (let py = 0; py < 88; py++) for (let px = 0; px < 88; px++) {
+    const hx2 = ((px - 44) / 31) ** 2 + ((py - 50) / 37) ** 2;
+    if (hx2 <= 1) P(px, py, hx2 > 0.8 ? skinDD : hx2 > 0.55 || px > 58 ? skinD : skin);
+    const hair = ((px - 44) / 34) ** 2 + ((py - 44) / 38) ** 2 <= 1 && py < 27 + ((px * 7) % 5) + (px % 9 < 3 ? 5 : 0) + (Math.abs(px - 44) > 22 ? 16 : 0);
+    if (hair) P(px, py, (px + py * 2) % 11 === 0 ? shadeHex(hr[1], 0.3) : py < 16 || Math.abs(px - 44) > 24 ? hr[2] : hr[1]);
+  }
+  // sunken sockets and bloodshot eyes, staring straight at you
+  for (const ex of [30, 58]) {
+    for (let py = -8; py <= 8; py++) for (let px = -11; px <= 11; px++) {
+      const sock = (px / 11) ** 2 + (py / 8) ** 2, eye = (px / 8) ** 2 + (py / 5) ** 2;
+      if (sock <= 1) P(ex + px, 48 + py, sock > 0.7 ? skinDD : '#2a1420');
+      if (eye <= 1) P(ex + px, 48 + py, (px * 3 + py * 5 + 99) % 7 === 0 ? '#5a0610' : eye > 0.6 ? '#7a0a18' : '#c0142a');
+    }
+    for (let py = -3; py <= 3; py++) for (let px = -3; px <= 3; px++) if (px * px + py * py <= 9) P(ex + px, 48 + py, px * px + py * py <= 2 ? '#000' : '#ff4054');
+    P(ex - 1, 46, '#ffd0d8');
+  }
+  // nose
+  P(41, 60, skinDD); P(42, 61, '#2a1420'); P(46, 61, '#2a1420'); P(47, 60, skinDD);
+  // the grin: corners pulled up to the cheeks, rows of sharp teeth
+  for (let px = 16; px <= 72; px++) {
+    const k = ((px - 44) / 28) ** 2, up = Math.round(71 - 11 * k), lo = Math.round(up + 1 + 8 * (1 - k));
+    for (let py = up; py <= lo; py++) P(px, py, '#1a0610');
+    const tw = (px - 16) % 4, th = [3, 2, 1, 0][tw];
+    for (let py = 0; py < th && up + py < lo; py++) P(px, up + py, '#efe6cc');
+    for (let py = 0; py < [0, 1, 2, 1][tw] && lo - py > up + 2; py++) P(px, lo - py, '#d8cca8');
+    P(px, up - 1, skinDD);
+  }
+  // the mirror it's trapped in has cracked
+  drawCracks(x, crackLines(9013, 52, 30, 8, 64), 1, 0, 0, '#e8f2ff', 'rgba(0,0,0,.7)');
+  const big = mk(W, H), b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(c, 0, 0, W, H);
+  return big;
+}
+// a full-screen pane of glass that breaks apart and falls away
+class Shards {
+  constructor(img, o = {}) {
+    this.img = img; this.o = o; this.t0 = G.time; this.tri = [];
+    const n = 6, pt = [];
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const e = i === 0 || j === 0 || i === n || j === n; pt.push([i * W / n + (e ? 0 : (Math.random() - 0.5) * 18), j * H / n + (e ? 0 : (Math.random() - 0.5) * 18)]); }
+    const P = (i, j) => pt[j * (n + 1) + i];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (const t of (i + j) % 2 ? [[P(i, j), P(i + 1, j), P(i, j + 1)], [P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]] : [[P(i, j), P(i + 1, j), P(i + 1, j + 1)], [P(i, j), P(i + 1, j + 1), P(i, j + 1)]]) {
+      const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3, dx = cx - W / 2, dy = cy - H / 2, dl = Math.hypot(dx, dy) || 1, sp = 40 + Math.random() * 90;
+      this.tri.push({ t, cx, cy, vx: dx / dl * sp, vy: dy / dl * sp - 60 - Math.random() * 60, va: (Math.random() - 0.5) * 7, delay: Math.random() * 0.08 + dl / 900 });
+    }
+  }
+  get opaque() { return true; }
+  draw() {
+    const T = G.time - this.t0;
+    ctx.fillStyle = this.o.bg || '#000'; ctx.fillRect(0, 0, W, H);
+    for (const s of this.tri) {
+      const t = Math.max(0, T - s.delay), dx = s.vx * t, dy = s.vy * t + 330 * t * t, a = s.va * t;
+      ctx.save(); ctx.translate(s.cx + dx, s.cy + dy); ctx.rotate(a); ctx.translate(-s.cx, -s.cy);
+      ctx.beginPath(); ctx.moveTo(...s.t[0]); ctx.lineTo(...s.t[1]); ctx.lineTo(...s.t[2]); ctx.closePath();
+      ctx.save(); ctx.clip(); ctx.drawImage(this.img, 0, 0); ctx.restore();
+      if (t > 0) { ctx.strokeStyle = 'rgba(235,245,255,.75)'; ctx.lineWidth = 1; ctx.stroke(); }
+      ctx.restore();
+    }
+    const fl2 = 1 - T / 0.3; if (fl2 > 0) { ctx.globalAlpha = fl2; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  }
+}
+// the face at the glass
+class ScareFace {
+  constructor() { this.face = scareFace(); this.t0 = G.time; this.frame = mk(W, H); }
+  get opaque() { return true; }
+  draw() {
+    const T = G.time - this.t0, f = this.frame.getContext('2d');
+    f.imageSmoothingEnabled = false; f.fillStyle = '#000'; f.fillRect(0, 0, W, H);
+    const sc = T < 0.08 ? lerp(1.9, 1.02, T / 0.08) : 1.02 + Math.sin(T * 38) * 0.012, sh = Math.max(1, 8 * (1 - T / 0.45));
+    const w = W * sc, ox = (W - w) / 2 + (Math.random() - 0.5) * sh * 2, oy = (H - w) / 2 + (Math.random() - 0.5) * sh * 2;
+    f.drawImage(this.face, Math.round(ox), Math.round(oy), Math.round(w), Math.round(w));
+    // the tears of blood keep running
+    const len = Math.min(1, T / 0.9);
+    for (const [ex, d] of [[22, 0], [26, 1], [30, 2], [34, 0], [52, 1], [56, 2], [60, 0], [64, 1]]) {
+      const L = Math.round(len * (22 + d * 9)), X = ox + ex * 2 * sc, Y = oy + 108 * sc;
+      f.fillStyle = '#7a0614'; f.fillRect(Math.round(X), Math.round(Y), 2, L * 2); f.fillStyle = '#d4142c'; f.fillRect(Math.round(X), Math.round(Y), 1, L * 2);
+      if (L > 4) { f.fillStyle = '#a00a1c'; f.fillRect(Math.round(X) - 1, Math.round(Y) + L * 2, 4, 3); }
+    }
+    // a red pulse at the edges
+    const v = f.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 125); v.addColorStop(0, 'rgba(120,0,10,0)'); v.addColorStop(1, `rgba(120,0,10,${0.55 + Math.sin(T * 20) * 0.2})`); f.fillStyle = v; f.fillRect(0, 0, W, H);
+    ctx.drawImage(this.frame, 0, 0);
+    if (T < 0.05) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); } else if (T < 0.1) { ctx.fillStyle = 'rgba(255,0,30,.45)'; ctx.fillRect(0, 0, W, H); }
+  }
+}
+async function reflectionBreaks(d) {
+  Snd.stop(); faceTo(d, World.p);
+  const f = World.mirrorFx = { e: d, crack: 0, blood: 0, lines: crackLines(4127, 7, 4, 4, 8) };
+  await wait(600);
+  await say('The other {P} stops blinking.|Its smile stays exactly where it is.');
+  for (let i = 0; i < 4; i++) { Snd.sfx('crack'); await tween(260, t => f.crack = (i + t) / 4); await wait(160); }
+  await say('A crack runs down its face... like a mirror, splitting.');
+  Snd.sfx('heart'); await tween(1300, t => f.blood = t); Snd.sfx('heart');
+  await say('Something red wells up in its eyes. It runs down its cheeks in thin, dark lines.');
+  f.jit = true; Snd.sfx('heart'); await wait(700); Snd.sfx('heart'); await wait(500);
+  await say("???: You shouldn't have looked.");
+  await fade(1, 140); hide('doppel'); World.mirrorFx = null;
+  await wait(900);
+  const sc = push(new ScareFace()); G.fade.a = 0; Snd.sfx('scare');
+  await wait(1050);
+  Snd.sfx('shatter'); const sh = push(new Shards(sc.frame)); pop(sc);
+  await wait(1500); G.fade.a = 1; pop(sh);
+  await wait(600); await fade(0, 900);
+  Snd.play('dream');
 }
 async function dreamEnter() {
   const p = World.p;
@@ -586,8 +758,15 @@ async function tryWake() {
   }
   await say('You lie down and close your eyes. This time, you remember everything.|The shrine. Veilux. Juno. Your team. None of this is real!');
   Snd.stop(); Snd.sfx('ghost');
-  await tween(1100, t => World.wave = 1.2 + t * 10);
-  await fade(1, 500, '#ffffff'); World.wave = null;
+  await tween(1100, t => World.wave = 1.2 + t * 10); World.wave = null;
+  // the whole dream cracks like a pane of glass...
+  const lines = crackLines(7331, 92, 80, 11, 150); let ck = 0; G.post = c => drawCracks(c, lines, ck);
+  for (let i = 0; i < 5; i++) { Snd.sfx('crack'); await tween(220, t => ck = (i + t) / 5); await wait(120); }
+  await wait(350);
+  // ...and falls apart
+  const snap = mk(W, H); snap.getContext('2d').drawImage(buf, 0, 0); G.post = null;
+  Snd.sfx('shatter'); const sh = push(new Shards(snap, { bg: '#ffffff' }));
+  await wait(1400); G.fade.c = '#ffffff'; G.fade.a = 1; pop(sh);
   await say('The dream shatters like a mirror!');
   setf('dream_solved');
   World.load('veilmere', 7, 6, 'up');

@@ -47,8 +47,8 @@ Object.assign(SPECIES, {
       p.mouth(22, 32, 'w'); p.blush(15.5, 31, Bl); p.blush(28.5, 31, Bl);
       p.dot(7, 10, Yl); p.dot(38, 33, T1); p.dot(10, 40, T2);
     } },
-  astrelle: { n: 'Astrelle', t: 'astral', b: [80, 100, 78, 112], cr: 45, xp: 172,
-    learn: [[1, 'stardust'], [1, 'tailwag'], [16, 'dazzle'], [24, 'comettail'], [33, 'gravity'], [40, 'foldstep'], [44, 'nova'], [50, 'skydive']],
+  astrelle: { n: 'Astrelle', t: 'astral', t2: 'gust', b: [80, 100, 78, 112], cr: 45, xp: 172,
+    learn: [[1, 'stardust'], [1, 'tailwag'], [16, 'dazzle'], [24, 'comettail'], [33, 'gravity'], [40, 'foldstep'], [44, 'nova'], [46, 'gale'], [50, 'skydive']],
     d: 'It glides over mountaintops on clear nights. The stars on its body move into new constellations every season.',
     draw(p) {
       const N = '#2e2f7a', Nd = '#23245e', Nl = '#4a4ab0', R1 = '#9fd8ff', R2 = '#e0a8ff', S = '#fff3c0', G = '#ffd27a';
@@ -89,8 +89,8 @@ Object.assign(SPECIES, {
       p.mouth(4.5, 35, 'smile'); p.blush(11, 35, '#f0b0a0');
       p.f(K(20, 41, 18, 43.5, 2.6, 2.2), Sk); p.f(K(30, 41, 31, 43.5, 2.6, 2.2), Sk);
     } },
-  solistoise: { n: 'Solistoise', t: 'stone', b: [104, 92, 128, 32], cr: 45, xp: 176,
-    learn: [[1, 'bump'], [1, 'shellup'], [22, 'rockslam'], [30, 'stoneskin'], [37, 'dialslam'], [42, 'scorch'], [48, 'quake']],
+  solistoise: { n: 'Solistoise', t: 'stone', t2: 'astral', b: [104, 92, 128, 32], cr: 45, xp: 176,
+    learn: [[1, 'bump'], [1, 'shellup'], [22, 'rockslam'], [30, 'stoneskin'], [37, 'dialslam'], [42, 'scorch'], [45, 'comettail'], [48, 'quake'], [52, 'nova']],
     d: 'An ancient tortoise with a sundial plaza on its back. Towns were once built around it, and it never noticed.',
     draw(p) {
       const Sh = '#b89e70', Shd = '#9a8258', Df2 = '#efe2c0', Br = '#c8902e', Sk = '#7a9a68', Ms = '#5f8a4a', Mk = '#7a6448', Sun = '#ffcf5a';
@@ -109,8 +109,8 @@ Object.assign(SPECIES, {
       p.mouth(2.5, 32, 'flat');
       p.dot(17, 22, Ms, 1); p.dot(38, 21, Ms, 1);
     } },
-  basklet: { n: 'Basklet', t: 'ember', b: [52, 64, 50, 66], cr: 160, xp: 62, evo: [40, 'solarisk'],
-    learn: [[1, 'swipe'], [1, 'glare'], [6, 'cinder'], [12, 'dash'], [19, 'bask'], [26, 'flamelash'], [34, 'scorch']],
+  basklet: { n: 'Basklet', t: 'ember', t2: 'ground', b: [52, 64, 50, 66], cr: 160, xp: 62, evo: [40, 'solarisk'],
+    learn: [[1, 'swipe'], [1, 'glare'], [6, 'cinder'], [12, 'dash'], [16, 'mudshot'], [19, 'bask'], [26, 'flamelash'], [34, 'scorch']],
     d: 'It naps on hot rocks until its frill glows like an ember. Touch it at noon and you will need a new glove.',
     draw(p) {
       const O = '#e8964a', Od = '#c86a30', Bl = '#fbe0b0', Fr = '#ff7a3a', Fy = '#ffd06a';
@@ -126,8 +126,8 @@ Object.assign(SPECIES, {
       p.mouth(4, 33, 'smile'); p.blush(11, 33, '#ff9a8a');
       p.f(K(13, 40, 11, 44, 2.2, 1.8), O);
     } },
-  solarisk: { n: 'Solarisk', t: 'ember', b: [82, 112, 76, 100], cr: 45, xp: 174,
-    learn: [[1, 'swipe'], [1, 'glare'], [19, 'bask'], [26, 'flamelash'], [34, 'scorch'], [40, 'inferno'], [47, 'sunflare']],
+  solarisk: { n: 'Solarisk', t: 'ember', t2: 'ground', b: [82, 112, 76, 100], cr: 45, xp: 174,
+    learn: [[1, 'swipe'], [1, 'glare'], [16, 'mudshot'], [19, 'bask'], [26, 'flamelash'], [30, 'tunnel'], [34, 'scorch'], [40, 'inferno'], [47, 'sunflare']],
     d: 'When it flares its frill, the whole desert seems to have two suns. It hunts at noon, when its prey can only squint.',
     draw(p) {
       const O = '#d8582a', Od = '#a83a1e', Bl = '#ffd8a0', F1 = '#ffd04a', F2 = '#ff8a2a', Fc = '#fff2b0';
@@ -483,32 +483,49 @@ function ruinDoor(c, M, X, Y, tx, ty) {
   M.rows[14] = M.rows[14].slice(0, 21) + 'S' + M.rows[14].slice(22);
   M.npcs.push({ id: 'sg3', look: 'guard', x: 22, y: 15, dir: 'left', cond: () => !fl('ch3'), talk: async () => say("GUARD: The Glassdune Road is closed while that light burns over the shrine. Keeper Ocher's orders.") });
   const C = MAPS.coppervale; C.rows[7] = C.rows[7].slice(0, 33) + '===';
-  C.warps.push({ x: 35, y: 7, to: 'starfall', tx: 1, ty: 12, dir: 'right' });
+  C.warps.push({ x: 35, y: 7, to: 'starfall', tx: 1, ty: 26, dir: 'right' });
   C.npcs.push({ id: 'cg9', look: 'guard', x: 34, y: 7, dir: 'left', cond: () => !fl('aeonyx_taken'), talk: async () => say(fl('ch3') ? "GUARD: The Starfall Ridge road? Rockslides, kid. We're still digging it out.|Come back in a few days." : "GUARD: The ridge road is closed. Rockslides all the way up to Starwatch.") });
 }
 const ch4g = 'Gloam Snuffer';
 Object.assign(MAPS, {
   glassdune: {
-    name: 'Glassdune Road', music: 'canyon', border: 'Y', ground: ':', bg: 'glass', rate: 0.12,
+    name: 'Glassdune Road', music: 'canyon', border: 'Y', ground: ':', bg: 'glass', rate: 0.12, desert: true,
     enc: [['basklet', 22, 37, 39], ['dialtle', 22, 37, 39], ['sandillo', 16, 38, 40], ['snoutle', 14, 38, 40], ['excavole', 10, 39, 41], ['armadune', 8, 39, 41], ['solarisk', 4, 40, 41], ['solistoise', 4, 40, 41]],
-    rows: paint(30, 18, ':', [
-      ['Y', 0, 0, 30, 1], ['Y', 0, 17, 30, 1], ['Y', 0, 0, 1, 18], ['Y', 29, 0, 1, 18],
-      ['^', 2, 2, 4, 3], ['^', 11, 2, 4, 2], ['^', 21, 1, 5, 3], ['^', 19, 11, 4, 3], ['^', 4, 6, 3, 2], ['^', 26, 8, 2, 2],
-      ['"', 1, 9, 5, 3], ['"', 10, 10, 5, 3], ['"', 17, 2, 3, 3], ['"', 23, 7, 3, 2], ['"', 12, 14, 6, 2], ['"', 24, 12, 4, 4], ['"', 6, 3, 3, 2],
-      ['=', 0, 13, 9, 1], ['=', 8, 9, 1, 5], ['=', 8, 9, 9, 1], ['=', 16, 6, 1, 4], ['=', 16, 6, 14, 1],
-      ['K', 10, 5], ['K', 13, 7], ['K', 3, 15], ['K', 18, 15], ['K', 24, 10], ['K', 27, 3], ['K', 20, 8], ['K', 6, 11], ['K', 15, 12], ['K', 1, 5],
-      ['Y', 7, 15], ['Y', 15, 4], ['Y', 21, 15], ['Y', 9, 7], ['Y', 28, 13],
-      ['o', 5, 14], ['o', 18, 1], ['o', 26, 5], ['o', 12, 16], ['S', 3, 12], ['Y', 0, 0, 1, 13], ['Y', 0, 14, 1, 4], ['Y', 29, 0, 1, 6], ['Y', 29, 7, 1, 11]]),
-    warps: [{ x: 0, y: 13, to: 'sandmere', tx: 22, ty: 15, dir: 'left' }, { x: 29, y: 6, to: 'hourwell', tx: 1, ty: 10, dir: 'right' }],
-    signs: { '3,12': 'GLASSDUNE ROAD|East: Hourwell|"Where the stars fell, the sand turned to glass."' },
-    items: [{ x: 1, y: 1, item: 'starlantern', n: 3, flag: 'i_gd1' }, { x: 28, y: 16, item: 'grandtonic', n: 1, flag: 'i_gd2' }, { x: 14, y: 1, item: 'leaf', n: 2, flag: 'i_gd3' }, { x: 26, y: 1, item: 'bigtonic', n: 2, flag: 'i_gd4' }],
+    rows: [
+      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY',
+      'Y:rrrrrrYrrrrrddddd::"":K:rrrrrrrr::ddddd::::Y',
+      'Y:^^^rrrrrrrrrddddd::"":::rrrrrerr::ddddd::::Y',
+      'Y:^^^rrrrprrrrddddd:K""ddddrrorr""":ddddd::p:Y',
+      'Y:rrrerrrrrYrrddddd::::ddddrrrrr""":dddYd::::Y',
+      'Y:rrrrrrrrrrrrdddddp:::dddd:::::q::::::::::S:Y',
+      'Y::K::ddddddd:ddddd::::dddd:==================',
+      'Y::p::ddddddd=========:::q::=::::::::::::::::Y',
+      'Y:::::ddddddd=::""":r=rrrrqr=rdddd:::::::^^^:Y',
+      'Y:"""":::::::=:K""Y:r=rr"""r=rdddd:::::::^^^:Y',
+      'Y:"""":=======::""":r=rr"""r=rdddd:::::e:^^^:Y',
+      'Y:"""":=::"""::::::er=rrrrrr=rdddd:::::::::::Y',
+      'Y:S:Y::=::""":::::::r========r::::::::::::K:YY',
+      '========::o::::ddddddSrrrrrrrr:::rr""""rrrrr:Y',
+      'Y:::::::::::e::ddddddrJrrrrKrrY::rr""""rdddddY',
+      'Yddddddd:::::Y:ddddddrr~~~r^^^:::rrrrrrrdddddY',
+      'Yddddddd:ddddd:dddddd::~~~:^^^:::rprrrrrdddddY',
+      'Yddddddd:ddddd:dddddd:::::J^^^:K:rrrrrordddddY',
+      'Yddddddd:ddddd:dddddd:::::::::::::::::::dddddY',
+      'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY'],
+    warps: [{ x: 0, y: 13, to: 'sandmere', tx: 22, ty: 15, dir: 'left' }, { x: 45, y: 6, to: 'hourwell', tx: 1, ty: 10, dir: 'right' }],
+    signs: { '2,12': 'GLASSDUNE ROAD|East: Hourwell. Carry water, and keep to the trail!|"Where the stars fell, the sand turned to glass."', '21,13': 'WATERHOLE|The only fresh water between Sandmere and Hourwell. Rest a while in the shade.', '43,5': 'HOURWELL, just ahead!|Town of the Great Sundial.' },
+    items: [{ x: 1, y: 1, item: 'starlantern', n: 3, flag: 'i_gd1' }, { x: 39, y: 18, item: 'grandtonic', n: 1, flag: 'i_gd2' }, { x: 19, y: 1, item: 'leaf', n: 2, flag: 'i_gd3' }, { x: 44, y: 1, item: 'bigtonic', n: 2, flag: 'i_gd4' }],
+    hud: () => desertAir(MAPS.glassdune, Math.max(0, 1 - Math.abs(World.p.x - 34) / 6) * 0.85),
+    over: (c, cx, cy) => mirage(c, cx, cy, 36, 10.5),
     npcs: [
-      { id: 'kesh', look: 'nomad', x: 12, y: 8, dir: 'down', tamer: { name: 'Nomad Kesh', team: [['basklet', 38], ['sandillo', 38], ['dialtle', 39]], sight: 1, flag: 't_kesh', intro: "KESH: The dunes sing at night, did you know? Let's make some noise of our own!", lose: "KESH: The dunes will sing about this one.", after: "KESH: Basklets sunbathe on the glass all day. Hit them with TIDE and they sizzle right out." } },
-      { id: 'pia', look: 'digger', x: 5, y: 12, dir: 'down', tamer: { name: 'Digger Pia', team: [['snoutle', 38], ['excavole', 39]], sight: 1, flag: 't_pia', intro: "PIA: I'm digging for star-glass! Found you instead. Battle!", lose: "PIA: Back to digging...", after: "PIA: The glass out here formed when a star fell, ages ago. Or that's what the Hourwell folks say." } },
-      { id: 'gdg', look: 'grunt', x: 17, y: 8, dir: 'left', cond: () => !fl('t_gdg'), tamer: { name: ch4g, team: [['shadewick', 39], ['excavole', 39], ['kilnhorn', 40]], sight: 3, flag: 't_gdg', music: 'gloam', reward: 1300, intro: "GRUNT: Hey! Admin Quill said no tourists on the road to Hourwell!", lose: "GRUNT: Quill's gonna lecture me for an HOUR...", then: async () => { await say("GRUNT: You'll never stop him anyway. He's going to read the dials in the old ruins and wake the Keeper of Hours!"); hide('gdg'); } } },
-      { id: 'tove', look: 'ranger', x: 25, y: 14, dir: 'left', tamer: { name: 'Ranger Tove', team: [['armadune', 39], ['solarisk', 40]], sight: 3, flag: 't_tove', intro: "TOVE: The sun's high and so is my spirit. Let's go!", lose: "TOVE: Sunstroke. Had to be.", after: "TOVE: Hourwell's Keeper Sunniva battles with the heat of high noon. Bring TIDE or GROUND." } },
-      { id: 'juno', look: 'juno', x: 24, y: 6, dir: 'left', cond: () => fl('ch3') && !fl('rival6'), talk: () => rivalSix(true) }],
-    triggers: range(2, 16).map(y => ({ x: 21, y, run: () => rivalSix() }))
+      { id: 'kesh', look: 'nomad', x: 10, y: 11, dir: 'up', tamer: { name: 'Nomad Kesh', team: [['basklet', 38], ['sandillo', 38], ['dialtle', 39]], sight: 1, flag: 't_kesh', intro: "KESH: The dunes sing at night, did you know? Let's make some noise of our own!", lose: "KESH: The dunes will sing about this one.", after: "KESH: Basklets sunbathe on the glass all day. Hit them with TIDE and they sizzle right out." } },
+      { id: 'pia', look: 'digger', x: 5, y: 14, dir: 'up', tamer: { name: 'Digger Pia', team: [['snoutle', 38], ['excavole', 39]], sight: 1, flag: 't_pia', intro: "PIA: I'm digging for star-glass! Found you instead. Battle!", lose: "PIA: Back to digging...", after: "PIA: The glass out here formed when a star fell, ages ago. Or that's what the Hourwell folks say." } },
+      { id: 'gdg', look: 'grunt', x: 21, y: 10, dir: 'up', cond: () => !fl('t_gdg'), tamer: { name: ch4g, team: [['shadewick', 39], ['excavole', 39], ['kilnhorn', 40]], sight: 3, flag: 't_gdg', music: 'gloam', reward: 1300, intro: "GRUNT: Hey! Admin Quill said no tourists on the road to Hourwell!", lose: "GRUNT: Quill's gonna lecture me for an HOUR...", then: async () => { await say("GRUNT: You'll never stop him anyway. He's going to read the dials in the old ruins and wake the Keeper of Hours!"); hide('gdg'); } } },
+      { id: 'tove', look: 'ranger', x: 34, y: 13, dir: 'left', tamer: { name: 'Ranger Tove', team: [['armadune', 39], ['solarisk', 40]], sight: 3, flag: 't_tove', intro: "TOVE: The sun's high and so is my spirit. Let's go!", lose: "TOVE: Sunstroke. Had to be.", after: "TOVE: Hourwell's Keeper Sunniva battles with the heat of high noon. Bring TIDE or GROUND." } },
+      { id: 'ossian', look: 'nomad', x: 25, y: 11, dir: 'down', tamer: { name: 'Wanderer Ossian', team: [['sandillo', 39], ['basklet', 39], ['armadune', 40]], sight: 1, flag: 't_ossian', intro: "OSSIAN: Rest by the water if you like. But first, a battle! The desert taught me to never waste a chance.", lose: "OSSIAN: Hah! Like a sandstorm, you are.", after: "OSSIAN: Out here, a waterhole is worth more than gold. Drink up before the storm stretch to the east." } },
+      { id: 'parch', look: 'hiker', x: 33, y: 11, dir: 'right', talk: async () => say(fl('gd_mirage') ? "TRAVELER: The water's gone again... It keeps moving away from me.|The waterhole by the two palms is real, you say? Then that's where I'm going!" : "TRAVELER: Water! Look, a lake with palm trees, just over there!|...Every time I walk toward it, it slides further away. Is the desert playing tricks on me?").then(() => setf('gd_mirage')) },
+      { id: 'juno', look: 'juno', x: 40, y: 6, dir: 'left', cond: () => fl('ch3') && !fl('rival6'), talk: () => rivalSix(true) }],
+    triggers: range(1, 18).map(y => ({ x: 37, y, run: () => rivalSix() }))
   },
   hourwell: {
     name: 'Hourwell', music: 'ruins', border: 'Y', ground: ':', bg: 'ruins',
@@ -524,7 +541,7 @@ Object.assign(MAPS, {
       { x: 16, y: 3, w: 5, h: 4, kind: 'shop', roof: '#4a86d0', door: [18, 6], to: ['hour_shop', 4, 7] },
       { x: 2, y: 13, w: 6, h: 5, kind: 'inn', roof: '#d0703a', door: [4, 17], to: ['hour_inn', 5, 7] },
       { x: 16, y: 13, w: 5, h: 4, kind: 'house', roof: '#b8843a', door: [18, 16], to: ['hour_house', 4, 7] }],
-    warps: [{ x: 0, y: 10, to: 'glassdune', tx: 28, ty: 6, dir: 'left' }, { x: 11, y: 2, to: 'ruins_now', tx: 7, ty: 14, dir: 'up' }, { x: 12, y: 2, to: 'ruins_now', tx: 8, ty: 14, dir: 'up' }],
+    warps: [{ x: 0, y: 10, to: 'glassdune', tx: 44, ty: 6, dir: 'left' }, { x: 11, y: 2, to: 'ruins_now', tx: 7, ty: 14, dir: 'up' }, { x: 12, y: 2, to: 'ruins_now', tx: 8, ty: 14, dir: 'up' }],
     signs: { '10,13': 'HOURWELL|Town of the Great Sundial.|North: the Hourglass Ruins' },
     use: { '11,10': () => lookDial(), '12,10': () => lookDial(), '11,11': () => lookDial(), '12,11': () => lookDial() },
     paint: c => { paintTemple(c); paintDial(c); }, draw: (c, cx, cy) => drawGnomon(c, cx, cy),
@@ -543,7 +560,7 @@ Object.assign(MAPS, {
   hour_house: houseOf('Dialmaker\'s House', 'hourwell', 18, 16, [{ id: 'dmk', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("My family has built sundials for nine generations. The first one learned from the ruins.|The ancient builders worshipped Aeonyx, the Keeper of Hours. They say it can turn back a single moment, or a thousand years.") }]),
   hour_hall: hallOf('hourwell', 5, 7, '#e8693a', 'ruins', ['xxxxxxxxxxxx', 'xZxxxxxxxxZx', 'xxxxxxxxxxxx', 'xxxZxxxxZxxx', 'xxxxxxxxxxxx', 'xZxxxxxxxxZx', 'xxxxxxxxxxxx', 'xxxZxxxxZxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'], [
     { id: 'rho', look: 'nomad', x: 4, y: 9, dir: 'right', tamer: { name: 'Sunseeker Rho', team: [['basklet', 41], ['kilnhorn', 41]], sight: 2, flag: 't_rho', intro: "RHO: Feel that heat? That's the Keeper's flame. You'll need more than sunscreen!", lose: "RHO: Totally scorched.", after: "RHO: Basklets bask in the sun to power up. Knock them out before they get going!" } },
-    { id: 'ila', look: 'girl', x: 8, y: 6, dir: 'left', tamer: { name: 'Sunseeker Ila', team: [['coalbug', 41], ['solarisk', 42]], sight: 2, flag: 't_ila', intro: "ILA: High noon, high stakes! Let's battle!", lose: "ILA: Sun's setting on me...", after: "ILA: Keeper Sunniva's Solarisk can melt sand into glass. That's not a figure of speech." } },
+    { id: 'ila', look: 'girl', x: 8, y: 6, dir: 'left', tamer: { name: 'Sunseeker Ila', team: [['coalbug', 41], ['solarisk', 42]], sight: 4, flag: 't_ila', intro: "ILA: High noon, high stakes! Let's battle!", lose: "ILA: Sun's setting on me...", after: "ILA: Keeper Sunniva's Solarisk can melt sand into glass. That's not a figure of speech." } },
     { id: 'sunniva', look: 'sunniva', x: 5, y: 2, dir: 'down', talk: () => talkSunniva() }])
 });
 TOWNS.push({ id: 'hourwell', n: 'Hourwell', at: ['hourwell', 4, 18], ok: () => fl('v_hourwell') });
@@ -624,7 +641,7 @@ MAPS.ruins_now = Object.assign(ruinBase('now'), {
   enter: () => ruinsEnter(),
   npcs: [
     { id: 'rg1', look: 'grunt', x: 9, y: 12, dir: 'left', cond: () => !fl('t_rg1'), tamer: { name: ch4g, team: [['dimwick', 41], ['excavole', 42]], sight: 3, flag: 't_rg1', music: 'gloam', reward: 1400, intro: "GRUNT: Admin Quill is busy reading the walls! Scram!", lose: "GRUNT: He's gonna be SO mad...", then: async () => { await say("GRUNT: Quill's been staring at those dial-stones for weeks. He can't make them work. Nobody can!"); hide('rg1'); } } },
-    { id: 'rg2', look: 'grunt', x: 14, y: 6, dir: 'down', cond: () => !fl('t_rg2'), tamer: { name: ch4g, team: [['basklet', 41], ['wraithound', 42]], sight: 3, flag: 't_rg2', music: 'gloam', reward: 1400, intro: "GRUNT: This hall's a dead end, kid! Like your journey!", lose: "GRUNT: Okay, that was a dead end for ME.", then: async () => { await say("GRUNT: Quill keeps muttering about 'walking the hours'. Whatever that means."); hide('rg2'); } } }]
+    { id: 'rg2', look: 'grunt', x: 13, y: 10, dir: 'right', cond: () => !fl('t_rg2'), tamer: { name: ch4g, team: [['basklet', 41], ['wraithound', 42]], sight: 2, flag: 't_rg2', music: 'gloam', reward: 1400, intro: "GRUNT: This hall's a dead end, kid! Like your journey!", lose: "GRUNT: Okay, that was a dead end for ME.", then: async () => { await say("GRUNT: Quill keeps muttering about 'walking the hours'. Whatever that means."); hide('rg2'); } } }]
 });
 MAPS.ruins_then = Object.assign(ruinBase('then'), {
   name: 'Ruins: Long Ago', floorT: 'z', tint: 'rgba(255,200,90,.10)',
@@ -665,24 +682,52 @@ function shootingStars() {
 
 Object.assign(MAPS, {
   starfall: {
-    name: 'Starfall Ridge', music: 'stars', border: '^', bg: 'stars', rate: 0.12, dark: 0.32, darkCol: '#0a0a30', lightR: 60,
+    name: 'Starfall Ridge', music: 'stars', border: '^', bg: 'stars', rate: 0.12, alpine: true, encOn: '"h',
+    tiers: [[23, 'Elev. 1,200 m'], [15, 'Elev. 1,900 m'], [9, 'Elev. 2,600 m'], [0, 'Summit Pass: 3,100 m']], dark: 0.32, darkCol: '#0a0a30', lightR: 60,
     enc: [['lumote', 24, 43, 45], ['glimmoth', 16, 43, 45], ['stormoth', 14, 44, 45], ['galecrest', 14, 43, 45], ['granitusk', 12, 44, 46], ['skyray', 10, 44, 46], ['astrelle', 4, 45, 46]],
-    rows: paint(30, 18, '.', [
-      ['T', 0, 0, 3, 18], ['^', 3, 0, 27, 2], ['^', 9, 16, 21, 2], ['T', 3, 14, 6, 4], ['T', 3, 2, 3, 3], ['^', 29, 0, 1, 18],
-      ['^', 6, 8, 16, 2], [';', 6, 2, 16, 6], [';', 24, 2, 5, 6],
-      ['"', 8, 3, 4, 3], ['"', 15, 5, 4, 2], ['"', 4, 10, 4, 2], ['"', 10, 13, 5, 2], ['"', 16, 10, 4, 2], ['"', 25, 12, 3, 3], ['"', 25, 2, 3, 1],
-      ['=', 0, 12, 24, 1], ['=', 23, 4, 1, 9], ['=', 23, 4, 7, 1],
-      ['K', 7, 2], ['K', 12, 6], ['K', 19, 3], ['K', 26, 6], ['K', 27, 10], ['K', 14, 11], ['K', 20, 14], ['K', 17, 2], ['K', 5, 7], ['K', 22, 15],
-      ['o', 10, 2], ['o', 25, 15], ['o', 3, 6], ['*', 9, 11], ['*', 17, 14], [',', 6, 13], [',', 21, 11], ['S', 3, 11], ['S', 6, 6]]),
-    warps: [{ x: 0, y: 12, to: 'coppervale', tx: 34, ty: 7, dir: 'left' }, { x: 29, y: 4, to: 'starwatch', tx: 1, ty: 14, dir: 'right' }],
-    signs: { '3,11': 'STARFALL RIDGE|East: Starwatch', '6,6': 'STARFALL LOOKOUT|"On clear nights, count the falling stars. Make a wish on every seventh one."' },
-    items: [{ x: 21, y: 2, item: 'cometlantern', n: 2, flag: 'i_sf1' }, { x: 28, y: 15, item: 'grandtonic', n: 1, flag: 'i_sf2' }, { x: 7, y: 7, item: 'starlantern', n: 3, flag: 'i_sf3' }, { x: 28, y: 2, item: 'spring', n: 1, flag: 'i_sf4' }],
-    hud: () => shootingStars(),
+    rows: [
+      '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
+      '^^^^wwwwwSwwww^^wwww^^^^^^^^^^',
+      '^^^^wwwwwwwkwwwwwwkw^^^^^^^^^^',
+      '^iwwwwwwhhhhhwwwwwwwwwwwwwwwww',
+      '^wwwwwwwhhhhhwwwhhhhwwwwwwwwS^',
+      '^wwkwwwkwwwwwwwwhhhhwwwwwww^^^',
+      '^wwwww^^^^wwwiwwwwwwwwwkwww^^^',
+      '^^^^^^^^^^^^^^^^^^^^^^^^nn^^^^',
+      '^^^^^^^^^^^^^^^^^^^^^^^^nn^^^^',
+      '^wwwwiwwwijjccccj^^^whhhwwwiw^',
+      '^wSwhhkhwwjjxxxxjjwwwwkwwwwww^',
+      '^wjjhhhhwwjjccccjjhhhhhwwwwww^',
+      '^ijjjwww^^jjccccjjhhihhwwkwww^',
+      '^^nn^^^^^^^^^^^^^^^^^^^^^^^^^^',
+      '^^nn^^^^^^^^^^^^^^^^^^^^^^^^^^',
+      '^jjjjjSjojj^^^jjjjjjjj^^^ojjj^',
+      '^ijjjj""""jjij.....i.BBB....j^',
+      '^jjjjj""""jjjj.""""..BBB...ij^',
+      '^jjjojjjjjjjjj."""".b.......j^',
+      '^ijjjj....i.jj.""""...."""".j^',
+      '^jjjji..^^^.jj...o.o..."""".j^',
+      '^^^^^^^^^^^^^^^^^^^^^^^^^nn^^^',
+      '^^^^^^^^^^^^^^^^^^^^^^^^^nn^^^',
+      '^i."""""i......^^^^......==..^',
+      '^i."""""..o.i.......======..i^',
+      '^.S...*....*.i...i..=..,....i^',
+      '=====================."""""..^',
+      '^i..,....""""""......."""""..^',
+      '^.i..i..."""""".i......io..i.^',
+      '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'],
+    warps: [{ x: 0, y: 26, to: 'coppervale', tx: 34, ty: 7, dir: 'left' }, { x: 29, y: 3, to: 'starwatch', tx: 1, ty: 14, dir: 'right' }],
+    signs: { '2,25': 'STARFALL RIDGE|The trail to Starwatch climbs steeply from here. Watch your step!', '6,15': 'ELEV. 1,900 m|The trees thin out above this point. Climbers can rest at the camp to the east.', '2,10': 'ELEV. 2,600 m|CLOUDGAP BRIDGE ahead. Cross one at a time, and try not to look down!', '28,4': 'SUMMIT PASS  ELEV. 3,100 m|East: Starwatch', '9,1': 'STARFALL LOOKOUT|"On clear nights, count the falling stars. Make a wish on every seventh one."' },
+    items: [{ x: 28, y: 12, item: 'cometlantern', n: 2, flag: 'i_sf1' }, { x: 1, y: 20, item: 'grandtonic', n: 1, flag: 'i_sf2' }, { x: 28, y: 27, item: 'starlantern', n: 3, flag: 'i_sf3' }, { x: 4, y: 1, item: 'spring', n: 1, flag: 'i_sf4' }],
+    paint: c => { tent(c, 21 * 16 + 2, 16 * 16 - 4, 44, 36, '#c8503a'); },
+    hud: () => { shootingStars(); mountainAir(MAPS.starfall); },
     npcs: [
-      { id: 'lyra', look: 'stargazer', x: 11, y: 11, dir: 'down', tamer: { name: 'Stargazer Lyra', team: [['lumote', 43], ['glimmoth', 44]], sight: 1, flag: 't_lyra', intro: "LYRA: Shh! I'm counting falling stars! ...You made me lose count. Battle!", lose: "LYRA: Now I'm seeing stars.", after: "LYRA: Lumotes are bits of starlight that woke up. They're ASTRAL. DRAGON and GHOST wildlings can't stand them!" } },
-      { id: 'bo', look: 'hiker', x: 24, y: 9, dir: 'left', tamer: { name: 'Hiker Bo', team: [['granitusk', 44], ['galecrest', 44]], sight: 1, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
-      { id: 'sfg', look: 'grunt', x: 23, y: 6, dir: 'down', cond: () => !fl('t_sfg'), tamer: { name: ch4g, team: [['stormoth', 44], ['shadewick', 45], ['dialtle', 45]], sight: 2, flag: 't_sfg', music: 'gloam', reward: 1500, intro: "GRUNT: Vesper's waiting for the stars to line up, and you're NOT invited!", lose: "GRUNT: Snuffed... again...", then: async () => { await say("GRUNT: You're too late anyway. Quill says the Keeper of Hours will make the stars line up early!"); hide('sfg'); } } },
-      { id: 'nim', look: 'stargazer', x: 14, y: 4, dir: 'right', tamer: { name: 'Stargazer Nim', team: [['lumote', 44], ['astrelle', 45]], sight: 3, flag: 't_nim', intro: "NIM: You found my secret lookout! Now you have to battle me. Those are the rules.", lose: "NIM: The stars did not foresee this.", after: "NIM: Up here, the sky feels close enough to touch. Sometimes I think it touches back." } }]
+      { id: 'lyra', look: 'stargazer', x: 16, y: 25, dir: 'down', tamer: { name: 'Stargazer Lyra', team: [['lumote', 43], ['glimmoth', 44]], sight: 1, flag: 't_lyra', intro: "LYRA: Shh! I'm counting falling stars! ...You made me lose count. Battle!", lose: "LYRA: Now I'm seeing stars.", after: "LYRA: Lumotes are bits of starlight that woke up. They're ASTRAL. DRAGON and GHOST wildlings can't stand them!" } },
+      { id: 'bo', look: 'hiker', x: 12, y: 18, dir: 'down', tamer: { name: 'Hiker Bo', team: [['granitusk', 44], ['galecrest', 44]], sight: 2, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
+      { id: 'sfg', look: 'grunt', x: 17, y: 10, dir: 'left', cond: () => !fl('t_sfg'), tamer: { name: ch4g, team: [['stormoth', 44], ['shadewick', 45], ['dialtle', 45]], sight: 2, flag: 't_sfg', music: 'gloam', reward: 1500, intro: "GRUNT: Vesper's waiting for the stars to line up, and you're NOT invited!", lose: "GRUNT: Snuffed... again...", then: async () => { await say("GRUNT: You're too late anyway. Quill says the Keeper of Hours will make the stars line up early!"); hide('sfg'); } } },
+      { id: 'nim', look: 'stargazer', x: 5, y: 2, dir: 'down', tamer: { name: 'Stargazer Nim', team: [['lumote', 44], ['astrelle', 45]], sight: 3, flag: 't_nim', intro: "NIM: You found my secret lookout! Now you have to battle me. Those are the rules.", lose: "NIM: The stars did not foresee this.", after: "NIM: Up here, the sky feels close enough to touch. Sometimes I think it touches back." } },
+      { id: 'edda', look: 'hiker', x: 17, y: 16, dir: 'left', tamer: { name: 'Mountaineer Edda', team: [['granitusk', 44], ['galecrest', 44], ['glimmoth', 45]], sight: 3, flag: 't_edda', intro: "EDDA: Halfway up already? Most climbers turn back at the scree. Show me you've got the legs for it!", lose: "EDDA: Good grip, good heart. You'll make the summit.", after: "EDDA: Above the camp it's snow and ice. Stay on the trail, and don't rush the bridge." } },
+      { id: 'holt', look: 'man', x: 20, y: 17, dir: 'down', talk: async () => { await say("HOLT: Welcome to the climbers' camp! Sit by the fire a while. The air's thin up here."); await healAll(); await say('Your wildlings warmed up by the fire. They look full of energy!'); } }]
   },
   starwatch: {
     name: 'Starwatch', music: 'stars', border: '^', bg: 'stars', dark: 0.36, darkCol: '#0a0a30', lightR: 60,
@@ -700,7 +745,7 @@ Object.assign(MAPS, {
       { x: 3, y: 10, w: 5, h: 4, kind: 'shop', roof: '#4a86d0', door: [5, 13], to: ['star_shop', 4, 7] },
       { x: 16, y: 10, w: 5, h: 4, kind: 'house', roof: '#5a4a8a', door: [18, 13], to: ['star_house', 4, 7] }],
     lit: () => true,
-    warps: [{ x: 0, y: 14, to: 'starfall', tx: 28, ty: 4, dir: 'left' }],
+    warps: [{ x: 0, y: 14, to: 'starfall', tx: 28, ty: 3, dir: 'left' }],
     signs: { '10,13': 'STARWATCH|The town closest to the stars.' },
     hud: () => shootingStars(),
     enter: () => starIntro(),
@@ -716,7 +761,7 @@ Object.assign(MAPS, {
   star_house: houseOf("Astronomer's House", 'starwatch', 18, 13, [{ id: 'astro', look: 'stargazer', x: 7, y: 3, dir: 'left', talk: async () => say("The old star-charts speak of the Folded Sky, where Orrerix keeps every place in its place.|A rhyme from the charts: 'Right, then right, then left, then right; that is how you fold the night.' Nobody knows what it means.") }]),
   star_hall: hallOf('starwatch', 4, 6, '#c25ac8', 'stars', ['xxxxxxxxxxxx', 'xXxxxxxxxxXx', 'xxxxxxxxxxxx', 'xxxXxxxxXxxx', 'xxxxxxxxxxxx', 'xXxxxxxxxxXx', 'xxxxxxxxxxxx', 'xxxXxxxxXxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'], [
     { id: 'orin', look: 'stargazer', x: 4, y: 9, dir: 'right', tamer: { name: 'Astronomer Orin', team: [['lumote', 45], ['glimmoth', 46]], sight: 2, flag: 't_orin', intro: "ORIN: Calculating... calculating... yes! There's a 100% chance of a battle!", lose: "ORIN: My math was off by one decimal. A big one.", after: "ORIN: The Keeper's Astrelle moves faster than light. Well, almost." } },
-    { id: 'cass', look: 'lass', x: 8, y: 6, dir: 'left', tamer: { name: 'Astronomer Cass', team: [['stormoth', 46], ['astrelle', 46]], sight: 2, flag: 't_cass', intro: "CASS: The stars say you'll lose! ...The stars are usually right.", lose: "CASS: The stars need new glasses.", after: "CASS: ASTRAL wildlings hate GHOST moves. Spooky stuff gets right under their glow." } },
+    { id: 'cass', look: 'lass', x: 8, y: 6, dir: 'left', tamer: { name: 'Astronomer Cass', team: [['stormoth', 46], ['astrelle', 46]], sight: 4, flag: 't_cass', intro: "CASS: The stars say you'll lose! ...The stars are usually right.", lose: "CASS: The stars need new glasses.", after: "CASS: ASTRAL wildlings hate GHOST moves. Spooky stuff gets right under their glow." } },
     { id: 'vega', look: 'vega', x: 5, y: 2, dir: 'down', talk: () => talkVega() }]),
   obs: {
     name: 'Starwatch Observatory', indoor: true, wall: 'stone', floor: 'x', music: 'stars', bg: 'stars',
@@ -871,7 +916,7 @@ async function rivalSix(talked) {
   if (r !== 'win') return;
   setf('rival6');
   await say("JUNO: I caught a Dialtle on the way here. It has a little sundial on its shell. Isn't that the cutest thing?|I'm heading up to Starwatch. The astronomers there know every old legend about the sky. See you there!");
-  await walkTo(j, 28, 6); hide('juno'); saveGame();
+  await walkTo(j, j.x + 4, j.y); hide('juno'); saveGame();
 }
 async function hourIntro() {
   if (fl('hw_in')) return; setf('hw_in');
@@ -944,16 +989,14 @@ async function heartScene() {
   if (a) { a.chain = [[3 * 16 + 8, 2 * 16 + 4]]; await emote(a, '!'); }
   await say("Dark chains snake across the dais and wrap around Aeonyx! It rears up in alarm, its coils tightening around the glass...");
   // the Stillhour: time stops for everyone but Quill
-  Snd.stop(); Snd.sfx('tock');
-  World.tint = 'rgba(120,120,150,.45)'; await wait(900);
+  Snd.stop(); await stillhourStart(a || q, ['quill', 'mott']);
   await say("...and time STOPS.|The dust in the air hangs motionless. The light stops flickering. You can't move a single muscle!");
   await say("QUILL: Ah, a Stillhour. The chain keeps me just outside of it, you see. Don't worry. You'll start again once we're gone. Probably.");
   await say("QUILL: The Unlit Engine needs the Keeper of Hours to turn time back. And at the Great Alignment, it will need the Keeper of Places, too.|Starwatch, I believe. Do try to keep up, young reader.");
   await walkTo(m, 2, 7); hide('mott');
   if (a) await tween(700, t => a.alpha = 1 - t); hide('aeonyx');
   await walkTo(q, 2, 2); await walkTo(q, 2, 7); hide('quill');
-  Snd.sfx('tock'); await wait(700); Snd.sfx('tock'); await wait(700);
-  World.tint = null; setf('aeonyx_taken'); saveGame();
+  await stillhourEnd(); setf('aeonyx_taken'); saveGame();
   await say("...With a gasp, you can move again! The dais is empty.|The golden walls flicker like a candle. Without Aeonyx, this hour can't hold together!");
   Snd.sfx('era'); await tween(700, t => World.wave = t * 6); await fade(1, 400, '#fff4c0'); World.wave = null;
   World.load('hourwell', 11, 4, 'down'); await wait(300); await fade(0, 600); G.fade.c = '#000';
@@ -996,9 +1039,11 @@ async function obsEnter() {
   for (let i = 0; i < 6; i++) { Snd.sfx('tock'); World.tint = i % 2 ? 'rgba(255,190,110,.22)' : 'rgba(20,20,80,.40)'; await wait(260 - i * 30); }
   World.tint = null;
   await say("Light flickers through the dome's slit: dusk, night, dawn, dusk, night... Hours pass in seconds!|QUILL: The stars are aligned! Two hours early. Remarkable!");
-  Snd.sfx('warp'); await tween(900, t => SCOPE_BEAM = t); await fade(0.8, 120, '#e8e0ff'); await fade(0, 500); G.fade.c = '#000';
-  await say("A beam of starlight blasts out of the telescope, straight through the slit in the dome... and the sky tears open like paper!");
+  Snd.sfx('warp'); await tween(700, t => SCOPE_BEAM = t);
+  const sky = await skyTearScene();
   Snd.play('rift');
+  await say("A beam of starlight blasts out of the telescope, straight through the slit in the dome...|...and the sky over Starwatch tears open like paper!");
+  await skyTearDone(sky); await fade(0, 500);
   await say("VESPER: The Folded Sky. Where Orrerix keeps every place in its place.|Quill, with me. You two, keep the child busy.");
   await vanish('vesper', 'quill', 'aeonyx');
   for (const id of ['og1', 'og2']) {
@@ -1016,9 +1061,12 @@ async function obsEnter() {
   setf('rift_open'); SCOPE_BEAM = 0; saveGame();
 }
 async function useScope() {
-  if (!fl('vega')) return say("The great telescope points at the sky. Through it, the stars look close enough to touch.");
-  if (!fl('rift_open')) return;
-  if (fl('ch4') && (fl('orrerix_gone') || fl('orrerix_caught'))) return say("The telescope points at the spot where the sky once tore. Now there's only a sea of quiet stars.");
+  if (!fl('vega') || !fl('rift_open')) { if ((await ask('The great telescope points at the night sky. Look through it?', ['YES', 'NO'])) === 0) await starView(); return; }
+  if (fl('ch4') && (fl('orrerix_gone') || fl('orrerix_caught'))) {
+    if (!fl('sky_whole')) { setf('sky_whole'); await say("The telescope points at the spot where the sky once tore.|It's whole again... and something new is glittering right along the seam."); }
+    if ((await ask('Look through the telescope?', ['YES', 'NO'])) === 0) await starView();
+    return;
+  }
   const r = await ask(fl('ch4') ? 'A faint fold of light still shimmers in the lens. Look through the telescope?' : 'The tear in the sky fills the lens. Look through the telescope?', ['YES', 'NO']);
   if (r !== 0) return;
   Snd.sfx('warp'); await tween(600, t => World.wave = t * 5); await fade(1, 300, '#e8e0ff'); World.wave = null;

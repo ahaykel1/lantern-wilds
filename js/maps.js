@@ -162,6 +162,7 @@ async function pickStarter(sp) {
   if (r !== 0) return;
   const m = mkMon(sp, 5); S.starter = sp; setf('starter'); seen(sp); caught(sp); S.party.push(m);
   Snd.jingle('item'); await say(`{P} received ${s.n}!|${s.n} hops out of the lantern and looks up at you happily.`);
+  await nickname(m);
   const rv = RIVAL_OF[sp], j = npc('juno'), lx = { emberkit: 5, puddlop: 6, sprigling: 7 }[rv];
   await walkTo(j, lx, 4); j.dir = 'up'; await wait(250);
   await say(`JUNO: Then I'll take this one! Come on out, ${SPECIES[rv].n}!`);

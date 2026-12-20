@@ -227,17 +227,18 @@ async function styleLook(fx) {
 const NAME_MAX = 7, KB = ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ-'], KB_FN = ['CAPS', 'DEL', 'OK'];
 class Namer {
   constructor(res, o = {}) {
-    this.res = res; this.o = o; this.s = o.name || ''; this.r = 0; this.c = 0; this.caps = !this.s; this.shake = 0;
+    this.res = res; this.o = o; this.max = o.max || NAME_MAX; this.s = o.name || ''; this.r = 0; this.c = 0; this.caps = !this.s; this.shake = 0;
     I.typing = k => this.typed(k);
   }
   get opaque() { return true; }
   close(v) { I.typing = null; pop(this); this.res(v); }
   add(ch) {
-    if (this.s.length >= NAME_MAX) { Snd.sfx('back'); this.shake = 0.25; return; }
+    if (this.s.length >= this.max) { Snd.sfx('back'); this.shake = 0.25; return; }
     this.s += ch; Snd.sfx('sel'); if (ch !== '-') this.caps = false;
   }
   del() { if (!this.s) return false; this.s = this.s.slice(0, -1); if (!this.s) this.caps = true; Snd.sfx('back'); return true; }
   ok() {
+    if (!this.s && this.o.cancel) { Snd.sfx('ok'); return this.close(''); }   // a blank nickname just keeps the usual name
     if (!/[A-Za-z]/.test(this.s)) { Snd.sfx('back'); this.shake = 0.25; return; }
     Snd.sfx('ok'); this.close(this.s.replace(/^-+|-+$/g, ''));
   }
@@ -267,15 +268,15 @@ class Namer {
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a3a5e'); g.addColorStop(1, '#6a8ab0'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     card(4, 4, W - 8, 14, '#fffaf0'); textC(this.o.title || "WHAT'S YOUR NAME?", 88, 7);
     // you, and the name so far
-    box(4, 22, 40, 54, '#cfe8f2'); ctx.drawImage(charImg('player', 'down', 0), 8, 26, 32, CH_H * 2);
+    box(4, 22, 40, 54, '#cfe8f2'); if (this.o.mon) ctx.drawImage(monSprite(this.o.mon, 32), 8, 32 + Math.round(Math.sin(G.time * 4))); else ctx.drawImage(charImg('player', 'down', 0), 8, 26, 32, CH_H * 2);
     box(48, 22, 124, 54);
-    const sx = Math.round(this.shake > 0 ? Math.sin(this.shake * 60) * 2 : 0), x0 = 68 + sx;
-    for (let i = 0; i < NAME_MAX; i++) {
-      const x = x0 + i * 12, cur = i === this.s.length && Math.floor(G.time * 3) % 2 === 0;
+    const sx = Math.round(this.shake > 0 ? Math.sin(this.shake * 60) * 2 : 0), gap = this.max > 7 ? 11 : 12, x0 = (this.max > 7 ? 56 : 68) + sx;
+    for (let i = 0; i < this.max; i++) {
+      const x = x0 + i * gap, cur = i === this.s.length && Math.floor(G.time * 3) % 2 === 0;
       if (this.s[i]) text(this.s[i], x, 36);
       ctx.fillStyle = cur ? '#e2622e' : i < this.s.length ? INK : '#b8aec4'; ctx.fillRect(x, 47, 8, cur ? 2 : 1);
     }
-    textC(this.s ? `${this.s.length}/${NAME_MAX}` : 'TYPE A NAME', 110, 58, '#8a7a9a');
+    textC(this.s ? `${this.s.length}/${this.max}` : 'TYPE A NAME', 110, 58, '#8a7a9a');
     // keyboard
     box(4, 80, W - 8, 92);
     for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) {
@@ -290,6 +291,15 @@ class Namer {
       hit(x - 1, y - 1, 54, 18, { r: 3, c: f * 3 + 1 });
     });
   }
+}
+// give a wildling a name of your own (an empty name, or its species name, clears it)
+async function nickname(m, offer = true) {
+  const sn = SPECIES[m.sp].n;
+  if (offer && (await ask(`Give ${mname(m)} a nickname?`, ['YES', 'NO'])) !== 0) return false;
+  const nm = await scene(Namer, { name: m.nick || '', cancel: true, title: 'NICKNAME FOR ' + sn.toUpperCase(), mon: m.sp, max: 10 });
+  if (nm === null || nm === undefined) return false;
+  if (!nm || nm === sn) delete m.nick; else m.nick = nm;
+  return true;
 }
 async function renameMe() {
   const nm = await scene(Namer, { name: S.name, cancel: true, title: 'CHANGE YOUR NAME' });

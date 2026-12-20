@@ -134,7 +134,7 @@ Object.assign(SPECIES, {
       p.mouth(8.5, 28.5, 'open'); p.blush(16, 29.5);
       p.f(E(24, 26, 1.2, 2.2), '#4a9ad0', { flat: true, line: false }); p.f(E(27, 26, 1.2, 2.2), '#4a9ad0', { flat: true, line: false });
     } },
-  skyray: { n: 'Skyray', t: 'gust', b: [76, 84, 72, 106], cr: 60, xp: 165,
+  skyray: { n: 'Skyray', t: 'gust', t2: 'tide', b: [76, 84, 72, 106], cr: 60, xp: 165,
     learn: [[1, 'peck'], [1, 'tailwag'], [8, 'dash'], [12, 'gale'], [16, 'aircut'], [20, 'windwall'], [26, 'skydive'], [30, 'torrent']],
     d: 'It soars so high that it is mistaken for a cloud. When it swoops low, the wind it trails can carry a ship home.',
     draw(p) {

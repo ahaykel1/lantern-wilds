@@ -377,7 +377,8 @@ const World = {
     else if (w) { p.moving = false; run(() => warp(w.to, w.tx, w.ty, w.dir)); return; }
     const tr = (M.triggers || []).find(t => t.x === p.x && t.y === p.y);
     if (tr) { run(tr.run); }
-    if (this.sight()) { p.moving = false; return; }
+    // a trigger (a dial-stone, a cutscene...) has the floor this step: nobody spots you mid-warp
+    else if (this.sight()) { p.moving = false; return; }
     if ((M.encOn || '"').includes(this.tile(p.x, p.y)) && M.enc && S.party.some(m => m.hp > 0) && Math.random() < M.rate && !tr) { p.moving = false; run(wildBattle); }
   },
   // stepping onto an edge exit: the next area takes over right where you stand and you carry on walking
@@ -473,6 +474,7 @@ const World = {
     const wv = World.wave != null ? World.wave : M.wave || 0;
     if (wv) { const c = WAVEC || (WAVEC = mk(W, H)), x = c2d(c); x.clearRect(0, 0, W, H); x.drawImage(buf, 0, 0); for (let y = 0; y < H; y += 2) { const o = Math.round(Math.sin(G.time * 2.2 + y * 0.07) * wv); if (o) ctx.drawImage(c, 0, y, W, 2, o, y, W, 2); } }
     const tn = World.tint || M.tint; if (tn) { ctx.fillStyle = tn; ctx.fillRect(0, 0, W, H); }
+    if (M.fx) M.fx(ctx, cx, cy); if (World.fx) World.fx(ctx, cx, cy);
     if (this.popup) {
       const a = G.time - this.popup.t0; if (a > 2.6) this.popup = null;
       else { const y = Math.round(a < 0.3 ? -22 + a / 0.3 * 26 : a > 2.2 ? 4 - (a - 2.2) / 0.4 * 26 : 4), w = this.popup.t.length * 8 + 18; box(4, y, w, 20, '#fff3da'); text(this.popup.t, 13, y + 6); }
@@ -569,12 +571,12 @@ async function talkTo(n) {
   if (t) { if (!fl(t.flag)) return tamerBattle(n); if (n.talk) return n.talk(n); return say(t.after); }
   if (n.talk) await n.talk(n);
 }
-async function tamerSpot(n) { World.p.moving = false; await emote(n, '!'); await approach(n); await tamerBattle(n); }
+async function tamerSpot(n) { const at = World.mid; World.p.moving = false; await emote(n, '!'); if (World.mid !== at || !World.npcs.includes(n)) return; await approach(n); if (World.mid !== at) return; await tamerBattle(n); }
 async function tamerBattle(n) {
   const t = n.tamer; faceTo(n, World.p); faceTo(World.p, n);
   await say(t.intro);
   const last = t.team[t.team.length - 1];
-  const r = await fight({ trainer: { name: t.name, look: n.look, team: t.team, lose: t.lose }, bg: t.bg || World.map.bg || 'field', music: t.music, reward: t.reward || last[1] * 30 });
+  const r = await fight({ trainer: { name: t.name, look: n.look, look2: t.look2, team: t.team, lose: t.lose }, bg: t.bg || World.map.bg || 'field', music: t.music, double: t.double, reward: t.reward || last[1] * 30 });
   if (r === 'win') { setf(t.flag); if (t.then) await t.then(n); }
 }
 async function wildBattle() {

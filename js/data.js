@@ -66,9 +66,10 @@ const IT = {
   tonic: { n: 'Berry Tonic', price: 50, d: 'A sweet berry tonic. Restores 25 HP.', use: 'heal', amt: 25 },
   bigtonic: { n: 'Big Tonic', price: 140, d: 'A rich, syrupy tonic. Restores 70 HP.', use: 'heal', amt: 70 },
   leaf: { n: 'Spirit Leaf', price: 300, d: 'A leaf full of life. Revives a fainted wildling with half its HP.', use: 'revive' },
-  spring: { n: 'Spring Dew', price: 120, d: 'Fresh dew that restores 10 PP to every move of one wildling.', use: 'pp' }
+  spring: { n: 'Spring Dew', price: 120, d: 'Fresh dew that restores 10 PP to every move of one wildling.', use: 'pp' },
+  sharecharm: { n: 'Share Charm', d: 'A warm charm from Warden Ivy. While it is ON, team members that sit out a battle still earn half the XP. Use it to switch it ON or OFF.', use: 'toggle', key: true }
 };
-const ITEM_ORDER = ['lantern', 'sunlantern', 'tonic', 'bigtonic', 'leaf', 'spring'];
+const ITEM_ORDER = ['lantern', 'sunlantern', 'tonic', 'bigtonic', 'leaf', 'spring', 'sharecharm'];
 
 /* ================= wildlings ================= */
 const SPECIES = {
@@ -310,8 +311,8 @@ Object.assign(SPECIES, {
       p.f(Pg([[9, 16], [1, 18.5], [3, 21], [9, 21]]), O);
       p.eye(12.5, 16.5, { w: 3.8, h: 4.2, iris: '#24386a', look: 'angry' });
     } },
-  bloomshell: { n: 'Bloomshell', t: 'leaf', b: [86, 62, 118, 34], cr: 75, xp: 150,
-    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [26, 'bloombeam']],
+  bloomshell: { n: 'Bloomshell', t: 'leaf', t2: 'stone', b: [86, 62, 118, 34], cr: 75, xp: 150,
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [22, 'rockslam'], [26, 'bloombeam']],
     d: 'A whole garden grows on its shell. Bees and birds follow it, and it is happy to share its flowers.',
     draw(p) {
       const Bd = '#e0c896', Sh = '#8a5a3a', M = '#5fb24a', Pk = '#ff8fb0', Y = '#ffd84a';
@@ -329,8 +330,8 @@ Object.assign(SPECIES, {
       p.eye(5, 11, { w: 3.2, h: 3.6, look: 'happy' }); p.eye(15, 11, { w: 3.2, h: 3.6, look: 'happy' });
       p.mouth(10, 33, 'smile'); p.blush(6, 31); p.blush(14, 31);
     } },
-  stormoth: { n: 'Stormoth', t: 'spark', b: [72, 92, 64, 110], cr: 75, xp: 155,
-    learn: [[1, 'static'], [1, 'dazzle'], [8, 'dash'], [12, 'zapbolt'], [20, 'thunder'], [22, 'gale']],
+  stormoth: { n: 'Stormoth', t: 'spark', t2: 'swarm', b: [72, 92, 64, 110], cr: 75, xp: 155,
+    learn: [[1, 'static'], [1, 'dazzle'], [8, 'dash'], [12, 'zapbolt'], [20, 'thunder'], [22, 'gale'], [26, 'swarmrush'], [36, 'hivestorm']],
     d: 'Thunderclouds gather when it beats its wings. Lightning crackles along the patterns on its back.',
     draw(p) {
       const Bd = '#f5c430', Wg = '#6a5ad8', Wl = '#9a8af0', Wd = '#4a3ca8', Bt = '#fff59a', Fl = '#fff3c4';
@@ -364,7 +365,7 @@ Object.assign(SPECIES, {
       p.eye(18, 27, { w: 4.6, h: 5.6, iris: '#1c4a7a' }); p.eye(30, 27, { w: 4.6, h: 5.6, iris: '#1c4a7a' });
       p.mouth(24, 33, 'roar'); p.blush(12.5, 32); p.blush(35.5, 32);
     } },
-  kilnhorn: { n: 'Kilnhorn', t: 'ember', b: [76, 96, 98, 58], cr: 75, xp: 155,
+  kilnhorn: { n: 'Kilnhorn', t: 'ember', t2: 'stone', b: [76, 96, 98, 58], cr: 75, xp: 155,
     learn: [[1, 'bump'], [4, 'cinder'], [8, 'stoneskin'], [12, 'flamelash'], [20, 'inferno'], [22, 'rockslam']],
     d: 'Its horn glows like iron in a forge. Blacksmiths once kept them to light the kiln on cold mornings.',
     draw(p) {
@@ -528,6 +529,8 @@ SPECIES.grovestag.draw = function (p) {
 const DEX = ['emberkit', 'cindervix', 'vulpyre', 'puddlop', 'brooklotl', 'tidalotl', 'sprigling', 'fernhart', 'grovestag', 'nibbit', 'thumphare', 'breezle', 'galecrest', 'pebblin', 'granitusk', 'mossnail', 'bloomshell', 'glimmoth', 'stormoth', 'gloop', 'deluglop', 'coalbug', 'kilnhorn'];
 
 /* ================= creature instances ================= */
+const LVL_MAX = 100;
+const lvTxt = l => l >= 100 ? 'L100' : 'Lv' + l; // keeps a level 100 tag as narrow as the rest
 const xpAt = l => l <= 1 ? 0 : Math.floor(0.8 * l ** 3);
 function calc(m) {
   const b = SPECIES[m.sp].b, st = (v, iv) => Math.floor((v * 2 + iv) * m.lvl / 100) + 5;
@@ -542,5 +545,5 @@ function mkMon(sp, lvl) {
   m.moves = ids.slice(-4).map(id => ({ id, pp: MV[id].pp }));
   calc(m); m.hp = m.mhp; return m;
 }
-const mname = m => SPECIES[m.sp].n;
+const mname = m => m.nick || SPECIES[m.sp].n;
 const healMon = m => { m.hp = m.mhp; m.moves.forEach(x => x.pp = MV[x.id].pp); };

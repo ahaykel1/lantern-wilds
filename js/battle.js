@@ -7,7 +7,7 @@ async function fight(o) {
   try {
     Snd.play(o.music || 'battle');
     await battleIntroFx();
-    const b = push(new Battle(o));
+    const b = push(o.double && o.trainer && o.trainer.team.length > 1 && S.party.filter(m => m.hp > 0).length > 1 && typeof Duo !== 'undefined' ? new Duo(o) : new Battle(o));
     await fade(0, 220);
     let r = 'lose';
     try { r = await b.run(); } catch (e) { console.error(e); r = 'run'; }
@@ -125,7 +125,7 @@ class Battle {
     this.busyUI = true;
     try {
       if (i === 1) { const r = await scene(Bag, { battle: true, wild: this.wild }); if (r) return this.resolve(Object.assign({ kind: 'item' }, r)); }
-      if (i === 2) { const r = await scene(Team, { mode: 'battle', cur: this.mi }); if (r >= 0) return this.resolve({ kind: 'switch', idx: r }); }
+      if (i === 2) { const r = await scene(Team, { mode: 'battle', cur: this.mi, out: this.out }); if (r >= 0) return this.resolve({ kind: 'switch', idx: r }); }
     } finally { this.busyUI = false; }
   }
   foeMove() {
@@ -144,6 +144,7 @@ class Battle {
     return best;
   }
   async turn(act) {
+    this.tn = (this.tn || 0) + 1;
     const fmi = this.foeMove();
     if (act.kind === 'move') {
       const mid = act.i >= 0 ? this.me.moves[act.i].id : 'bump', fid = fmi >= 0 ? this.foe.moves[fmi].id : 'bump';
@@ -171,7 +172,16 @@ class Battle {
       const next = this.foeTeam.findIndex(m => m.hp > 0);
       if (next < 0) return this.victory();
       this.foe = this.foeTeam[next]; this.st.foe = { atk: 0, def: 0, spd: 0 }; this.part = new Set([this.mi]);
-      this.foeHud = false; await this.sendFoe(false);
+      this.foeHud = false;
+      // like a fair referee, you get a chance to swap before the next one comes out
+      if (this.me.hp > 0 && S.party.some((m, i) => i !== this.mi && m.hp > 0)) {
+        await this.say(`${this.trainer.name} is about to send out ${mname(this.foe)}.`);
+        if ((await ask(`Will you switch your wildling?`, ['YES', 'NO'], { cancel: 1 })) === 0) {
+          const idx = await scene(Team, { mode: 'battle', cur: this.mi, keep: true, msg: 'Who will go in?' });
+          if (idx >= 0 && idx !== this.mi) await this.switchTo(idx);
+        }
+      }
+      await this.sendFoe(false);
     }
     if (this.me.hp <= 0) {
       if (!S.party.some(m => m.hp > 0)) {
@@ -241,6 +251,7 @@ class Battle {
       if (mv.me) await this.stage(side, mv.me[0], mv.me[1]);
       if (mv.stop && this.first === side && Math.random() < mv.stop) { this.halted = ds; Snd.sfx('tock'); await this.say(`Time stood still around ${this.label(ds)}!`, { auto: 900 }); }
     } else {
+      if (this.statusFx) await this.statusFx(side, mv);
       if (mv.foe) await this.stage(ds, mv.foe[0], mv.foe[1]);
       if (mv.me) await this.stage(side, mv.me[0], mv.me[1]);
       if (mv.heal) {
@@ -277,9 +288,16 @@ class Battle {
       await this.say(`${mname(m)} gained ${gain} XP!`, { auto: 900 });
       await this.giveXp(m, gain);
     }
+    // the Share Charm: everyone who sat this one out still earns half
+    const rest = S.share && S.bag.sharecharm ? S.party.filter((m, i) => m.hp > 0 && !this.part.has(i) && m.lvl < LVL_MAX) : [];
+    if (rest.length) {
+      const half = Math.max(1, Math.floor(gain / 2));
+      await this.say(`The rest of your team gained ${half} XP from the Share Charm!`, { auto: 900 });
+      for (const m of rest) await this.giveXp(m, half);
+    }
   }
   async giveXp(m, amt) {
-    while (amt > 0 && m.lvl < 50) {
+    while (amt > 0 && m.lvl < LVL_MAX) {
       const need = xpAt(m.lvl + 1) - m.xp, step = Math.min(amt, need), a = xpAt(m.lvl), b = xpAt(m.lvl + 1);
       if (m === this.me) { const x0 = (m.xp - a) / (b - a), x1 = (m.xp + step - a) / (b - a); Snd.sfx('xp'); await tween(Math.max(250, (x1 - x0) * 900), t => this.xpv = lerp(x0, x1, t)); }
       m.xp += step; amt -= step;
@@ -311,7 +329,7 @@ class Battle {
     this.lan.open = true; Snd.sfx('pop'); this.fv.white = true; this.burst([136, 42], ['#fff6c0', '#ffd04a'], 14);
     await tween(320, t => this.fv.scale = 1 - t); this.fv.vis = false; this.fv.white = false; this.fv.scale = 1; this.lan.open = false;
     await tween(260, t => this.lan.y = lerp(34, 52, t * t));
-    const f = this.foe, bonus = it.ghost && hasType(f.sp, 'ghost') ? it.ghost : it.vs && hasType(f.sp, it.vs[0]) ? it.vs[1] : it.bonus, a = ((3 * f.mhp - 2 * f.hp) * SPECIES[f.sp].cr * bonus) / (3 * f.mhp);
+    const f = this.foe, bonus = it.ghost && hasType(f.sp, 'ghost') ? it.ghost : it.vs && hasType(f.sp, it.vs[0]) ? it.vs[1] : it.hour ? Math.min(4, 1 + (this.tn || 0) * 0.3) : it.bonus, a = ((3 * f.mhp - 2 * f.hp) * SPECIES[f.sp].cr * bonus) / (3 * f.mhp);
     let sh = 0; if (a >= 255) sh = 4; else { const b = 65536 / Math.pow(255 / a, 0.1875); while (sh < 4 && Math.random() * 65536 < b) sh++; }
     for (let i = 0; i < Math.min(sh, 3); i++) { await wait(380); Snd.sfx('wobble'); await tween(420, t => this.lan.rot = Math.sin(t * Math.PI * 2) * 0.4); this.lan.rot = 0; }
     await wait(350);
@@ -322,6 +340,7 @@ class Battle {
       await this.say(`Gotcha! ${mname(f)} was caught!`);
       caught(f.sp);
       if (first && fl('journal')) await this.say(`${mname(f)}'s entry was added to the Field Journal!`);
+      await nickname(f);
       if (S.party.length < 6) S.party.push(f); else { S.box.push(f); await this.say(`Your team is full, so ${mname(f)} was sent to the Lantern Shelf at Fernwick's inn.`); }
       this.lan = null; return 'caught';
     }
@@ -387,7 +406,8 @@ class Battle {
     if (flip) { ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, w, w); } else ctx.drawImage(img, dx, dy, w, w);
     ctx.restore();
   }
-  draw() {
+  draw() { this.drawScene(); this.drawUI(); }
+  drawScene() {
     this.anim(G.dt || 0.016);
     const sh = this.shake > 0 ? Math.round(Math.sin(G.time * 70) * 2) : 0;
     ctx.save(); ctx.translate(sh, 0);
@@ -404,10 +424,14 @@ class Battle {
       ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x + ox - p.w / 2), Math.round(p.y - p.h / 2), p.w, p.h);
       if (p.arrow) { ctx.fillRect(Math.round(p.x - 2), Math.round(p.y - p.arrow * 2), 5, 1); }
     }
+    if (this.ov) this.drawOv(false);
     ctx.restore();
     if (this.flash && G.time - this.flash.t < 0.15) { ctx.fillStyle = this.flash.c; ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     if (this.foeHud) this.drawFoeHud();
     if (this.meHud) this.drawMeHud();
+    if (this.trainer) { this.drawTeam(this.foeTeam, 6, this.foeHud ? 37 : 8, false); this.drawTeam(S.party, W - 6, this.meHud ? 74 : 112, true); }
+  }
+  drawUI() {
     box(0, H - 48, W, 48);
     if (!this.ui && this.msg) { const pg = pagesOf(this.msg), L = pg[pg.length - 1]; L.forEach((l, i) => text(l, 8, H - 39 + i * 12)); }
     if (this.ui === 'main') {
@@ -420,24 +444,35 @@ class Battle {
       this.me.moves.forEach((x, i) => { const y = H - 43 + i * 10; if (i === this.msel) cursor(6, y); text(MV[x.id].n, 15, y, x.pp ? INK : '#a89eb4'); hit(0, y - 1, 104, 10, i); });
       const cur = this.me.moves[this.msel], mv = MV[cur.id], t = TYPES[mv.t];
       box(104, H - 48, 72, 48);
-      text('PP', 110, H - 40, '#8a7a9a'); textR(`${cur.pp}/${mv.pp}`, 170, H - 40, cur.pp ? INK : '#b5452a');
-      card(109, H - 30, t[0].length * 8 + 4, 11, t[1]); text(t[0], 111, H - 28, '#fff');
-      text(mv.p ? 'POW ' + mv.p : 'STATUS', 110, H - 15, '#8a7a9a');
+      text('PP', 110, H - 44, '#8a7a9a'); textR(`${cur.pp}/${mv.pp}`, 170, H - 44, cur.pp ? INK : '#b5452a');
+      card(109, H - 34, t[0].length * 8 + 4, 11, t[1]); text(t[0], 111, H - 32, '#fff');
+      if (mv.p) { text('POW', 110, H - 22, '#8a7a9a'); textR(String(mv.p), 170, H - 22); } else text('STATUS', 110, H - 22, '#8a7a9a');
+      text('ACC', 110, H - 12, '#8a7a9a'); textR(mv.a ? String(mv.a) : '---', 170, H - 12);
       hit(104, H - 48, 72, 48, 'back');
     }
+  }
+  // a tray of little lanterns: one per wildling on that side, dark once it has fainted
+  drawTeam(team, x, y, right) {
+    const n = team.length, w = n * 8 + 5, x0 = right ? x - w : x;
+    card(x0, y, w, 10, '#fffaf0');
+    team.forEach((m, i) => {
+      const lx = x0 + 3 + i * 8, up = m.hp > 0;
+      R(ctx, lx + 1, y + 2, 4, 1, INK); R(ctx, lx, y + 3, 6, 5, INK);
+      R(ctx, lx + 1, y + 4, 4, 3, up ? '#ffc24a' : '#8a8296'); if (up) R(ctx, lx + 1, y + 4, 2, 1, '#fff3c0');
+    });
   }
   drawFoeHud() {
     const f = this.foe, x = 4, y = 6;
     box(x, y, 100, 30, '#fffaf0');
     text(mname(f), x + 7, y + 6);
     if (this.wild && S.caught[f.sp]) { ctx.fillStyle = INK; ctx.fillRect(x + 89, y + 6, 5, 7); ctx.fillStyle = '#ffc24a'; ctx.fillRect(x + 90, y + 8, 3, 4); }
-    text('Lv' + f.lvl, x + 7, y + 17); bar(x + 44, y + 18, 50, this.hpv.foe / f.mhp);
+    text(lvTxt(f.lvl), x + 7, y + 17); bar(x + 44, y + 18, 50, this.hpv.foe / f.mhp);
   }
   drawMeHud() {
     const m = this.me, x = 72, y = 84;
     box(x, y, 102, 40, '#fffaf0');
     text(mname(m), x + 7, y + 6);
-    text('Lv' + m.lvl, x + 7, y + 17); bar(x + 46, y + 18, 50, this.hpv.me / m.mhp);
+    text(lvTxt(m.lvl), x + 7, y + 17); bar(x + 46, y + 18, 50, this.hpv.me / m.mhp);
     textR(`${Math.ceil(this.hpv.me)}/${m.mhp}`, x + 96, y + 27);
     ctx.fillStyle = INK; ctx.fillRect(x + 7, y + 36 - 1, 89, 3); ctx.fillStyle = '#4f8fe0'; ctx.fillRect(x + 8, y + 36, Math.round(87 * this.xpv), 1);
   }
