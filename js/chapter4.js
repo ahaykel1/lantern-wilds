@@ -657,7 +657,7 @@ MAPS.ruins_then = Object.assign(ruinBase('then'), {
 // the heart: a golden dais THEN, a broken one NOW
 function oval(c, cx, cy, rx, ry, col) { for (let dy = -ry; dy <= ry; dy++) { const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)) + 0.3); R(c, cx - w, cy + dy, w * 2 + 1, 1, col); } }
 function paintHeart(c, era) {
-  const cx = 8 * 16 + 8, cy = 2 * 16 + 4, k = '#2a1f2a', then = era === 'then';
+  const cx = 14 * 16, cy = 2 * 16 + 8, k = '#2a1f2a', then = era === 'then';
   oval(c, cx, cy + 2, 27, 10, 'rgba(40,20,10,.3)'); oval(c, cx, cy, 26, 10, k);
   oval(c, cx, cy, 25, 9, then ? '#b8843a' : '#8a6a48'); oval(c, cx, cy - 1, 23, 7, then ? '#e8c47a' : '#b0946a'); oval(c, cx, cy - 1, 17, 5, then ? '#f4dca0' : '#c0a478');
   // an hourglass carved in the middle
@@ -982,11 +982,13 @@ async function heartScene() {
   }
   // the scholar who could never read the dials has been following you
   Snd.sfx('era');
-  const q = spawn({ id: 'quill', look: 'quill', x: 2, y: 4, dir: 'up' }), m = spawn({ id: 'mott', look: 'mott', x: 2, y: 5, dir: 'up' });
-  await wait(300); p.dir = 'left';
+  // step up toward the dais, and they come in through the Sun Door behind you
+  if (p.x !== 13) await walk(p, 'left', 1); await walk(p, 'up', 1); p.dir = 'up';
+  const q = spawn({ id: 'quill', look: 'quill', x: 14, y: 8, dir: 'up' }), m = spawn({ id: 'mott', look: 'mott', x: 15, y: 8, dir: 'up' });
+  await wait(300); p.dir = 'down';
   await say("???: Fascinating. Simply fascinating.");
-  await walkTo(q, 2, 2); await walkTo(q, 3, 2); faceTo(q, p);
-  await walkTo(m, 2, 3); faceTo(m, p);
+  await walkTo(q, 14, 5); faceTo(q, p);
+  await walkTo(m, 14, 6); faceTo(m, p);
   await say("QUILL: Six weeks I've spent with those dial-stones, and not one of them would turn for me.|Then a child strolls in and reads them like a picture book. I followed right behind you. Thank you, truly.");
   await say("QUILL: Forgive me. Quill, Admin of the Gloam. Historian, mostly. I'm told I'm also a villain.|MOTT: Uh, Quill? That's the kid. THE kid. From the quarry, and the Works, and the shrine...");
   await say("QUILL: Yes, yes. Captain, would you be so kind as to keep our young friend busy?");
@@ -998,16 +1000,16 @@ async function heartScene() {
   await say("MOTT: Quill, just do the thing! Do the thing NOW!");
   await say("QUILL: Patience, Captain. History cannot be rushed. ...Mostly.|An Unlit Chain. Forged from a lantern that was never lit. It drinks light, and a wildling made of hours is mostly light.");
   Snd.sfx('ghost');
-  if (a) { a.chain = [[3 * 16 + 8, 2 * 16 + 4]]; await emote(a, '!'); }
+  if (a) { a.chain = [[14 * 16 + 8, 5 * 16 + 4]]; await emote(a, '!'); }
   await say("Dark chains snake across the dais and wrap around Aeonyx! It rears up in alarm, its coils tightening around the glass...");
   // the Stillhour: time stops for everyone but Quill
   Snd.stop(); await stillhourStart(a || q, ['quill', 'mott']);
   await say("...and time STOPS.|The dust in the air hangs motionless. The light stops flickering. You can't move a single muscle!");
   await say("QUILL: Ah, a Stillhour. The chain keeps me just outside of it, you see. Don't worry. You'll start again once we're gone. Probably.");
   await say("QUILL: The Unlit Engine needs the Keeper of Time to turn time back. And at the Great Alignment, it will need the Keeper of Space, too.|Starwatch, I believe. Do try to keep up, young reader.");
-  await walkTo(m, 2, 7); hide('mott');
+  await walkTo(m, 14, 8); hide('mott');
   if (a) await tween(700, t => a.alpha = 1 - t); hide('aeonyx');
-  await walkTo(q, 2, 2); await walkTo(q, 2, 7); hide('quill');
+  await walkTo(q, 14, 8); hide('quill');
   await stillhourEnd(); setf('aeonyx_taken'); saveGame();
   await say("...With a gasp, you can move again! The dais is empty.|The golden walls flicker like a candle. Without Aeonyx, this hour can't hold together!");
   Snd.sfx('era'); await tween(700, t => World.wave = t * 6); await fade(1, 400, '#fff4c0'); World.wave = null;
@@ -1083,7 +1085,7 @@ async function useScope() {
   const r = await ask('The tear in the sky fills the lens. Look through the telescope?', ['YES', 'NO']);
   if (r !== 0) return;
   Snd.sfx('warp'); await tween(600, t => World.wave = t * 5); await fade(1, 300, '#e8e0ff'); World.wave = null;
-  World.load('rift', 9, 17, 'up'); await wait(200); await fade(0, 600); G.fade.c = '#000'; saveGame();
+  World.load('rift', 14, 24, 'up'); await wait(200); await fade(0, 600); G.fade.c = '#000'; saveGame();
   if (World.map.enter) await World.map.enter();
 }
 async function riftEnter() {
@@ -1103,13 +1105,13 @@ async function quillRift() {
   if (fl('q_rift')) return;
   const q = npc('quill'); if (!q) return;
   World.p.moving = false; await emote(q, '!'); await approach(q);
-  await say("QUILL: Ah. You found the right rifts. Of course you did.|I spent a month charting where the stars fall. You probably just looked up.");
+  await say("QUILL: Ah. You found the right rifts. Of course you did.|I spent a month charting which rift burns which colour, in which fold of the sky. You probably just looked.");
   await say("QUILL: I'm afraid I can't let you reach the core, young reader. Vesper is about to make history. Or rather... unmake it.");
   const r = await fight({ trainer: { name: 'Admin Quill', look: 'quill', team: [['dialtle', 46], ['shadewick', 47], ['solistoise', 48], ['astrelle', 48]], lose: 'QUILL: Remarkable. I shall write a footnote about you.' }, bg: 'stars', music: 'gloam', reward: 4200 });
   if (r !== 'win') return;
   setf('q_rift'); saveGame();
   await say("QUILL: You know... every footnote I've written about you has been longer than the last.|Vesper says the Unlit Engine will undo every lantern. I keep wondering what else it undoes.");
-  await say("QUILL: ...Never mind. The right rift on this isle leads to the core. You'll want to hurry.");
+  await say("QUILL: ...Never mind. The rift at the top of this isle opens onto the core, while the sky stays folded. You'll want to hurry.");
   await vanish('quill');
 }
 async function riftCore() {
@@ -1117,7 +1119,7 @@ async function riftCore() {
   p.moving = false; await wait(200);
   await say("At the heart of the Folded Sky, a vast whale swims slowly through the starry dark. A golden ring circles its body, and tiny worlds ride along it.|ORRERIX, the Keeper of Space.");
   await say("VESPER: Every place in the valley is stitched to every other by this one wildling. Pull a single thread, and the whole cloth moves.");
-  Snd.sfx('ghost'); o.chain = [[7 * 16 + 8, 2 * 16], [11 * 16 + 8, 2 * 16], [8 * 16, 5 * 16], [11 * 16, 5 * 16]];
+  Snd.sfx('ghost'); o.chain = [[12 * 16 + 8, 2 * 16], [16 * 16 + 8, 2 * 16], [13 * 16, 5 * 16], [16 * 16, 5 * 16]];
   await emote(o, '!');
   await say("Dark chains lash out from Vesper's hands and wrap around Orrerix! It thrashes, and the tiny worlds on its ring grind to a stop.");
   await tween(600, t => World.wave = Math.sin(t * Math.PI) * 4); World.wave = null;

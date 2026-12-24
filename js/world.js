@@ -448,9 +448,10 @@ const World = {
     for (const it of this.items.concat(others.filter(o => o.item && onScreen(o)))) itemBall(ctx, it.x * 16 - cx, it.y * 16 - cy - 1 + (Math.floor(G.time * 2) % 2));
     const ents = [p, ...this.npcs, ...others.filter(o => !o.item && onScreen(o))].map(e => ({ e, r: rpos(e) })).sort((a, b) => a.r[1] - b.r[1]);
     for (const { e, r } of ents) {
-      const X = Math.round(r[0] - cx), Y = Math.round(r[1] - cy);
+      const X = Math.round(r[0] - cx) + (e.px || 0), Y = Math.round(r[1] - cy);
       const big = e.big || 0; // a legend in its own home can be drawn at twice the size
       if (X < -16 - big / 2 || Y < -24 || X > W + big / 2 || Y > H + 8 + big) continue;
+      if (e.paintE) { e.paintE(ctx, X, Y, e); continue; } // statues and other things that draw themselves
       if (e.spr) {
         const b = Math.round(Math.sin(G.time * 2.4) * 2), z = big || 32;
         ctx.fillStyle = 'rgba(20,10,40,.3)'; if (big) { ctx.fillRect(X - 8, Y + 13, 32, 2); ctx.fillRect(X - 4, Y + 12, 24, 4); } else { ctx.fillRect(X + 1, Y + 13, 14, 2); ctx.fillRect(X + 3, Y + 12, 10, 4); }
