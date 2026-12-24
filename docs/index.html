@@ -2152,7 +2152,7 @@ async function pickStarter(sp) {
   const rv = RIVAL_OF[sp], j = npc('juno'), lx = { emberkit: 5, puddlop: 6, sprigling: 7 }[rv];
   await walkTo(j, lx, 4); j.dir = 'up'; await wait(250);
   await say(`JUNO: Then I'll take this one! Come on out, ${SPECIES[rv].n}!`);
-  Snd.jingle('item'); await say(`Juno received ${SPECIES[rv].n}!`);
+  setf('juno_took'); Snd.jingle('item'); await say(`Juno received ${SPECIES[rv].n}!`);
   faceTo(j, World.p); await say("JUNO: Heh, our partners look ready to go. This is gonna be fun!");
 }
 async function rivalOne() {
@@ -2219,7 +2219,26 @@ function wrap(s, n = 20) {
   for (const para of s.split('\n')) { let line = ''; for (const w of para.split(' ')) { if (!line) line = w; else if ((line + ' ' + w).length <= n) line += ' ' + w; else { out.push(line); line = w; } } out.push(line); }
   return out;
 }
-function pagesOf(s) { const res = []; for (const pg of sub(s).split('|')) { const L = wrap(pg.trim()); for (let i = 0; i < L.length; i += 3) res.push(L.slice(i, i + 3)); } return res; }
+// a page holds 3 lines. Whole sentences go together on a page: one that won't fit starts a fresh page instead of
+// being split mid-way, and only a sentence longer than a whole page ever runs across two
+const DLG_BIG = 58;
+function pagesOf(s, per = 3) {
+  const res = [];
+  for (const pg of sub(s).split('|')) {
+    const sents = pg.trim().replace(/([.!?\u2026]+["')]?)\s+/g, '$1\u0001').split('\u0001').filter(Boolean);
+    let cur = '';
+    for (const sn of sents) {
+      const both = cur ? cur + ' ' + sn : sn;
+      if (wrap(both).length <= per) { cur = both; continue; }
+      if (cur) res.push(wrap(cur));
+      const L = wrap(sn); let i = 0;
+      for (; L.length - i > per; i += per) res.push(L.slice(i, i + per));
+      cur = L.slice(i).join(' ');
+    }
+    if (cur || !sents.length) res.push(wrap(cur));
+  }
+  return res;
+}
 // type badges for a wildling; wraps to a second row if they don't fit. Returns the y below them.
 function typeBadges(sp, x, y, maxX = W - 4) {
   let cx = x, cy = y;
@@ -2229,7 +2248,8 @@ function typeBadges(sp, x, y, maxX = W - 4) {
 function card(x, y, w, h, fill = '#fffaf0', line = INK) { ctx.fillStyle = line; ctx.fillRect(x + 1, y, w - 2, h); ctx.fillRect(x, y + 1, w, h - 2); ctx.fillStyle = fill; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
 
 class Dlg {
-  constructor(t, o, res) { this.o = o || {}; this.res = res; this.pg = pagesOf(t); this.p = 0; this.c = 0; this.sel = 0; this.w = 0; }
+  // out of battle the box is a line taller, so most sentences fit on one page; in battle it keeps clear of the HP boxes
+  constructor(t, o, res) { this.o = o || {}; this.res = res; this.big = !G.scenes.some(s => s instanceof Battle); this.pg = pagesOf(t, this.big ? 4 : 3); this.p = 0; this.c = 0; this.sel = 0; this.w = 0; }
   get len() { return this.pg[this.p].join('').length; }
   get full() { return this.c >= this.len; }
   get last() { return this.p === this.pg.length - 1; }
@@ -2249,12 +2269,12 @@ class Dlg {
     if (P('a') || P('b') || tp !== undefined) { Snd.sfx('tick'); this.next(); }
   }
   next() { if (this.last) this.done(); else { this.p++; this.c = 0; } }
-  done(v, back) { pop(this); if (this.o.choices) Snd.sfx(back ? 'back' : 'ok'); this.res(v); }
+  done(v, back) { pop(this); G.dlgEnd = G.fno; if (this.o.choices) Snd.sfx(back ? 'back' : 'ok'); this.res(v); }
   draw() {
-    const y = H - 48; box(0, y, W, 48);
+    const bh = this.big ? DLG_BIG : 48, y = H - bh; box(0, y, W, bh);
     let n = Math.floor(this.c);
-    this.pg[this.p].forEach((l, i) => { if (n > 0) text(l.slice(0, n), 8, y + 9 + i * 12); n -= l.length; });
-    if (this.full && !(this.last && this.o.choices) && !this.o.auto && Math.floor(G.time * 2.5) % 2) text('▼', W - 15, y + 38);
+    this.pg[this.p].forEach((l, i) => { if (n > 0) text(l.slice(0, n), 8, y + (this.big ? 7 : 9) + i * 12); n -= l.length; });
+    if (this.full && !(this.last && this.o.choices) && !this.o.auto && Math.floor(G.time * 2.5) % 2) text('▼', W - 15, y + bh - 10);
     if (this.full && this.last && this.o.choices) {
       const ch = this.o.choices, w = Math.max(...ch.map(c => c.length)) * 8 + 26, h = ch.length * 14 + 9, bx = W - w, by = y - h + 2;
       box(bx, by, w, h);
@@ -3361,6 +3381,7 @@ async function fight(o) {
     await fade(0, 220);
     let r = 'lose';
     try { r = await b.run(); } catch (e) { console.error(e); r = 'run'; }
+    if (typeof unmimic === 'function') unmimic(b);
     await fade(1, 320); pop(b);
     for (const m of S.party) { if (m.hp < 0) m.hp = 0; }
     if (r === 'lose' && !o.canLose) {
@@ -3689,6 +3710,8 @@ class Battle {
       const first = !S.caught[f.sp];
       await this.say(`Gotcha! ${mname(f)} was caught!`);
       caught(f.sp);
+      // catching a wildling is a win too: the team earns the same XP as for beating it
+      await this.awardXp();
       if (first && fl('journal')) await this.say(`${mname(f)}'s entry was added to the Field Journal!`);
       await nickname(f);
       if (S.party.length < 6) S.party.push(f); else { S.box.push(f); await this.say(`Your team is full, so ${mname(f)} was sent to the Lantern Shelf at Fernwick's inn.`); }
@@ -6598,6 +6621,13 @@ async function ch4End() {
 }
 async function junoEpilogue() {
   await say("JUNO: Eight crests, two legends, and one very weird clock. What a chapter, huh?|I'm going to go tell Ivy everything. Again. She's going to need a bigger notebook!");
+  // her partner's line, passed on: an egg from the lantern Juno picked on day one
+  if (typeof giveRivalEgg === 'function' && !fl('egg_juno') && S.starter) {
+    const sp = RIVAL_OF[S.starter], a = SPECIES[sp].evo && SPECIES[sp].evo[1], top = a && SPECIES[a].evo ? SPECIES[a].evo[1] : a || sp;
+    await say(`JUNO: Oh! Wait, wait. I almost forgot the best part.|My ${SPECIES[top].n} has been sitting on something all week and wouldn't let anyone near it... It's an EGG!`);
+    await say(`JUNO: It's a ${SPECIES[sp].n} egg. A little one from the same lantern as my partner.|Remember Ivy's table? You and me each picked one. Now you'll have a friend from mine too. Take good care of it, okay?`);
+    await giveRivalEgg('juno', sp);
+  }
   setf('j4done'); await vanish('juno');
 }
 // the Keepers of Time and Space, waiting where they belong: catch one, or lose it forever
@@ -10179,9 +10209,10 @@ async function sloaneTheft() {
   const L = MAPS.lodge, d0 = L.draw;
   L.draw = (c, cx, cy) => {
     if (d0) d0(c, cx, cy);
-    if (!fl('sl0') || !S.starter) return;
-    const x = { emberkit: 5, puddlop: 6, sprigling: 7 }[THIRD_OF[S.starter]];
-    tableT(c, x * 16 - cx, 3 * 16 - cy, nbOf(L, x, 3, 't123'));
+    if (!fl('starter') || !S.starter) return;
+    // every lantern that left the table: yours, Juno's, and (once she's been) Sloane's
+    const gone = [S.starter]; if (fl('juno_took') || fl('rival1')) gone.push(RIVAL_OF[S.starter]); if (fl('sl0')) gone.push(THIRD_OF[S.starter]);
+    for (const sp of gone) { const x = { emberkit: 5, puddlop: 6, sprigling: 7 }[sp]; if (x) tableT(c, x * 16 - cx, 3 * 16 - cy, nbOf(L, x, 3, 't123')); }
   };
 }
 
@@ -10300,6 +10331,13 @@ async function slFive() {
   if (r !== 'win') return;
   setf('sl5');
   await say("SLOANE: When the beacon's lit, come visit. I'll even say please.|...Don't tell anyone I said that.");
+  // the lantern nobody picked comes back to Hollowbrook after all
+  if (typeof giveRivalEgg === 'function' && !fl('egg_sloane')) {
+    const [t] = slLine();
+    await say(`SLOANE: ...Hang on. One more thing.|My ${SPECIES[b].n} has been guarding this for days. Growls at anyone who gets close. Even me.`);
+    await say(`SLOANE: It's a ${SPECIES[t].n} egg. I can't relight a beacon and babysit at the same time.|Ivy wanted all three lanterns to go to Hollowbrook kids. So. Now they have. Don't make it weird.`);
+    await giveRivalEgg('sloane', t);
+  }
   await walkTo(s, 13, 4); await walkTo(s, 20, 4); await walkTo(s, 20, 9); hide('sloane');
   Snd.play(World.map.music);
 }
@@ -11682,6 +11720,613 @@ innHeal = async function () {
 </script>
 <script>
 'use strict';
+/* ================= Smudgel, the Fallow Farm Nursery, and eggs ================= */
+
+/* ---------- Smudgel: a lump of living putty that takes the shape of whatever it faces ---------- */
+SPECIES.smudgel = {
+  n: 'Smudgel', t: 'plain', b: [48, 48, 48, 48], cr: 35, xp: 61,
+  learn: [[1, 'mimicry']],
+  d: 'A lump of living putty. It presses itself against other wildlings to learn their shape, then forgets its own face for a while.',
+  draw(p) {
+    const B = '#c4a6e6', L = '#efe2fb', Dk = '#9a78c8';
+    p.f(E(24, 41, 16, 4.6), B);                       // the puddle it sits in
+    p.f(E(9.5, 33, 4.4, 3.2, -0.5), B); p.f(E(38.5, 33, 4.4, 3.2, 0.5), B); // pinched-out nubs
+    p.f(E(24, 30, 13.5, 12), B);
+    p.f(E(25.5, 16.5, 3.4, 4.6, 0.35), B);           // a tuft pulled up like soft clay
+    p.f(E(24, 35, 7.5, 5), L, { line: false });
+    // a fingerprint pressed into its forehead
+    p.f(ringF(24, 22.5, 6.2, 3.6, 0, 1.1), Dk, { flat: true, line: false });
+    p.f(ringF(24, 22.5, 3.6, 2, 0, 1), Dk, { flat: true, line: false });
+    p.dot(24, 22.5, Dk);
+    p.f(E(33, 39, 2.2, 1.3), L, { flat: true, line: false });
+    p.eye(19, 29, { w: 3.4, h: 3.6 }); p.eye(29, 29, { w: 3.4, h: 3.6 });
+    p.mouth(24, 33.5, 'w'); p.blush(14.5, 32.5); p.blush(33.5, 32.5);
+  }
+};
+DEX.push('smudgel');
+MV.mimicry = { n: 'Mimicry', t: 'plain', p: 0, pp: 10, mimic: true };
+if (MAPS.marsh && MAPS.marsh.enc) MAPS.marsh.enc.push(['smudgel', 6, 27, 30]);
+
+// a copy keeps its own health, but takes the shape, types, strength and moves of what it copied
+function unform(m) {
+  const o = m && m._orig; if (!o) return;
+  m.sp = o.sp; m.moves = o.moves; delete m._orig; calc(m);
+}
+function unmimic(b) {
+  for (const m of S.party.concat(S.box || [], (b && b.foeTeam) || [])) unform(m);
+}
+{
+  const sfx0 = Battle.prototype.statusFx;
+  Battle.prototype.statusFx = async function (side, mv) {
+    if (!mv.mimic) return sfx0 ? sfx0.call(this, side, mv) : undefined;
+    const ds = side === 'me' ? 'foe' : 'me', A = side === 'me' ? this.me : this.foe, D = side === 'me' ? this.foe : this.me, v = side === 'me' ? this.mv : this.fv;
+    if (A._orig || !D || D.hp <= 0) { await this.say('But it failed!'); return; }
+    Snd.sfx('xp');
+    v.white = true;
+    await tween(260, t => v.scale = 1 - 0.35 * Math.sin(t * Math.PI));
+    A._orig = { sp: A.sp, moves: A.moves };
+    A.sp = D.sp; A.atk = D.atk; A.def = D.def; A.spd = D.spd;
+    A.moves = D.moves.map(s => ({ id: s.id, pp: Math.min(5, MV[s.id].pp) }));
+    this.st[side] = Object.assign({}, this.st[ds]);
+    await tween(260, t => v.scale = 1 - 0.35 * Math.sin(t * Math.PI));
+    v.white = false; v.scale = 1; Snd.sfx('pop');
+    await this.say(`${this.label(side)} squished itself into the shape of ${SPECIES[D.sp].n}!`);
+  };
+  // the battle keeps calling a copy by its real name
+  const lab0 = Battle.prototype.label;
+  Battle.prototype.label = function (side) {
+    const m = side === 'me' ? this.me : this.foe;
+    if (!m || !m._orig || m.nick) return lab0.call(this, side);
+    const n = SPECIES[m._orig.sp].n;
+    return side === 'me' ? n : (this.wild ? 'Wild ' : 'Foe ') + n;
+  };
+  // levelling up happens to the real wildling, not the shape it's wearing
+  const gx0 = Battle.prototype.giveXp;
+  Battle.prototype.giveXp = async function (m, amt) {
+    const o = m._orig; if (!o) return gx0.call(this, m, amt);
+    const form = { sp: m.sp, moves: m.moves, atk: m.atk, def: m.def, spd: m.spd };
+    m.sp = o.sp; m.moves = o.moves;
+    try { await gx0.call(this, m, amt); } finally { o.moves = m.moves; Object.assign(m, form); }
+  };
+  const ax0 = Battle.prototype.awardXp;
+  Battle.prototype.awardXp = async function () {
+    const f = this.foe, o = f && f._orig; if (!o) return ax0.call(this);
+    const sp = f.sp; f.sp = o.sp;
+    try { return await ax0.call(this); } finally { f.sp = sp; }
+  };
+  // coming back to its lantern, a copy slumps back into putty
+  const sw0 = Battle.prototype.switchTo;
+  Battle.prototype.switchTo = async function (idx, forced) { if (this.me && this.me._orig) unform(this.me); return sw0.call(this, idx, forced); };
+  // a lantern's light shows what it really is: you catch the Smudgel, not its disguise
+  const tl0 = Battle.prototype.throwLantern;
+  Battle.prototype.throwLantern = async function (it) {
+    const f = this.foe, o = f && f._orig; if (!o) return tl0.call(this, it);
+    const form = { sp: f.sp, moves: f.moves, atk: f.atk, def: f.def, spd: f.spd };
+    unform(f);
+    const r = await tl0.call(this, it);
+    if (r !== 'caught') { f._orig = o; Object.assign(f, form); if (this.fv.vis) await this.say(`The light showed its true shape... then the Smudgel squished back into a ${SPECIES[f.sp].n}!`); }
+    return r;
+  };
+}
+
+/* ---------- breeding rules ---------- */
+const NO_BREED = new Set(['veilux', 'aeonyx', 'orrerix', 'aspyre']);
+const PRE_EVO = {};
+for (const k in SPECIES) { const e = SPECIES[k].evo; if (e && e[1]) PRE_EVO[e[1]] = k; }
+function baseOf(sp) { let s = sp, n = 0; while (PRE_EVO[s] && n++ < 5) s = PRE_EVO[s]; return s; }
+// 0 = they won't, 0.3 = maybe, 0.5 = they get along, 0.7 = very well
+function dcCompat(a, b) {
+  if (!a || !b) return 0;
+  const A = a.sp, B = b.sp;
+  if (NO_BREED.has(A) || NO_BREED.has(B)) return 0;
+  const sa = A === 'smudgel', sb = B === 'smudgel';
+  if (sa && sb) return 0;
+  if (sa || sb) return 0.3;
+  if (baseOf(A) === baseOf(B)) return 0.7;
+  return typesOf(A).some(t => typesOf(B).includes(t)) ? 0.5 : 0;
+}
+function dcEggOf(a, b) {
+  const sp = a.sp === 'smudgel' ? baseOf(b.sp) : b.sp === 'smudgel' ? baseOf(a.sp) : baseOf(pick([a, b]).sp);
+  // each strength is the better of a coin flip and one parent's
+  const iv = [0, 1, 2, 3].map(i => Math.max(irnd(0, 7), pick([a, b]).iv[i] || 0));
+  return { sp, iv, left: 420 };
+}
+const EGG_MAX = 3;
+const eggs = () => S.eggs || (S.eggs = []);
+
+/* ---------- wildlings at the nursery grow a little with every step you take ---------- */
+function dcTick() {
+  const dc = S.dc;
+  if (dc && dc.length) {
+    for (const m of dc) if (m.lvl < LVL_MAX) m.xp = Math.min(m.xp + 1, xpAt(LVL_MAX));
+    if (dc.length === 2 && !S.dcEgg) {
+      S.dcSteps = (S.dcSteps || 0) + 1;
+      if (S.dcSteps >= 180) { S.dcSteps = 0; if (Math.random() < dcCompat(dc[0], dc[1])) S.dcEgg = dcEggOf(dc[0], dc[1]); }
+    }
+  }
+  for (const e of S.eggs || []) if (e.left > 0) e.left--;
+}
+// what a stay did: levels gained (moves learned on the way, the oldest forgotten to make room)
+function dcGrow(m) {
+  const learned = [], l0 = m.lvl;
+  while (m.lvl < LVL_MAX && m.xp >= xpAt(m.lvl + 1)) {
+    m.lvl++;
+    for (const [l, id] of SPECIES[m.sp].learn) if (l === m.lvl && !m.moves.some(x => x.id === id)) {
+      if (m.moves.length >= 4) m.moves.shift();
+      m.moves.push({ id, pp: MV[id].pp }); learned.push(MV[id].n);
+    }
+  }
+  calc(m);
+  return { n: m.lvl - l0, learned };
+}
+{
+  const os0 = World.onStep;
+  World.onStep = function () {
+    const b0 = World.busy;
+    os0.call(this);
+    if (!S) return;
+    dcTick();
+    if (World.busy > b0 || this.p.mv) return;
+    const e = (S.eggs || []).find(e => e.left <= 0);
+    if (e) { this.p.moving = false; run(() => hatchEgg(e)); }
+  };
+}
+
+/* ---------- the pen: what you left shows up playing with the farm's wildlings ---------- */
+const DC_SPOTS = [[19, 9], [23, 11]];
+function dcRefresh() {
+  if (World.mid !== 'fallow') return;
+  World.npcs = World.npcs.filter(n => n.id !== 'dc0' && n.id !== 'dc1');
+  for (const d of MAPS.fallow.npcs) if ((d.id === 'dc0' || d.id === 'dc1') && d.cond()) World.npcs.push(ent(Object.assign({}, d, { spr: d.spr, def: d, ox: d.x, oy: d.y })));
+}
+if (MAPS.fallow) {
+  const N = MAPS.fallow.npcs;
+  DC_SPOTS.forEach(([x, y], i) => N.push({
+    id: 'dc' + i, x, y, dir: 'down', wander: true,
+    cond: () => !!(S.dc && S.dc[i]),
+    get spr() { return S.dc && S.dc[i] ? S.dc[i].sp : 'nibbit'; },
+    talk: async () => { const m = S.dc && S.dc[i]; if (m) { Snd.cry && Snd.cry(m.sp); await say(`${mname(m)} is having a lovely time in the pen.`); } }
+  }));
+  const k = N.find(n => n.id === 'fpen');
+  if (k) k.talk = () => nurseryTalk();
+  { const R = MAPS.fallow.rows; if (R[8][17] === '.') R[8] = R[8].slice(0, 17) + 'S' + R[8].slice(18); }
+  MAPS.fallow.signs['17,8'] = 'FALLOW FARM NURSERY|We look after your wildlings while you travel.|Leave two friends together and you may find an egg!';
+}
+
+async function nurseryTalk() {
+  if (!S.dc) S.dc = [];
+  if (!fl('dc_met')) {
+    setf('dc_met');
+    await say("PIA: Hi there! I'm Pia. Welcome to the Fallow Farm Nursery!|I look after wildlings while their friends travel. They grow a little stronger just playing in the pen.|Leave two together, and if they get along... sometimes I come back to find an egg!");
+  }
+  // eggs from Juno and Sloane that never reached you: a full basket, or they left before this nursery opened
+  const held = S.piaEggs || (S.piaEggs = []);
+  for (const [who, f, nm, sp] of [['juno', 'j4done', 'Juno', RIVAL_OF[S.starter]], ['sloane', 'sl5', 'Sloane', THIRD_OF[S.starter]]])
+    if (fl(f) && !fl('egg_' + who) && sp) { setf('egg_' + who); held.push(rivalEggOf(nm, sp)); }
+  while (held.length && eggs().length < EGG_MAX) {
+    const e = held.shift();
+    await say(`PIA: Oh! Before I forget: ${e.from.slice(5)} came by looking for you, and left this in my care.|It's an EGG! ${e.from.slice(5)} said you'd know what it means.`);
+    eggs().push(e); Snd.jingle('item'); await say('{P} received the Egg!');
+  }
+  if (held.length) await say(`PIA: I'm still keeping ${held.length > 1 ? held.length + ' eggs' : 'an egg'} warm for you. Come back when your basket has room!`);
+  if (S.dcEgg) {
+    await say("PIA: Oh! You're back! I have news...|While you were away, your wildlings were found sitting on an EGG!|We don't know exactly how it happens. Nobody does! But it's yours.");
+    if (eggs().length >= EGG_MAX) await say("PIA: ...Oh, but your egg basket is already full. I'll keep this one warm until you have room.");
+    else {
+      eggs().push(S.dcEgg); S.dcEgg = null; Snd.jingle('item');
+      await say('{P} received the Egg!|PIA: Keep it with you as you walk. Eggs hatch when they feel the road.|You can check on it any time from the menu.');
+    }
+  }
+  while (true) {
+    const r = await ask('PIA: What can I do for you?', ['LEAVE ONE', 'TAKE BACK', 'HOW ARE THEY?', 'BYE']);
+    if (r === 0) await dcLeave();
+    else if (r === 1) await dcTake();
+    else if (r === 2) await dcChat();
+    else { await say('PIA: Safe travels! We\'ll be right here.'); return; }
+  }
+}
+async function dcLeave() {
+  if (S.dc.length >= 2) return say('PIA: Our pen only has room for two of yours at a time.');
+  const healthy = S.party.filter(m => m.hp > 0);
+  if (S.party.length <= 1) return say("PIA: You'll want at least one wildling with you on the road!");
+  const v = await scene(PickList, 'Leave which wildling?', S.party.map((m, i) => ({ t: `${mname(m)}  Lv${m.lvl}`, v: i })));
+  if (v == null || v < 0) return;
+  const m = S.party[v];
+  if (m.hp > 0 && healthy.length <= 1) return say("PIA: That's your only wildling who can still battle! Keep it with you for now.");
+  S.party.splice(v, 1); S.dc.push(m); m.dcLv = m.lvl; healMon(m);
+  Snd.sfx('pop'); dcRefresh();
+  await say(`PIA: I'll take good care of ${mname(m)}. It's already eyeing the Nibbit!`);
+  if (S.dc.length === 2) await dcChat();
+}
+async function dcTake() {
+  if (!S.dc.length) return say("PIA: We aren't looking after any of yours right now.");
+  if (S.party.length >= 6) return say('PIA: Your team is full! Make some room first.');
+  const v = await scene(PickList, 'Take back which?', S.dc.map((m, i) => { const g = dcLevelNow(m); return { t: `${mname(m)}  Lv${g}`, v: i }; }));
+  if (v == null || v < 0) return;
+  const m = S.dc[v], fee = 100 + 100 * Math.max(0, dcLevelNow(m) - (m.dcLv || m.lvl));
+  if ((await ask(`PIA: That'll be ¢${fee} for the stay. All right?`, ['YES', 'NO'])) !== 0) return;
+  if (S.coins < fee) return say("PIA: Oh dear, you don't have enough coins. I'll keep looking after it for now!");
+  S.coins -= fee;
+  const g = dcGrow(m); S.dc.splice(v, 1); delete m.dcLv; healMon(m); S.party.push(m);
+  Snd.jingle('item'); dcRefresh();
+  await say(`{P} took back ${mname(m)}!` + (g.n ? `|${mname(m)} grew ${g.n} level${g.n > 1 ? 's' : ''} while it played!` : '') + (g.learned.length ? `|It even picked up ${g.learned.join(' and ')}!` : ''));
+}
+function dcLevelNow(m) { let l = m.lvl; while (l < LVL_MAX && m.xp >= xpAt(l + 1)) l++; return l; }
+async function dcChat() {
+  const [a, b] = S.dc;
+  if (!a) return say("PIA: The pen is all ours right now. Nibbit's been bored!|Tip: a squishy wildling called Smudgel lives in Mossmere Marsh. It'll get along with almost anyone.");
+  if (!b) return say(`PIA: ${mname(a)} is playing with the farm's wildlings. I think it'd like a friend of its own, though.`);
+  const c = dcCompat(a, b);
+  const line = c >= 0.7 ? `${mname(a)} and ${mname(b)} get along wonderfully! They never leave each other's side.`
+    : c >= 0.5 ? `${mname(a)} and ${mname(b)} get along nicely.`
+    : c > 0 ? `${mname(a)} and ${mname(b)} seem to be getting along all right.`
+    : `${mname(a)} and ${mname(b)} would rather play with the farm's wildlings than with each other.`;
+  await say('PIA: ' + line);
+  if (!c && (NO_BREED.has(a.sp) || NO_BREED.has(b.sp))) await say("PIA: Between you and me... I don't think a legend like that has ever been seen near an egg.");
+}
+
+/* ---------- eggs: drawn in pixels, and hatched on the road ---------- */
+function eggCol(sp) { return TYPES[SPECIES[sp].t][1]; }
+// a pixel egg: wob shears it side to side, cr (0..4) cracks it from the top
+function drawEgg(c, cx, cy, col, o = {}) {
+  const rx = o.rx || 13, ry = o.ry || 17, wob = o.wob || 0, cr = o.cr || 0;
+  const row = y => { const t = y / ry, w = rx * Math.sqrt(Math.max(0, 1 - t * t)) * (t < 0 ? 0.82 + 0.18 * (1 + t) : 1); return Math.round(w); };
+  const sx = y => Math.round(wob * (y + ry) / (2 * ry) * 3);
+  for (let y = -ry; y <= ry; y++) { const w = row(y); if (w <= 0) continue; c.fillStyle = '#2a1f33'; c.fillRect(cx - w - 1 + sx(y), cy + y, w * 2 + 2, 1); }
+  for (let y = -ry + 1; y < ry; y++) {
+    const w = row(y) - 1; if (w <= 0) continue;
+    c.fillStyle = '#f6edd6'; c.fillRect(cx - w + sx(y), cy + y, w * 2, 1);
+    c.fillStyle = '#ddd0b4'; c.fillRect(cx + w - Math.max(1, Math.round(w * 0.35)) + sx(y), cy + y, Math.max(1, Math.round(w * 0.35)), 1);
+    if (y < -ry / 3) { c.fillStyle = '#ffffff'; c.fillRect(cx - w + 2 + sx(y), cy + y, Math.max(1, Math.round(w * 0.3)), 1); }
+  }
+  const sp = [[-0.45, -0.3, 0.22], [0.35, 0.05, 0.28], [-0.2, 0.45, 0.2], [0.15, -0.55, 0.15]];
+  for (const [u, v, r] of sp) {
+    const X = cx + Math.round(u * rx), Y = cy + Math.round(v * ry), R = Math.max(1, Math.round(r * rx));
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (i * i + j * j <= R * R) { c.fillStyle = col; c.fillRect(X + i + sx(Y - cy + j), Y + j, 1, 1); }
+  }
+  if (cr > 0) {
+    c.fillStyle = '#2a1f33';
+    const pts = [[0, -ry + 2], [-2, -ry + 5], [1, -ry + 8], [-3, -ry + 11], [2, -ry + 13], [-1, -ry + 16], [3, -ry + 18]].slice(0, 2 + cr);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let s = 0; s <= n; s++) { const x = Math.round(x0 + (x1 - x0) * s / n), y = Math.round(y0 + (y1 - y0) * s / n); c.fillRect(cx + x + sx(y), cy + y, 1, 1); }
+    }
+  }
+}
+class HatchScene {
+  constructor(e) { this.e = e; this.wob = 0; this.cr = 0; this.glow = 0; this.mon = null; }
+  get opaque() { return true; }
+  draw() {
+    const g = ctx.createRadialGradient(88, 70, 4, 88, 70, 110); g.addColorStop(0, '#4a5a3a'); g.addColorStop(1, '#16201a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 24; i++) { const a = (G.time * 0.35 + i / 24) % 1, x = (i * 53) % W; ctx.fillStyle = `rgba(255,240,180,${0.6 * (1 - a)})`; ctx.fillRect(x, 140 - a * 120, 1, 1); }
+    ctx.fillStyle = 'rgba(20,10,30,.35)'; ctx.fillRect(74, 99, 28, 3); ctx.fillRect(70, 100, 36, 1);
+    if (this.mon) ctx.drawImage(monSprite(this.mon.sp, 64), 56, 38);
+    else drawEgg(ctx, 88, 82, eggCol(this.e.sp), { wob: this.wob, cr: this.cr });
+    if (this.glow > 0) { ctx.fillStyle = `rgba(255,255,255,${this.glow})`; ctx.fillRect(0, 0, W, H); }
+  }
+}
+async function hatchEgg(e) {
+  const i = eggs().indexOf(e); if (i < 0) return;
+  await say('Oh?');
+  const sc = push(new HatchScene(e));
+  Snd.stop(); await fade(0, 300);
+  for (let k = 0; k < 4; k++) {
+    await wait(380 - k * 60);
+    Snd.sfx('wobble'); await tween(320, t => sc.wob = Math.sin(t * Math.PI * 2) * (1 + k * 0.4)); sc.wob = 0;
+    if (k) { sc.cr = k; Snd.sfx('tock'); }
+  }
+  await wait(250);
+  await tween(260, t => sc.glow = t);
+  const m = mkMon(e.sp, 5); if (e.iv) { m.iv = e.iv.slice(); calc(m); m.hp = m.mhp; }
+  if (e.from) m.from = e.from;
+  sc.mon = m; eggs().splice(i, 1);
+  seen(m.sp); caught(m.sp);
+  await tween(500, t => sc.glow = 1 - t);
+  Snd.cry && Snd.cry(m.sp); await wait(Snd.jingle('caught') * 0.4);
+  await say(`${SPECIES[m.sp].n} hatched from the Egg!`);
+  await nickname(m);
+  if (S.party.length < 6) S.party.push(m);
+  else { S.box.push(m); await say(`Your team is full, so ${mname(m)} was sent to the Lantern Shelf at Fernwick's inn.`); }
+  await fade(1, 300); pop(sc);
+  Snd.play(World.map.music);
+  await fade(0, 300);
+}
+
+/* ---------- the egg basket, from the menu ---------- */
+function eggHint(e) {
+  return e.left > 280 ? 'It sits very still. It will be a long while yet.'
+    : e.left > 140 ? 'Something moves inside it now and then.'
+    : e.left > 40 ? 'Little sounds come from inside!'
+    : "It's warm and wobbling. It's about to hatch!";
+}
+class EggBasket {
+  constructor(res) { this.res = res; }
+  get opaque() { return true; }
+  update() { if (P('a') || P('b') || P('menu') || I.tap) { Snd.sfx('back'); pop(this); this.res(); } }
+  draw() {
+    ctx.fillStyle = '#5a7a4a'; ctx.fillRect(0, 0, W, H);
+    card(4, 4, W - 8, 14, '#fffaf0'); text('EGG BASKET', 10, 7);
+    const E = eggs();
+    if (!E.length) { card(4, 22, W - 8, 40, '#fffaf0'); text('No eggs right now.', 10, 28); text('Visit the nursery in', 10, 40); text('Fallowmere!', 10, 50); return; }
+    E.forEach((e, i) => {
+      const y = 22 + i * 50;
+      card(4, y, W - 8, 46, '#fffaf0');
+      drawEgg(ctx, 22, y + 23, eggCol(e.sp), { rx: 9, ry: 12, wob: e.left <= 40 ? Math.sin(G.time * 9) : 0 });
+      const L = wrap(eggHint(e), 16);
+      L.slice(0, 3).forEach((s, j) => text(s, 40, y + 4 + j * 10));
+      if (e.from) text(e.from, 40, y + 35, '#8a7a9a');
+    });
+  }
+}
+{
+  const b0 = Pause.prototype.build;
+  Pause.prototype.build = function () {
+    b0.call(this);
+    if (!(S.eggs && S.eggs.length)) return;
+    const it = this.L.it, at = Math.max(0, it.findIndex(x => x.v === 'bag') + 1);
+    it.splice(at, 0, { t: 'EGGS', v: 'eggs' });
+    this.L = new List(it, { sel: this.L.sel });
+  };
+  const g0 = Pause.prototype.go;
+  Pause.prototype.go = async function (v) {
+    if (v !== 'eggs') return g0.call(this, v);
+    this.busy = true;
+    try { await scene(EggBasket); this.build(); } finally { this.busy = false; }
+  };
+}
+
+/* ---------- the rivals' parting gifts: eggs from the lanterns they picked ---------- */
+function rivalEggOf(name, sp) { return { sp, iv: [0, 1, 2, 3].map(() => irnd(3, 7)), left: 300, from: 'From ' + name }; }
+async function giveRivalEgg(who, sp) {
+  const e = rivalEggOf(who === 'juno' ? 'Juno' : 'Sloane', sp);
+  setf('egg_' + who);
+  if (eggs().length >= EGG_MAX) {
+    (S.piaEggs || (S.piaEggs = [])).push(e);
+    await say("{P}'s egg basket is full! The egg was sent to Pia at the Fallow Farm Nursery to be kept warm.");
+    return;
+  }
+  eggs().push(e); Snd.jingle('item');
+  await say('{P} received the Egg!' + (eggs().length === 1 ? '|Eggs hatch as you walk. You can check on it from the menu under EGGS.' : ''));
+}
+// Juno's last goodbye also hands over her egg, if the chapter-four one never happened
+{
+  const je0 = typeof junoEnd === 'function' ? junoEnd : null;
+  if (je0) junoEnd = async function () {
+    if (!fl('egg_juno') && S.starter) {
+      const sp = RIVAL_OF[S.starter];
+      await say(`JUNO: Oh! And this is for you. My partner's been keeping it warm since the Starwatch.|A ${SPECIES[sp].n} egg, from the same lantern as mine. You'll love it!`);
+      await giveRivalEgg('juno', sp);
+    }
+    return je0();
+  };
+}
+
+</script>
+<script>
+'use strict';
+/* ================= the Wishing Vale: Aspyre, and three wishes that are not your own ================= */
+// A legend in the shape of a paper crane whose body is a sky lantern. Every lantern ever let go with a wish
+// drifts, in the end, to the hidden vale between Ridgeway and Whisperwood, where Aspyre sleeps on them.
+
+MV.wishfire = { n: 'Wishfire', t: 'ember', p: 90, a: 100, pp: 5, drain: 0.5 };
+SPECIES.aspyre = {
+  n: 'Aspyre', t: 'astral', t2: 'ember', b: [100, 95, 95, 105], cr: 3, xp: 270,
+  learn: [[1, 'stardust'], [1, 'cinder'], [1, 'rewind'], [40, 'flamelash'], [50, 'comettail'], [56, 'wishfire'], [62, 'nova']],
+  d: "It wakes only when three wishes that aren't your own are granted. Every sky lantern ever released drifts, at last, to the vale where it sleeps.",
+  draw(p) {
+    const PW = '#f7f1e6', PS = '#d8cdea', NV = '#34357a', GD = '#f0b84a', RD = '#d8484a', GL = '#ffd96a';
+    // wings: folded paper, starry on the underside
+    p.f(Pg([[22, 24], [3, 5], [9, 21], [16, 30]]), NV, { flat: true });
+    p.f(Pg([[22, 24], [3, 5], [14, 20]]), PW);
+    p.f(Pg([[27, 23], [46, 3], [40, 20], [33, 30]]), NV, { flat: true });
+    p.f(Pg([[27, 23], [46, 3], [35, 19]]), PW);
+    p.f(Pg([[22, 24], [14, 20], [9, 21]]), PS, { line: false });
+    p.f(Pg([[27, 23], [35, 19], [40, 20]]), PS, { line: false });
+    // a folded tail, pointing back
+    p.f(Pg([[29, 34], [43, 39], [31, 39]]), PW);
+    // the long neck and the crane's head, red crown and a sharp beak
+    p.f(Pg([[20, 26], [13, 11], [16, 10], [24, 25]]), PW);
+    p.f(Pg([[12, 8], [18, 8], [17, 13], [13, 13]]), PW);
+    p.f(Pg([[13, 10], [4, 12], [13, 12]]), GD, { flat: true });
+    p.f(E(15.5, 7.6, 2.2, 1.5), RD, { flat: true });
+    // the lantern body: paper on gold ribs, a flame inside
+    p.f(Rc(18.5, 20.5, 11, 2.4), RD);
+    p.f(E(24, 31, 9, 9.5), '#fbe7c0');
+    p.f(E(24, 32, 5.6, 6.2), GL, { flat: true, line: false });
+    p.f(E(24, 33.5, 2.6, 3.6), '#ff9a3a', { flat: true, line: false });
+    p.f(E(24, 34.4, 1.2, 2), '#fff6d0', { flat: true, line: false });
+    for (const y of [25, 29, 35, 38]) p.f(Rc(16, y, 16, 0.8), GD, { flat: true, line: false });
+    p.f(Rc(19.5, 39.6, 9, 2.2), RD);
+    // a drop of light hanging below, and the little wish lanterns that follow it everywhere
+    p.f(E(24, 44.5, 1.6, 2.2), '#ffb84a', { flat: true });
+    for (const [x, y] of [[6, 31], [42, 27], [37, 45], [9, 42]]) { p.f(Rc(x - 1.5, y - 2, 3, 4), '#ffb03a', { flat: true }); p.dot(x, y - 3, RD); }
+    // star pricks on the wings
+    for (const [x, y] of [[7, 13], [10, 20], [14, 26], [41, 10], [38, 18], [35, 26], [43, 13]]) p.dot(x, y, '#fff8d8');
+    p.eye(15, 10, { w: 2, h: 2 });
+  }
+};
+DEX.push('aspyre');
+if (typeof NO_BREED !== 'undefined') NO_BREED.add('aspyre');
+
+/* ---------- the Wishing Stone, half swallowed by Ridgeway's southern trees ---------- */
+const WISH_STONE = [20, 20], WISH_ARRIVE = [7, 15];
+{
+  const R = MAPS.ridgeway, V = MAPS.secretvale;
+  const put = (M, x, y, ch) => { M.rows[y] = M.rows[y].slice(0, x) + ch + M.rows[y].slice(x + 1); };
+  put(R, WISH_STONE[0], WISH_STONE[1], 'o');
+  put(V, WISH_STONE[0] + 2, WISH_STONE[1] - 20, 'o'); // the same spot, as the vale sees it
+  R.use = Object.assign(R.use || {}, { [WISH_STONE.join(',')]: () => wishStone() });
+  // three hollows on the stone: one glows for every wish granted
+  const d0 = R.draw;
+  R.draw = (c, cx, cy) => {
+    if (d0) d0(c, cx, cy);
+    if (!fl('wish_q')) return;
+    const X = WISH_STONE[0] * 16 - cx, Y = WISH_STONE[1] * 16 - cy, n = wishCount(), t = G.time;
+    for (let i = 0; i < 3; i++) {
+      const on = i < n, x = X + 4 + i * 3, y = Y + 7;
+      c.fillStyle = on ? (Math.sin(t * 3 + i) > -0.2 ? '#ffd96a' : '#ffb84a') : '#3a3040'; c.fillRect(x, y, 2, 2);
+    }
+    if (fl('wish_open')) { c.fillStyle = `rgba(255,220,120,${0.25 + 0.15 * Math.sin(t * 2)})`; c.fillRect(X + 2, Y + 3, 12, 10); }
+  };
+
+  /* ---------- the vale itself ---------- */
+  V.name = 'Wishing Vale'; V.music = 'forest';
+  const row = (y, x0, s) => { V.rows[y] = V.rows[y].slice(0, x0) + s + V.rows[y].slice(x0 + s.length); };
+  row(12, 12, '++++');                    // a footbridge over the Ridgeway river
+  row(9, 16, '..~~~~..');
+  row(10, 16, '.l~~~~l.');
+  row(11, 16, '........');
+  row(12, 16, '........');
+  row(13, 16, '.l....l.');
+  row(14, 16, '..*.....');
+  row(15, 16, '.*...,..');
+  row(16, 16, '.......');
+  V.use = Object.assign(V.use || {}, { [(WISH_ARRIVE[0]) + ',' + (WISH_ARRIVE[1] - 1)]: () => valeStone() });
+  V.lit = () => true;
+  V.npcs = (V.npcs || []).concat([
+    { id: 'aspyre', spr: 'aspyre', big: 64, x: 20, y: 11, dir: 'down', cond: () => fl('wish_open') && !fl('aspyre_caught') && !fl('aspyre_gone'), talk: () => talkAspyre() }
+  ]);
+  V.items = (V.items || []).concat([{ x: 9, y: 11, item: 'grandtonic', n: 3, flag: 'i_vale1' }, { x: 22, y: 15, item: 'sunlantern', n: 5, flag: 'i_vale2' }]);
+  // sky lanterns, let go somewhere in the valley, still drifting in to land on the pool
+  const vd0 = V.draw;
+  V.draw = (c, cx, cy) => {
+    if (vd0) vd0(c, cx, cy);
+    const t = G.time;
+    for (let i = 0; i < 9; i++) {
+      const k = (t * 0.06 + i / 9) % 1, bx = 19.5 * 16 + Math.sin(i * 2.3) * 70, x = Math.round(bx + Math.sin(t * 0.8 + i) * 6 - cx), y = Math.round(9.5 * 16 - 90 + k * 90 - cy);
+      const a = k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1;
+      c.globalAlpha = a;
+      c.fillStyle = '#2a1f2a'; c.fillRect(x - 2, y - 3, 5, 7);
+      c.fillStyle = '#ffb03a'; c.fillRect(x - 1, y - 2, 3, 5);
+      c.fillStyle = '#ffe9a0'; c.fillRect(x, y - 1, 1, 2);
+      c.globalAlpha = 1;
+    }
+  };
+}
+function wishCount() { return ['wish1', 'wish2', 'wish3'].filter(fl).length; }
+
+async function wishStone() {
+  if (!fl('ch5')) return say('An old stone, half swallowed by the trees. Three hollows are carved into it, like cupped hands.|Words are cut around them, worn almost smooth. You can\'t make them out... yet.');
+  if (!fl('wish_q')) {
+    setf('wish_q');
+    await say('An old stone, half swallowed by the trees. Three hollows are carved into it, like cupped hands.');
+    await say('Now that you carry the First Flame, the worn words seem to glow just enough to read:');
+    await say('"GRANT THREE WISHES THAT ARE NOT YOUR OWN,|A SISTER BY THE SEA, A CHILD AMONG THE FIELDS, AN OLD MAN IN THE DUSK,|AND THE ONE WHO KEEPS ALL WISHES WILL WAKE."');
+    return say('Behind the stone, the trees are packed so tight that not even a breeze gets through.');
+  }
+  const n = wishCount();
+  if (n < 3 && !fl('wish_open')) {
+    return say(`${['None', 'One', 'Two'][n]} of the three hollows ${n === 1 ? 'glows' : 'glow'} softly.|"A SISTER BY THE SEA, A CHILD AMONG THE FIELDS, AN OLD MAN IN THE DUSK."`);
+  }
+  if (!fl('wish_open')) {
+    World.p.moving = false;
+    Snd.sfx('super');
+    await say('All three hollows blaze with warm light!');
+    for (let i = 0; i < 4; i++) { World.tint = i % 2 ? 'rgba(255,220,120,.30)' : 'rgba(255,190,90,.12)'; await wait(220); }
+    World.tint = null;
+    await say('Behind the stone, the trees creak... and lean slowly apart, like a curtain being drawn.|Hundreds of tiny paper lanterns drift through the gap, all going the same way. South.');
+    setf('wish_open');
+  }
+  if ((await ask('Follow the lanterns into the trees?', ['YES', 'NO'])) !== 0) return;
+  await warp('secretvale', WISH_ARRIVE[0], WISH_ARRIVE[1], 'down');
+  if (!fl('vale_seen')) { setf('vale_seen'); await say('A hidden vale, warm and golden, though there is no sun to be seen.|Paper lanterns drift down out of the dark and settle on a still pool to the east.'); }
+}
+async function valeStone() {
+  if ((await ask('The twin of the Wishing Stone. Go back to Ridgeway?', ['YES', 'NO'])) !== 0) return;
+  await warp('ridgeway', WISH_STONE[0] - 1, WISH_STONE[1], 'right');
+}
+async function wishGranted(k, who) {
+  if (fl(k)) return;
+  setf(k);
+  Snd.jingle('evolve');
+  await say(`A tiny paper crane made of light rises out of ${who}'s hands. It circles you once...|...then drifts away, south, toward the trees between Ridgeway and Whisperwood.`);
+  const n = wishCount();
+  if (n === 3) await say('Far away to the south, something very old turns over in its sleep.|(All three wishes have been granted. Return to the Wishing Stone in Ridgeway!)');
+  else if (fl('wish_q')) await say(`(${n} of 3 wishes granted.)`);
+}
+
+/* ---------- wish 1: a sister by the sea ---------- */
+MAPS.rillmouth.npcs.push({ id: 'marta', look: 'elder', x: 4, y: 16, dir: 'down', cond: () => fl('ch5'), talk: () => martaTalk() });
+async function martaTalk() {
+  if (fl('wish1')) return say("MARTA: I read Wynn's letters every morning now. Thirty years of them!|He drew the lamp on every single page. The silly old goose.");
+  if (fl('wish1_letter')) {
+    await say("MARTA: What's that you've got? That handwriting...|It's Wynn's! My big brother! Oh, look at all of these... one for every year.");
+    await say("MARTA: He kept writing, and I kept waiting, and the sea sat between us the whole time.|Thank you, dear. You've no idea what you've given me.");
+    return wishGranted('wish1', 'Marta');
+  }
+  setf('wish1_ask');
+  await say("MARTA: My brother Wynn kept the old lamp out on Lamp Isle, way out past the bay.|When the coast lamps went dark, the boats stopped going, and I haven't heard from him in thirty years.");
+  await say("MARTA: I wish... oh, I just wish I knew he was all right.|I'm much too old to row that far. Listen to me, wishing like a little girl.");
+  if (fl('skiff')) await say("MARTA: Ned's skiff? You can sail it? ...No, no, I couldn't ask that of you.|...Could I?");
+}
+{
+  const w0 = typeof wynnTalk === 'function' ? wynnTalk : null;
+  if (w0) wynnTalk = async function () {
+    if (fl('wish1_ask') && !fl('wish1_letter') && !fl('wish1')) {
+      await say("WYNN: Marta sent you? My little sister Marta?|Thirty years... I wrote her every single winter, and never had a boat to send them on.");
+      await say('WYNN: Here. All of them. Tell her the lamp never once went out on my watch.');
+      setf('wish1_letter'); Snd.jingle('item');
+      return say("{P} received WYNN'S LETTERS, a thick bundle tied with fishing line.");
+    }
+    return w0();
+  };
+}
+
+/* ---------- wish 2: a child among the fields ---------- */
+{
+  const k = MAPS.fallow.npcs.find(n => n.id === 'fkid');
+  if (k) { const t0 = k.talk; k.talk = () => fl('ch5') ? kidWish(t0) : t0(); }
+}
+async function kidWish(t0) {
+  if (fl('wish2')) return say("I named my egg Squeak. Pia says it'll hatch soon! I sing to it every night.|...The windmill sings too. Squeak, squeak.");
+  await say("Pia at the nursery finds eggs sometimes. She let me hold one once. It was warm!|I wish I had an egg of my very own to look after. I'd be SO careful with it.");
+  const E = (S.eggs || []);
+  if (!E.length) return say('...But eggs only come to big tamers, I guess.');
+  if ((await ask('Give the child one of your eggs?', ['YES', 'NO'])) !== 0) return say("That's okay! I'll just keep wishing.");
+  const v = E.length === 1 ? 0 : await scene(PickList, 'Give which egg?', E.map((e, i) => ({ t: `Egg ${i + 1}${e.from ? ' (' + e.from.slice(5) + ')' : ''}`, v: i })));
+  if (v == null || v < 0) return say("That's okay! I'll just keep wishing.");
+  E.splice(v, 1); Snd.jingle('item');
+  await say("For me? FOR ME?! I'll keep it warm every single day! I'll sing to it! I'll...|...I have to go tell everyone. THANK YOU!");
+  return wishGranted('wish2', 'the child');
+}
+
+/* ---------- wish 3: an old man in the dusk ---------- */
+MAPS.duskhollow.npcs.push({ id: 'fenn', look: 'elder', x: 6, y: 9, dir: 'down', cond: () => fl('ch5'), talk: () => fennTalk() });
+async function fennTalk() {
+  if (fl('wish3')) return say("FENN: Hah! Let them laugh now. I've SEEN one. Up close!|Fifty years I waited. Worth every one.");
+  await say("FENN: Fifty years ago I went down into Wyrmhollow, deeper than anyone. And I saw it. A DRAGON, glowing in the dark.|Nobody in this town believed me. Not one person. They called me Dragon Fenn, and not kindly.");
+  await say("FENN: I'm too old for caves now. I only wish I could see one again. Just once, before my eyes give out.");
+  const m = S.party.find(w => hasType(w.sp, 'dragon'));
+  if (!m) return say("FENN: ...Bah. Listen to me. Go on, young one. Don't let an old man's stories slow you down.");
+  await say(`FENN: Wait. What's that you've got there...? Is that... a ${SPECIES[m.sp].n}?`);
+  Snd.cry && Snd.cry(m.sp);
+  await say(`${mname(m)} glows softly in the dusk.|FENN: It's real. It's REAL! Ha! HA! Somebody fetch the mayor!`);
+  await say('FENN: Thank you. You have no idea... Thank you.');
+  return wishGranted('wish3', 'Fenn');
+}
+
+/* ---------- Aspyre ---------- */
+async function talkAspyre() {
+  World.p.moving = false;
+  if (!fl('asp_met')) {
+    setf('asp_met');
+    await say('A great crane, folded from paper and lantern light, sleeps above the pool. Its body glows like a sky lantern.');
+    await say('Its eyes open. You feel three warm wishes, a letter, an egg and a dragon, drift out of your heart and into its flame.');
+    await say("Somewhere inside your head, a voice like a thousand whispered wishes says:|...YOU ASKED FOR NOTHING FOR YOURSELF. SO I WILL ASK INSTEAD: SHOW ME WHAT YOU WISH FOR.");
+  }
+  return legendFight('aspyre', 60, 'shrine', 'aspyre_caught', 'aspyre_gone', {
+    meet: 'Aspyre spreads its paper wings over the pool. Every lantern in the vale flickers at once.',
+    wait: 'Aspyre folds its wings and settles back over the pool. The little lanterns keep drifting in. It is in no hurry.',
+    intro: 'Aspyre unfolded its wings!',
+    caught: 'The lantern fills with tiny paper cranes, circling a single warm flame. The Keeper of Wishes has chosen you.',
+    gone: "Aspyre's flame gutters... and the great crane unfolds into a thousand scraps of paper that drift away on the wind.|It's gone. Somehow, you know it will never return."
+  });
+}
+
+</script>
+<script>
+'use strict';
 /* ================= save transfer: move a journey between copies of the game =================
    COPY CODE turns the journey into a text code; PASTE CODE in another copy loads it.
    Inside Claude only copying and pasting work; elsewhere the code can also be saved as a file. */
@@ -12180,7 +12825,7 @@ function enterWorld() {
 let lastT = 0;
 function loop(now) {
   const dt = lastT ? Math.min(0.05, Math.max(0, (now - lastT) / 1000)) : 0.016; lastT = now;
-  G.dt = dt; G.time += dt;
+  G.dt = dt; G.time += dt; G.fno = (G.fno || 0) + 1;
   if (S && G.scenes.includes(World)) S.time += dt;
   inputFrame(dt);
   if (G.timers.length) { const due = G.timers.filter(t => G.time >= t.t); if (due.length) { G.timers = G.timers.filter(t => G.time < t.t); due.forEach(t => t.r()); } }
@@ -12197,6 +12842,8 @@ function render() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   for (i = Math.max(0, i); i < G.scenes.length; i++) { const s = G.scenes[i]; G.drawing = s; if (s.draw) s.draw(); }
   G.drawing = null;
+  // a line of dialogue just closed and the next one opens a moment later: keep the box up in between, so it doesn't blink
+  if (G.dlgEnd === G.fno && topS() === World && World.busy) box(0, H - DLG_BIG, W, DLG_BIG);
   if (G.fade.a > 0.001) { ctx.globalAlpha = clamp(G.fade.a, 0, 1); ctx.fillStyle = G.fade.c; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   if (G.post) G.post(ctx);
   sx.drawImage(buf, 0, 0, scr.width, scr.height);

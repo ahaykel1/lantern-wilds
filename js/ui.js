@@ -6,7 +6,26 @@ function wrap(s, n = 20) {
   for (const para of s.split('\n')) { let line = ''; for (const w of para.split(' ')) { if (!line) line = w; else if ((line + ' ' + w).length <= n) line += ' ' + w; else { out.push(line); line = w; } } out.push(line); }
   return out;
 }
-function pagesOf(s) { const res = []; for (const pg of sub(s).split('|')) { const L = wrap(pg.trim()); for (let i = 0; i < L.length; i += 3) res.push(L.slice(i, i + 3)); } return res; }
+// a page holds 3 lines. Whole sentences go together on a page: one that won't fit starts a fresh page instead of
+// being split mid-way, and only a sentence longer than a whole page ever runs across two
+const DLG_BIG = 58;
+function pagesOf(s, per = 3) {
+  const res = [];
+  for (const pg of sub(s).split('|')) {
+    const sents = pg.trim().replace(/([.!?\u2026]+["')]?)\s+/g, '$1\u0001').split('\u0001').filter(Boolean);
+    let cur = '';
+    for (const sn of sents) {
+      const both = cur ? cur + ' ' + sn : sn;
+      if (wrap(both).length <= per) { cur = both; continue; }
+      if (cur) res.push(wrap(cur));
+      const L = wrap(sn); let i = 0;
+      for (; L.length - i > per; i += per) res.push(L.slice(i, i + per));
+      cur = L.slice(i).join(' ');
+    }
+    if (cur || !sents.length) res.push(wrap(cur));
+  }
+  return res;
+}
 // type badges for a wildling; wraps to a second row if they don't fit. Returns the y below them.
 function typeBadges(sp, x, y, maxX = W - 4) {
   let cx = x, cy = y;
@@ -16,7 +35,8 @@ function typeBadges(sp, x, y, maxX = W - 4) {
 function card(x, y, w, h, fill = '#fffaf0', line = INK) { ctx.fillStyle = line; ctx.fillRect(x + 1, y, w - 2, h); ctx.fillRect(x, y + 1, w, h - 2); ctx.fillStyle = fill; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
 
 class Dlg {
-  constructor(t, o, res) { this.o = o || {}; this.res = res; this.pg = pagesOf(t); this.p = 0; this.c = 0; this.sel = 0; this.w = 0; }
+  // out of battle the box is a line taller, so most sentences fit on one page; in battle it keeps clear of the HP boxes
+  constructor(t, o, res) { this.o = o || {}; this.res = res; this.big = !G.scenes.some(s => s instanceof Battle); this.pg = pagesOf(t, this.big ? 4 : 3); this.p = 0; this.c = 0; this.sel = 0; this.w = 0; }
   get len() { return this.pg[this.p].join('').length; }
   get full() { return this.c >= this.len; }
   get last() { return this.p === this.pg.length - 1; }
@@ -36,12 +56,12 @@ class Dlg {
     if (P('a') || P('b') || tp !== undefined) { Snd.sfx('tick'); this.next(); }
   }
   next() { if (this.last) this.done(); else { this.p++; this.c = 0; } }
-  done(v, back) { pop(this); if (this.o.choices) Snd.sfx(back ? 'back' : 'ok'); this.res(v); }
+  done(v, back) { pop(this); G.dlgEnd = G.fno; if (this.o.choices) Snd.sfx(back ? 'back' : 'ok'); this.res(v); }
   draw() {
-    const y = H - 48; box(0, y, W, 48);
+    const bh = this.big ? DLG_BIG : 48, y = H - bh; box(0, y, W, bh);
     let n = Math.floor(this.c);
-    this.pg[this.p].forEach((l, i) => { if (n > 0) text(l.slice(0, n), 8, y + 9 + i * 12); n -= l.length; });
-    if (this.full && !(this.last && this.o.choices) && !this.o.auto && Math.floor(G.time * 2.5) % 2) text('▼', W - 15, y + 38);
+    this.pg[this.p].forEach((l, i) => { if (n > 0) text(l.slice(0, n), 8, y + (this.big ? 7 : 9) + i * 12); n -= l.length; });
+    if (this.full && !(this.last && this.o.choices) && !this.o.auto && Math.floor(G.time * 2.5) % 2) text('▼', W - 15, y + bh - 10);
     if (this.full && this.last && this.o.choices) {
       const ch = this.o.choices, w = Math.max(...ch.map(c => c.length)) * 8 + 26, h = ch.length * 14 + 9, bx = W - w, by = y - h + 2;
       box(bx, by, w, h);

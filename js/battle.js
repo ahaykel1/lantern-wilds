@@ -11,6 +11,7 @@ async function fight(o) {
     await fade(0, 220);
     let r = 'lose';
     try { r = await b.run(); } catch (e) { console.error(e); r = 'run'; }
+    if (typeof unmimic === 'function') unmimic(b);
     await fade(1, 320); pop(b);
     for (const m of S.party) { if (m.hp < 0) m.hp = 0; }
     if (r === 'lose' && !o.canLose) {
@@ -339,6 +340,8 @@ class Battle {
       const first = !S.caught[f.sp];
       await this.say(`Gotcha! ${mname(f)} was caught!`);
       caught(f.sp);
+      // catching a wildling is a win too: the team earns the same XP as for beating it
+      await this.awardXp();
       if (first && fl('journal')) await this.say(`${mname(f)}'s entry was added to the Field Journal!`);
       await nickname(f);
       if (S.party.length < 6) S.party.push(f); else { S.box.push(f); await this.say(`Your team is full, so ${mname(f)} was sent to the Lantern Shelf at Fernwick's inn.`); }

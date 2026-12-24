@@ -48,9 +48,10 @@ async function sloaneTheft() {
   const L = MAPS.lodge, d0 = L.draw;
   L.draw = (c, cx, cy) => {
     if (d0) d0(c, cx, cy);
-    if (!fl('sl0') || !S.starter) return;
-    const x = { emberkit: 5, puddlop: 6, sprigling: 7 }[THIRD_OF[S.starter]];
-    tableT(c, x * 16 - cx, 3 * 16 - cy, nbOf(L, x, 3, 't123'));
+    if (!fl('starter') || !S.starter) return;
+    // every lantern that left the table: yours, Juno's, and (once she's been) Sloane's
+    const gone = [S.starter]; if (fl('juno_took') || fl('rival1')) gone.push(RIVAL_OF[S.starter]); if (fl('sl0')) gone.push(THIRD_OF[S.starter]);
+    for (const sp of gone) { const x = { emberkit: 5, puddlop: 6, sprigling: 7 }[sp]; if (x) tableT(c, x * 16 - cx, 3 * 16 - cy, nbOf(L, x, 3, 't123')); }
   };
 }
 
@@ -169,6 +170,13 @@ async function slFive() {
   if (r !== 'win') return;
   setf('sl5');
   await say("SLOANE: When the beacon's lit, come visit. I'll even say please.|...Don't tell anyone I said that.");
+  // the lantern nobody picked comes back to Hollowbrook after all
+  if (typeof giveRivalEgg === 'function' && !fl('egg_sloane')) {
+    const [t] = slLine();
+    await say(`SLOANE: ...Hang on. One more thing.|My ${SPECIES[b].n} has been guarding this for days. Growls at anyone who gets close. Even me.`);
+    await say(`SLOANE: It's a ${SPECIES[t].n} egg. I can't relight a beacon and babysit at the same time.|Ivy wanted all three lanterns to go to Hollowbrook kids. So. Now they have. Don't make it weird.`);
+    await giveRivalEgg('sloane', t);
+  }
   await walkTo(s, 13, 4); await walkTo(s, 20, 4); await walkTo(s, 20, 9); hide('sloane');
   Snd.play(World.map.music);
 }

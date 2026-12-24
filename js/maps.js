@@ -166,7 +166,7 @@ async function pickStarter(sp) {
   const rv = RIVAL_OF[sp], j = npc('juno'), lx = { emberkit: 5, puddlop: 6, sprigling: 7 }[rv];
   await walkTo(j, lx, 4); j.dir = 'up'; await wait(250);
   await say(`JUNO: Then I'll take this one! Come on out, ${SPECIES[rv].n}!`);
-  Snd.jingle('item'); await say(`Juno received ${SPECIES[rv].n}!`);
+  setf('juno_took'); Snd.jingle('item'); await say(`Juno received ${SPECIES[rv].n}!`);
   faceTo(j, World.p); await say("JUNO: Heh, our partners look ready to go. This is gonna be fun!");
 }
 async function rivalOne() {

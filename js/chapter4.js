@@ -1240,6 +1240,13 @@ async function ch4End() {
 }
 async function junoEpilogue() {
   await say("JUNO: Eight crests, two legends, and one very weird clock. What a chapter, huh?|I'm going to go tell Ivy everything. Again. She's going to need a bigger notebook!");
+  // her partner's line, passed on: an egg from the lantern Juno picked on day one
+  if (typeof giveRivalEgg === 'function' && !fl('egg_juno') && S.starter) {
+    const sp = RIVAL_OF[S.starter], a = SPECIES[sp].evo && SPECIES[sp].evo[1], top = a && SPECIES[a].evo ? SPECIES[a].evo[1] : a || sp;
+    await say(`JUNO: Oh! Wait, wait. I almost forgot the best part.|My ${SPECIES[top].n} has been sitting on something all week and wouldn't let anyone near it... It's an EGG!`);
+    await say(`JUNO: It's a ${SPECIES[sp].n} egg. A little one from the same lantern as my partner.|Remember Ivy's table? You and me each picked one. Now you'll have a friend from mine too. Take good care of it, okay?`);
+    await giveRivalEgg('juno', sp);
+  }
   setf('j4done'); await vanish('juno');
 }
 // the Keepers of Time and Space, waiting where they belong: catch one, or lose it forever

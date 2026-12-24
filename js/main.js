@@ -365,7 +365,7 @@ function enterWorld() {
 let lastT = 0;
 function loop(now) {
   const dt = lastT ? Math.min(0.05, Math.max(0, (now - lastT) / 1000)) : 0.016; lastT = now;
-  G.dt = dt; G.time += dt;
+  G.dt = dt; G.time += dt; G.fno = (G.fno || 0) + 1;
   if (S && G.scenes.includes(World)) S.time += dt;
   inputFrame(dt);
   if (G.timers.length) { const due = G.timers.filter(t => G.time >= t.t); if (due.length) { G.timers = G.timers.filter(t => G.time < t.t); due.forEach(t => t.r()); } }
@@ -382,6 +382,8 @@ function render() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   for (i = Math.max(0, i); i < G.scenes.length; i++) { const s = G.scenes[i]; G.drawing = s; if (s.draw) s.draw(); }
   G.drawing = null;
+  // a line of dialogue just closed and the next one opens a moment later: keep the box up in between, so it doesn't blink
+  if (G.dlgEnd === G.fno && topS() === World && World.busy) box(0, H - DLG_BIG, W, DLG_BIG);
   if (G.fade.a > 0.001) { ctx.globalAlpha = clamp(G.fade.a, 0, 1); ctx.fillStyle = G.fade.c; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   if (G.post) G.post(ctx);
   sx.drawImage(buf, 0, 0, scr.width, scr.height);
