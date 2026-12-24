@@ -37,7 +37,7 @@ const RU_DIALS = [[23, 20], [4, 8], [10, 18]];
 const hsAt = i => (S.hs && S.hs[i]) || [RU_HOME[i][0], RU_HOME[i][1], 0];
 const hsSunkAt = (x, y) => !!S.hs && Object.values(S.hs).some(s => s[2] && s[0] === x && s[1] === y);
 const plateSet = i => hsSunkAt(RU_PLATES[i][0], RU_PLATES[i][1]);
-const sunOpen = () => RU_PLATES.every((_, i) => plateSet(i));
+const sunOpen = () => fl('aeonyx_taken') || RU_PLATES.every((_, i) => plateSet(i)); // once you've been through the heart, the door stays open
 const hsMoved = () => !!S.hs && Object.values(S.hs).some(s => !s[2]);
 let RU_PEND = 0;
 // send every loose statue home (unless you're standing on its home)
