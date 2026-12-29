@@ -132,6 +132,7 @@ class Battle {
     if (i === 3) return this.resolve({ kind: 'run' });
     this.busyUI = true;
     try {
+      if (i === 1 && this.o.noBag) { await this.say("Items aren't allowed in the Lantern Spire!"); return; }
       if (i === 1) { const r = await scene(Bag, { battle: true, wild: this.wild }); if (r) return this.resolve(Object.assign({ kind: 'item' }, r)); }
       if (i === 2) { const r = await scene(Team, { mode: 'battle', cur: this.mi, out: this.out }); if (r >= 0) return this.resolve({ kind: 'switch', idx: r }); }
     } finally { this.busyUI = false; }
@@ -300,6 +301,7 @@ class Battle {
     await this.say(`${this.label(side)} fainted!`);
   }
   async awardXp() {
+    if (this.o.noXp) return null;
     const f = this.foe, gain = Math.max(1, Math.floor(SPECIES[f.sp].xp * f.lvl / 5 * (this.trainer ? 1.5 : 1)));
     for (const i of this.part) {
       const m = S.party[i]; if (!m || m.hp <= 0) continue;
@@ -335,7 +337,7 @@ class Battle {
     const m = S.party[a.target];
     await this.say(`{P} used a ${it.n}.`, { auto: 600 });
     if (it.use === 'heal') { const h = Math.min(it.amt, m.mhp - m.hp); Snd.sfx('up'); if (m === this.me) await this.hp('me', h); else m.hp += h; await this.say(`${mname(m)} recovered ${h} HP!`); }
-    else if (it.use === 'revive') { m.hp = Math.floor(m.mhp / 2); Snd.sfx('up'); await this.say(`${mname(m)} was revived!`); }
+    else if (it.use === 'revive') { m.hp = it.full ? m.mhp : Math.floor(m.mhp / 2); Snd.sfx('up'); await this.say(`${mname(m)} was revived!`); }
     else { m.moves.forEach(x => x.pp = Math.min(MV[x.id].pp, x.pp + 10)); Snd.sfx('up'); await this.say(`${mname(m)}'s moves were refreshed!`); }
     return 'ok';
   }

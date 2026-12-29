@@ -312,15 +312,17 @@ class Bag {
         if (!this.o.wild) return await say("You can't take another tamer's wildling!");
         return this.close({ item: k });
       }
+      if (it.use === 'candy' && this.o.battle) return await say('Save that for after the battle!');
       const t = await scene(Team, { mode: 'pick', msg: `Use on which one?` });
       if (t < 0) return;
       const m = S.party[t];
-      const ok = it.use === 'heal' ? m.hp > 0 && m.hp < m.mhp : it.use === 'revive' ? m.hp <= 0 : m.moves.some(x => x.pp < MV[x.id].pp);
+      const ok = it.use === 'candy' ? m.lvl < LVL_MAX : it.use === 'heal' ? m.hp > 0 && m.hp < m.mhp : it.use === 'revive' ? m.hp <= 0 : m.moves.some(x => x.pp < MV[x.id].pp);
       if (!ok) return await say("It won't have any effect.");
       if (this.o.battle) return this.close({ item: k, target: t });
       S.bag[k]--;
       if (it.use === 'heal') { const h = Math.min(it.amt, m.mhp - m.hp); m.hp += h; Snd.sfx('up'); await say(`${mname(m)} recovered ${h} HP!`); }
-      else if (it.use === 'revive') { m.hp = Math.floor(m.mhp / 2); Snd.sfx('up'); await say(`${mname(m)} was revived!`); }
+      else if (it.use === 'candy') await useCandy(m);
+      else if (it.use === 'revive') { m.hp = it.full ? m.mhp : Math.floor(m.mhp / 2); Snd.sfx('up'); await say(`${mname(m)} was revived!`); }
       else { m.moves.forEach(x => x.pp = Math.min(MV[x.id].pp, x.pp + 10)); Snd.sfx('up'); await say(`${mname(m)}'s moves were refreshed!`); }
       this.build();
     } finally { this.busy = false; }
