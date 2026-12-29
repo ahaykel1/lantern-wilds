@@ -40,10 +40,17 @@ async function battleIntroFx() {
   G.fade.a = 1; G.post = null;
 }
 
+// a tamer's wildling: an ace tamer's are fully trained, and any tamer's can carry a hand-picked set of moves
+function tamerMon(sp, l, mv, ace) {
+  const m = mkMon(sp, l);
+  if (ace) { m.iv = [7, 7, 7, 7]; calc(m); m.hp = m.mhp; }
+  if (mv) m.moves = mv.map(id => ({ id, pp: MV[id].pp }));
+  return m;
+}
 class Battle {
   constructor(o) {
     this.o = o; this.wild = !!o.wild; this.trainer = o.trainer || null;
-    this.foeTeam = this.wild ? [o.wild] : o.trainer.team.map(([sp, l]) => mkMon(sp, l));
+    this.foeTeam = this.wild ? [o.wild] : o.trainer.team.map(([sp, l, mv]) => tamerMon(sp, l, mv, o.trainer.ace));
     this.foe = this.foeTeam[0];
     this.mi = Math.max(0, S.party.findIndex(m => m.hp > 0)); this.me = S.party[this.mi];
     this.st = { me: { atk: 0, def: 0, spd: 0 }, foe: { atk: 0, def: 0, spd: 0 } };
@@ -146,6 +153,16 @@ class Battle {
   }
   async turn(act) {
     this.tn = (this.tn || 0) + 1;
+    const fa = this.aceAction ? this.aceAction() : null;
+    if (fa) { // the tamer uses an item or calls its wildling back instead of attacking; that happens before any move
+      this.first = null; this.halted = null;
+      if (act.kind === 'run') { await this.say("No! There's no running from a tamer battle!"); return null; }
+      if (act.kind === 'switch') await this.switchTo(act.idx);
+      else if (act.kind === 'item') { const r = await this.useItem(act); if (r === 'caught') return 'caught'; if (r === 'nouse') return null; }
+      await this.doFoeAction(fa);
+      if (act.kind === 'move') await this.attack('me', act.i);
+      return this.afterTurn();
+    }
     const fmi = this.foeMove();
     if (act.kind === 'move') {
       const mid = act.i >= 0 ? this.me.moves[act.i].id : 'bump', fid = fmi >= 0 ? this.foe.moves[fmi].id : 'bump';
@@ -170,7 +187,7 @@ class Battle {
   async afterTurn() {
     if (this.foe.hp <= 0) {
       await this.awardXp();
-      const next = this.foeTeam.findIndex(m => m.hp > 0);
+      const next = this.nextFoe ? this.nextFoe() : this.foeTeam.findIndex(m => m.hp > 0);
       if (next < 0) return this.victory();
       this.foe = this.foeTeam[next]; this.st.foe = { atk: 0, def: 0, spd: 0 }; this.part = new Set([this.mi]);
       this.foeHud = false;

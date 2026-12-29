@@ -844,18 +844,24 @@ async function roomEnter(i) {
   if (fl(flag) && n) { n.x = 4; n.y = 3; n.dir = 'right'; }
 }
 const LAMPS = [
-  { n: 'Willa', team: [['bloomshell', 55], ['colonarch', 55], ['deluglop', 56], ['conifur', 57]], reward: 5200,
+  { n: 'Willa', team: [['bloomshell', 55, ['bloombeam', 'rockslam', 'sapsip', 'shellup']], ['colonarch', 56, ['hivestorm', 'groundswell', 'dash', 'howl']], ['armadune', 56, ['groundswell', 'ironbash', 'rockslam', 'shellup']], ['deluglop', 57, ['torrent', 'ram', 'brace', 'ripple']], ['conifur', 58, ['timberfall', 'quake', 'rockslam', 'howl']]], reward: 6200,
     intro: "WILLA: Every lantern starts with a wick. A little twist of plant fiber that drinks up the oil and never lets go.|I'm Willa, Lamplighter of the Wick! My wildlings put down roots, and they don't let go either. Let's grow!",
     lose: 'WILLA: Snipped clean through! Lovely, just lovely.', after: "WILLA: A wick holds on tight so the flame can climb. You hold on like that too, {P}.|Go on through. Corin's waiting, and he's probably too excited to sit still." },
-  { n: 'Corin', team: [['stormoth', 56], ['lumangler', 56], ['astrelle', 57], ['lampyra', 58]], reward: 5400,
+  { n: 'Corin', team: [['stormoth', 56, ['thunder', 'hivestorm', 'gale', 'dazzle']], ['lumangler', 57, ['torrent', 'zapbolt', 'clamp', 'dazzle']], ['stormstoat', 57, ['thunder', 'sparkfang', 'dash', 'howl']], ['astrelle', 58, ['nova', 'skydive', 'foldstep', 'gravity']], ['lampyra', 59, ['lightswarm', 'thunder', 'gale', 'lanternlure']]], reward: 6400,
     intro: "CORIN: Whoa, you're bright! Sorry, it's the goggles. I'm Corin, Lamplighter of the Glow!|A wick is just string until it GLOWS. My wildlings shine, spark, and dazzle. Try not to blink!",
     lose: "CORIN: My eyes! Oh wait, no, that's just me losing.", after: "CORIN: Next up is Garrick. He doesn't laugh at my jokes. He doesn't laugh at anything, actually.|Good luck!" },
-  { n: 'Garrick', team: [['anvilord', 57], ['solistoise', 57], ['granitusk', 57], ['bellwether', 59]], reward: 5600,
+  { n: 'Garrick', team: [['granitusk', 57, ['quake', 'rockslam', 'ram', 'stoneskin']], ['solistoise', 58, ['dialslam', 'nova', 'scorch', 'shellup']], ['anvilord', 58, ['anvildrop', 'quake', 'rockslam', 'ironclad']], ['nacrelle', 59, ['tsunami', 'coralspike', 'shellup', 'dazzle']], ['bellwether', 60, ['hornspiral', 'quake', 'belltoll', 'ironclad']]], reward: 6600,
     intro: "GARRICK: Garrick. Lamplighter of the Frame.|Glow without a frame is a spark in the wind. A frame holds the light. A frame does not break. Begin.",
     lose: 'GARRICK: ...Bent. Not broken. Well done.', after: 'GARRICK: Kestra is last. Mind her dragons.|...That was a joke. Corin would have laughed. Go.' },
-  { n: 'Kestra', team: [['solarisk', 58], ['glintwyrm', 58], ['kilnhorn', 58], ['basalisk', 60]], reward: 5800,
+  { n: 'Kestra', team: [['solarisk', 58, ['sunflare', 'tunnel', 'scorch', 'bask']], ['kilnhorn', 59, ['inferno', 'rockslam', 'flamelash', 'stoneskin']], ['shadewick', 59, ['shadeburst', 'inferno', 'soulsip', 'wail']], ['glintwyrm', 60, ['wyrmflame', 'quake', 'drakedance', 'dash']], ['basalisk', 61, ['basaltcrush', 'groundswell', 'flamelash', 'drakedance']]], reward: 6800,
     intro: "KESTRA: So you're the one who put out the Gloam. I'm Kestra, Lamplighter of the Flame, last of the four.|Wick, glow, frame... none of it means anything without fire. Let's see if yours burns hot enough!",
     lose: "KESTRA: Hah! You're burning brighter than I am.", after: "KESTRA: Beyond this door is the Lightbearer. Aldra has kept the First Flame for thirty years.|She has never once looked away from a challenger. Don't you look away either." }];
+// the Lightbearer's team: fully trained, every move chosen
+const ALDRA_TEAM = [['skyray', 60, ['skydive', 'torrent', 'aircut', 'windwall']], ['reefclaw', 60, ['torrent', 'coralspike', 'clamp', 'shellup']],
+  ['stormstoat', 61, ['thunder', 'sparkfang', 'dash', 'howl']], ['excavole', 61, ['groundswell', 'quake', 'rockslam', 'mudshot']],
+  ['astrelle', 62, ['nova', 'skydive', 'foldstep', 'gravity']], ['lumidrake', 63, ['starbreath', 'wyrmflame', 'skydive', 'drakedance']]];
+// once you're the Lightbearer, the Summit Hall fights you six levels harder
+const summitTeam = t => t.map(([sp, l, mv]) => [sp, l + (fl('ch5') ? 6 : 0), mv]);
 async function lamplighter(i, talked) {
   const L = LAMPS[i], R0 = ROOMS[i], n = npc(R0.who), p = World.p;
   if (fl(R0.flag)) { if (talked) await say(L.after); return; }
@@ -863,7 +869,7 @@ async function lamplighter(i, talked) {
   p.moving = false;
   if (!talked) { await emote(n, '!'); await approach(n); } else { faceTo(n, p); faceTo(p, n); }
   await say(L.intro);
-  const r = await fight({ trainer: { name: 'Lamplighter ' + L.n, look: R0.who, team: L.team, lose: L.lose }, bg: 'hall5', music: 'lamp', reward: L.reward });
+  const r = await fight({ trainer: { name: 'Lamplighter ' + L.n, look: R0.who, team: summitTeam(L.team), lose: L.lose, ace: true, items: 1, swaps: 1 }, bg: 'hall5', music: 'lamp', reward: L.reward });
   if (r !== 'win') return;
   setf(R0.flag); saveGame();
   await say(L.after);
@@ -884,7 +890,7 @@ async function lightbearer(talked) {
     await say("ALDRA: Vesper believed the lanterns were chains. You showed her that a lantern was never what held a wildling's heart.|I've been waiting a long time for someone who understood that. Not the strongest tamer. The one whose wildlings would follow them into the dark with no lantern at all.");
     await say("ALDRA: Ivy's student, aren't you? She always did find the best ones.|...Now. Show me your light, {P}!");
   }
-  const r = await fight({ trainer: { name: 'Lightbearer Aldra', look: 'aldra', team: [['skyray', 60], ['reefclaw', 60], ['stormstoat', 61], ['excavole', 61], ['astrelle', 61], ['lumidrake', 63]], lose: "ALDRA: ...There it is. The brightest light I've seen in thirty years." }, bg: 'light', music: 'lightbearer', reward: 10000 });
+  const r = await fight({ trainer: { name: 'Lightbearer Aldra', look: 'aldra', team: summitTeam(ALDRA_TEAM), lose: "ALDRA: ...There it is. The brightest light I've seen in thirty years.", ace: true, items: 2, swaps: 2 }, bg: 'light', music: 'lightbearer', reward: 10000 });
   if (r !== 'win') return;
   setf('sh_light'); saveGame();
   await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
