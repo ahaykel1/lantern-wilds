@@ -173,7 +173,7 @@ class Battle {
     } else {
       this.first = null; this.halted = null;
       if (act.kind === 'run') {
-        if (this.trainer) { await this.say("No! There's no running from a tamer battle!"); return null; }
+        if (this.trainer || this.o.noRun) { await this.say(this.trainer ? "No! There's no running from a tamer battle!" : typeof this.o.noRun === 'string' ? this.o.noRun : "There's nowhere to run!"); return null; }
         this.runs++;
         const a = this.me.spd, b = this.foe.spd, ok = a >= b || Math.random() * 256 < (a * 128 / b + 30 * this.runs);
         if (ok) { Snd.sfx('back'); await this.say('Got away safely!'); return 'run'; }

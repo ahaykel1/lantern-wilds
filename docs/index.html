@@ -3544,7 +3544,7 @@ class Battle {
     } else {
       this.first = null; this.halted = null;
       if (act.kind === 'run') {
-        if (this.trainer) { await this.say("No! There's no running from a tamer battle!"); return null; }
+        if (this.trainer || this.o.noRun) { await this.say(this.trainer ? "No! There's no running from a tamer battle!" : typeof this.o.noRun === 'string' ? this.o.noRun : "There's nowhere to run!"); return null; }
         this.runs++;
         const a = this.me.spd, b = this.foe.spd, ok = a >= b || Math.random() * 256 < (a * 128 / b + 30 * this.runs);
         if (ok) { Snd.sfx('back'); await this.say('Got away safely!'); return 'run'; }
@@ -8601,7 +8601,7 @@ async function lightbearer(talked) {
   if (!n) return;
   p.moving = false;
   if (!talked) { await emote(n, '!'); await approach(n); } else { faceTo(n, p); faceTo(p, n); }
-  if (fl('ch5')) await say("ALDRA: You've climbed the mountain again, Lightbearer. Good. The Flame burns a little brighter every time you come.|Show me how much your light has grown.");
+  if (fl('ch5')) await say(fl('hearth_met') ? "ALDRA: You've climbed the mountain again, Lightbearer. Good. The Flame burns a little brighter every time you come.|Show me how much your light has grown." : "ALDRA: You've climbed the mountain again, Lightbearer. Good.|The First Flame has been restless since you left. It roars in the night, as if something inside it is waiting.|Show me how much your light has grown. Perhaps that is what it's waiting for.");
   else {
     Snd.stop();
     await say("ALDRA: So you are the one who brought the light back to the valley. Welcome, {P}.|I am Aldra, the Lightbearer. I have kept the First Flame for thirty years.");
@@ -8612,7 +8612,12 @@ async function lightbearer(talked) {
   const r = await fight({ trainer: { name: 'Lightbearer Aldra', look: 'aldra', team: summitTeam(ALDRA_TEAM), lose: "ALDRA: ...There it is. The brightest light I've seen in thirty years.", ace: true, items: 2, swaps: 2 }, bg: 'light', music: 'lightbearer', reward: 10000 });
   if (r !== 'win') return;
   setf('sh_light'); saveGame();
-  await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
+  if (!fl('hearth_met') && typeof hearthWake === 'function') {
+    // the First Flame has been watching this battle, and it has something to say about it
+    await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Light..." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Li...");
+    await hearthWake(npc('aldra'));
+    await say(fl('ch5') ? "ALDRA: Well! I think the Flame has had its say. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: ...Well. I think the First Flame has said everything it needed to say.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
+  } else await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
   Snd.sfx('door');
   if (!fl('ch5')) { await walkTo(n, 5, 1); hide('aldra'); } else { await walkTo(n, 4, 3); n.dir = 'right'; }
 }
@@ -8666,7 +8671,7 @@ class Credits {
     const team = S.party.map(m => mname(m).toUpperCase());
     this.lines = [['LANTERN WILDS', 2], '', '', ['STARRING', 1], S.name.toUpperCase(), '', ['AND', 1], ...team, '', '',
       ['THE KEEPERS', 1], 'BRAM  FERNWICK', 'NERYS  RILLMOUTH', 'TESSA  COPPERVALE', 'SOREN  GALEHOLM', 'MORROW  DUSKHOLLOW', 'OCHER  SANDMERE', 'SUNNIVA  HOURWELL', 'VEGA  STARWATCH', '',
-      ['THE LAMPLIGHTERS', 1], 'WILLA', 'CORIN', 'GARRICK', 'KESTRA', '', ['THE LIGHTBEARER', 1], 'ALDRA', '',
+      ['THE LAMPLIGHTERS', 1], 'WILLA', 'CORIN', 'GARRICK', 'KESTRA', '', ['THE LIGHTBEARER', 1], 'ALDRA', '', ...(fl('hearth_met') ? [['THE FIRST FLAME', 1], 'HEARTHMANE', ''] : []),
       ['WITH', 1], 'JUNO', 'IVY', 'MOM', '', ['AND THE GLOAM', 1], 'VESPER', 'QUILL', 'MOTT', '', '',
       ['AND EVERY WILDLING', 1], ['IN THE VALLEY', 1], '', '', '', ['THANK YOU FOR PLAYING!', 2]];
     this.tEnd = (H - 70 + (this.lines.length - 1) * 14) / 18; // the last line comes to rest mid-screen
@@ -13025,6 +13030,739 @@ async function talkAspyre() {
     caught: 'The lantern fills with tiny paper cranes, circling a single warm flame. The Keeper of Wishes has chosen you.',
     gone: "Aspyre's flame gutters... and the great crane unfolds into a thousand scraps of paper that drift away on the wind.|It's gone. Somehow, you know it will never return."
   });
+}
+
+</script>
+<script>
+'use strict';
+/* ================= Hearthmane: the heart of the First Flame ================= */
+// The first flame ever lit in a lantern burned so bright that it woke up. The Summit Hall was built around it so it
+// could sleep, and every Lightbearer since has kept watch over that sleep. It wakes for a light brighter than its own.
+
+Object.assign(MV, {
+  firstflame: { n: 'First Flame', t: 'ember', p: 100, a: 100, pp: 5, me: ['atk', 1] },
+  lanterncage: { n: 'Lantern Cage', t: 'iron', p: 80, a: 100, pp: 10, foe: ['spd', -1] }
+});
+SPECIES.hearthmane = {
+  n: 'Hearthmane', t: 'ember', t2: 'iron', b: [110, 120, 110, 95], cr: 6, xp: 330,
+  learn: [[1, 'cinder'], [1, 'rivet'], [1, 'howl'], [24, 'flamelash'], [32, 'ironbash'], [40, 'ironclad'], [48, 'quake'], [54, 'anvildrop'], [60, 'lanterncage'], [64, 'firstflame']],
+  d: 'The first flame ever lit in a lantern burned so bright that it woke up. It sleeps in the Summit Hall\'s tower, and wakes only for a light brighter than its own.',
+  draw(p) {
+    const Fu = '#e8a84a', Fu2 = '#c88a34', Ru = '#f8e6bc', Ir = '#4e4e6e', Ir2 = '#2c2c46', Rv = '#d8d8f0', F1 = '#ff6a24', F2 = '#ffb43a', F3 = '#fff0b0', Mz = '#f6e2b8', Ey = '#ffcc3a', Nz = '#3a2230';
+    // a tail curling up behind, a flame for its tuft
+    p.f(U(K(37, 42, 43.5, 38, 1.6, 1.3), K(43.5, 38, 44.5, 31, 1.3, 1.1)), Fu2, { k: 1.2 });
+    p.f(Pg([[44.6, 33], [47.6, 27.5], [46.2, 24.5], [45.2, 27], [43.6, 22.5], [42, 27.5], [41.6, 31.5]]), F1, { k: 1 }); p.f(E(44.6, 29, 1.2, 2), F3, { flat: true, line: false });
+    // haunches tucked under, then the chest with a cream ruff
+    p.f(E(15.5, 40, 5.4, 5.4), Fu2, { k: 1.8 }); p.f(E(32.5, 40, 5.4, 5.4), Fu2, { k: 1.8 });
+    p.f(E(24, 35, 8.2, 8.4), Fu, { k: 2 });
+    p.f(Pg([[18, 29], [30, 29], [28.5, 35], [26, 39], [24, 37.5], [22, 39], [19.5, 35]]), Ru, { k: 1.2 });
+    // front legs bound in iron bracers, iron-shod paws
+    for (const s of [1, -1]) {
+      const X = x => 24 + (x - 24) * s;
+      p.f(K(X(19.6), 35, X(19.4), 44, 2.8, 2.5), Fu, { k: 1.6 });
+      p.f(Ix(K(X(19.6), 35, X(19.4), 44, 2.8, 2.5), Rc(0, 38.6, 48, 2.2)), Ir, { k: 1 });
+      p.f(E(X(19.2), 45.2, 3.6, 2.2), Ir, { k: 1.4 }); p.dot(X(19.2), 44.6, Rv);
+      for (const d of [-1.8, 0, 1.8]) p.dot(X(19.2 + d), 46.8, Ir2);
+    }
+    // the lantern mane: the First Flame behind its face, held in by iron bars and rings
+    const cage = Pg([[19, 2.5], [29, 2.5], [35, 6], [39, 12], [40, 19], [38, 25], [33, 29.5], [15, 29.5], [10, 25], [8, 19], [9, 12], [13, 6]]);
+    p.f(cage, F1, { k: 2 });
+    p.f(Ix(cage, E(24, 17, 13.6, 12.6)), F2, { flat: true, line: false });
+    p.f(Ix(cage, E(24, 16.5, 10, 9.6)), F3, { flat: true, line: false });
+    for (const [x, y] of [[11.5, 8.5], [36.5, 8.5], [8.4, 16], [39.6, 16]]) p.f(Pg([[x - 1.6, y + 1.5], [x, y - 3.2], [x + 1.6, y + 1.5]]), F2, { flat: true });
+    for (const f of [-0.92, -0.62, -0.3, 0.3, 0.62, 0.92]) {
+      const pts = [[24 + f * 5, 2.8], [24 + f * 11.5, 6.4], [24 + f * 15.2, 12.5], [24 + f * 16, 19], [24 + f * 14, 25], [24 + f * 9, 29.2]];
+      for (let i = 0; i < pts.length - 1; i++) p.f(K(...pts[i], ...pts[i + 1], 0.75, 0.75), Ir, { flat: true });
+    }
+    p.f(Rc(17, 0.8, 14, 3), Ir, { k: 1.2 }); p.f(Rc(13.5, 28, 21, 2.6), Ir, { k: 1.2 });
+    for (const x of [18.5, 24, 29.5]) p.dot(x, 2.2, Rv);
+    for (const x of [15.5, 20, 24, 28, 32.5]) p.dot(x, 29.2, Rv);
+    p.f(Df(E(24, -1, 3, 2.4), E(24, -1, 1.7, 1.3)), Ir, { k: 1 });
+    // the face, framed by the flame
+    p.f(E(17.8, 10.6, 2.2, 2.6), Fu, { k: 1.2 }); p.f(E(30.2, 10.6, 2.2, 2.6), Fu, { k: 1.2 });
+    p.f(E(17.8, 11, 1.1, 1.4), F1, { flat: true, line: false }); p.f(E(30.2, 11, 1.1, 1.4), F1, { flat: true, line: false });
+    p.f(E(24, 17, 7.6, 7.2), Fu, { k: 1.8 });
+    p.f(U(E(24, 21.4, 4.6, 3.3), E(24, 24.2, 2.6, 1.6)), Mz, { k: 1.2 });
+    p.f(Pg([[22.1, 19], [25.9, 19], [24, 21]]), Nz, { flat: true });
+    line48(p, [[24, 21], [24, 22.6]], Nz, 0.04); line48(p, [[24, 22.6], [22.4, 23.4]], Nz, 0.04); line48(p, [[24, 22.6], [25.6, 23.4]], Nz, 0.04);
+    p.eye(20.7, 16.2, { w: 3, h: 3, iris: Ey }); p.eye(27.3, 16.2, { w: 3, h: 3, iris: Ey });
+    line48(p, [[18.6, 14], [22.4, 14.6]], Fu2, 0.04); line48(p, [[29.4, 14], [25.6, 14.6]], Fu2, 0.04);
+  }
+};
+DEX.push('hearthmane');
+if (typeof NO_BREED !== 'undefined') NO_BREED.add('hearthmane');
+
+/* ---------- its signature moves ---------- */
+Object.assign(SIG_FX, {
+  // the First Flame: its mane blazes, then a lion's head of fire roars across the field
+  async firstflame(b, side, from, to) {
+    Snd.sfx('ember'); tones([[110, 0, 0.9, 0.5], [165, 0.05, 0.8, 0.6], [220, 0.4, 0.6, 1.4]], 'sawtooth', 0.06);
+    await fxOverlay(b, 1100, t => {
+      // the mane flares
+      const g = Math.min(1, t * 3), r = 10 + g * 16;
+      ctx.fillStyle = `rgba(255,120,40,${(0.35 * (1 - t)).toFixed(2)})`; ctx.beginPath(); ctx.arc(from[0], from[1] - 10, r, 0, 7); ctx.fill();
+      // a great head of flame rushes from it to the target
+      const u = Math.max(0, Math.min(1, (t - 0.25) / 0.5)), x = from[0] + (to[0] - from[0]) * u, y = from[1] - 10 + (to[1] - from[1] + 10) * u, s = 8 + u * 10;
+      if (t > 0.25 && t < 0.9) {
+        for (let i = 0; i < 10; i++) { const k = i / 10; ctx.fillStyle = ['#ff6a24', '#ffb43a', '#fff0b0'][i % 3]; ctx.fillRect(Math.round(x - (to[0] - from[0]) * 0.08 * k * 3 + Math.sin(t * 30 + i) * 2), Math.round(y - (to[1] - from[1]) * 0.08 * k * 3 + Math.cos(t * 26 + i) * 2), 3, 3); }
+        ctx.fillStyle = '#ff6a24'; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffb43a'; ctx.beginPath(); ctx.arc(x, y, s * 0.72, 0, 7); ctx.fill();
+        // mane points and a pair of blazing eyes
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * 4; ctx.fillStyle = '#ff6a24'; ctx.fillRect(Math.round(x + Math.cos(a) * s * 1.2) - 1, Math.round(y + Math.sin(a) * s * 1.2) - 1, 3, 3); }
+        ctx.fillStyle = '#fff0b0'; ctx.fillRect(Math.round(x - s * 0.4), Math.round(y - 2), 3, 2); ctx.fillRect(Math.round(x + s * 0.4) - 2, Math.round(y - 2), 3, 2);
+      }
+      if (t > 0.75) { const k = (t - 0.75) / 0.25; ctx.fillStyle = `rgba(255,200,120,${(0.6 * (1 - k)).toFixed(2)})`; ctx.fillRect(0, 0, W, H); }
+    });
+    b.flash = { c: '#ffd080', t: G.time }; b.shake = 0.6; Snd.sfx('super');
+    b.burst(to, ['#ff6a24', '#ffb43a', '#fff0b0', '#ffffff'], 28, 90);
+    await wait(200);
+  },
+  // Lantern Cage: iron bars slam down around the target, one after another
+  async lanterncage(b, side, from, to) {
+    const n = 6;
+    for (let i = 0; i < n; i++) tones([[1046 + i * 90, i * 0.09, 0.12, 0.8], [523, i * 0.09, 0.08]], 'square', 0.04);
+    await fxOverlay(b, 900, t => {
+      const cx = to[0], cy = to[1] - 6;
+      for (let i = 0; i < n; i++) {
+        const u = Math.max(0, Math.min(1, t * 2.2 - i * 0.12)), x = Math.round(cx - 20 + i * 8), top = cy - 22, y = Math.round(top - 60 * (1 - u * u));
+        if (u <= 0) continue;
+        R(ctx, x - 1, y, 3, 40, '#2c2c46'); R(ctx, x, y, 1, 40, '#8a8aa8');
+      }
+      if (t > 0.5) { R(ctx, cx - 24, cy - 24, 49, 3, '#2c2c46'); R(ctx, cx - 24, cy - 23, 49, 1, '#8a8aa8'); R(ctx, cx - 24, cy + 16, 49, 3, '#2c2c46'); R(ctx, cx - 24, cy + 17, 49, 1, '#8a8aa8');
+        ctx.fillStyle = `rgba(255,180,80,${(0.25 * Math.sin(t * 20) + 0.25).toFixed(2)})`; ctx.fillRect(cx - 4, cy - 30, 9, 6); }
+    });
+    b.shake = 0.5; Snd.sfx('hit');
+    b.burst(to, ['#8a8aa8', '#d8d8f0', '#ffb43a'], 14, 60);
+  }
+});
+
+/* ---------- its battle theme ---------- */
+Object.assign(SONGS, {
+  hearth: { bpm: 176, ch: [
+    { v: 0.05, s: 'E5 . B5 . E6 . D6 . | C6 . B5 . A5 . B5 . | G5 . B5 . E6 . G6 . | F#6 . . . B5 . . . | E6 . D6 . B5 . G5 . | A5 . C6 . E6 . A6 . | G6 F#6 E6 D6 C6 B5 A5 G5 | F#5 . . . B5 . E6 .' },
+    { w: 'triangle', v: 0.17, s: 'E2 E3 E2 E3 E2 E3 E2 E3 | C2 C3 C2 C3 C2 C3 C2 C3 | G1 G2 G1 G2 G1 G2 G1 G2 | B1 B2 B1 B2 B1 B2 B1 B2 | E2 E3 E2 E3 E2 E3 E2 E3 | A1 A2 A1 A2 A1 A2 A1 A2 | C2 C3 C2 C3 D2 D3 D2 D3 | B1 B2 B1 B2 B1 B2 B1 B2' },
+    { w: 'sine', v: 0.03, s: 'B6 - - - G6 - - - | E6 - - - G6 - - - | B6 - - - G6 - - - | D#7 - - - B6 - - - | B6 - - - G6 - - - | C7 - - - A6 - - - | E7 - - - F#6 - - - | D#7 - - - B6 - - -' }] }
+});
+
+/* ---------- where it fights: the Lightbearer's floor, with the great lantern burst open ---------- */
+{
+  const bg0 = battleBg;
+  battleBg = function (kind) {
+    if (kind !== 'hearth') return bg0(kind);
+    if (BGC[kind]) return BGC[kind];
+    const c = mk(W, H), x = c2d(c);
+    x.drawImage(bg0('light'), 0, 0);
+    x.fillStyle = 'rgba(200,50,20,.28)'; x.fillRect(0, 0, W, 76);
+    // the great lantern hangs empty, its door blown open
+    x.fillStyle = '#231a2b'; x.fillRect(72, 14, 32, 40); x.fillStyle = '#3a2420'; x.fillRect(74, 16, 28, 36);
+    x.fillStyle = '#e8c050'; for (const bx of [73, 80, 87, 94, 101]) x.fillRect(bx, 15, 2, 38);
+    x.fillStyle = '#231a2b'; x.fillRect(104, 18, 14, 3); x.fillRect(116, 18, 3, 30); x.fillStyle = '#e8c050'; x.fillRect(105, 19, 12, 1); x.fillRect(117, 21, 1, 26);
+    for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#ff9a2a' : '#ffd25a'; x.fillRect(76 + Math.floor(hash(i, 1, 61) * 24), 20 + Math.floor(hash(i, 2, 61) * 30), 1, 1); }
+    // fire running along the foot of every wall
+    for (let i = 0; i < W; i += 4) {
+      const h = 5 + Math.floor(hash(i, 3, 61) * 9);
+      x.fillStyle = '#c8302a'; x.fillRect(i, 76 - h, 4, h);
+      x.fillStyle = '#ff8a2a'; x.fillRect(i + 1, 76 - h + 2, 2, h - 2);
+      if (h > 9) { x.fillStyle = '#ffe27a'; x.fillRect(i + 1, 76 - h + 5, 2, 3); }
+    }
+    for (let i = 0; i < 30; i++) { x.fillStyle = i % 3 ? '#ffb43a' : '#fff0b0'; x.fillRect(Math.floor(hash(i, 4, 61) * W), Math.floor(hash(i, 5, 61) * 60), 1, 1); }
+    // scorch marks across the gold carpet
+    for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(60,20,10,.35)'; x.fillRect(66 + Math.floor(hash(i, 6, 61) * 40), 80 + Math.floor(hash(i, 7, 61) * 90), 6, 2); }
+    const pc = ['#d8a068', '#ffe0a8', '#8a4a2a'];
+    platC(x, 136, 66, 34, 8, pc); platC(x, 48, 132, 46, 10, pc);
+    return (BGC[kind] = c);
+  };
+}
+
+/* ---------- drawing it out in the world: a big sprite in a halo of fire, sparks rising ---------- */
+function drawHearth(c, X, Y, e) {
+  const t = G.time, z = 64, drop = e.drop || 0, cx = X + 8, base = Y + 12 - drop, a = e.alpha == null ? 1 : e.alpha;
+  if (a <= 0) return;
+  c.globalAlpha = a;
+  // a halo of firelight behind it
+  const pulse = 0.22 + Math.sin(t * 5) * 0.05 + (e.flare || 0) * 0.4;
+  c.fillStyle = `rgba(255,140,50,${pulse.toFixed(2)})`; c.beginPath(); c.arc(cx, base - 30, 30 + (e.flare || 0) * 10, 0, 7); c.fill();
+  c.fillStyle = `rgba(255,210,120,${(pulse * 0.8).toFixed(2)})`; c.beginPath(); c.arc(cx, base - 34, 18, 0, 7); c.fill();
+  if (!drop) { c.fillStyle = 'rgba(20,10,40,.32)'; c.fillRect(cx - 20, base, 40, 3); c.fillRect(cx - 14, base - 1, 28, 5); }
+  const bob = drop ? 0 : Math.round(Math.sin(t * 2.4) * 1);
+  c.drawImage(monSprite('hearthmane', z), Math.round(cx - z / 2), Math.round(base - z + 2 + bob));
+  // sparks climbing out of its mane
+  for (let i = 0; i < 10; i++) {
+    const k = (t * (0.5 + hash(i, 1, 63) * 0.5) + hash(i, 2, 63)) % 1, sx = Math.round(cx - 22 + hash(i, 3, 63) * 44 + Math.sin(t * 3 + i) * 3), sy = Math.round(base - 40 - k * 40);
+    c.fillStyle = k < 0.5 ? '#ffd25a' : '#ff8a2a'; c.fillRect(sx, sy, 1, k < 0.3 ? 2 : 1);
+  }
+  c.globalAlpha = 1;
+}
+// shake the whole screen for a moment (out in the world there is no camera shake of its own)
+function screenShake(ms, amp) {
+  const t0 = G.time, d = ms / 1000, prev = G.post;
+  G.post = c => {
+    if (prev) prev(c);
+    const k = (G.time - t0) / d; if (k >= 1) return;
+    const a = amp * (1 - k), dx = Math.round((hash(Math.floor(G.time * 40), 1, 3) - 0.5) * 2 * a), dy = Math.round((hash(Math.floor(G.time * 40), 2, 3) - 0.5) * 2 * a * 0.6);
+    if (dx || dy) { c.drawImage(c.canvas, dx, dy); }
+  };
+  return wait(ms).then(() => { G.post = prev; });
+}
+const roar = (v = 0.08) => { tones([[82, 0, 1.3, 0.55], [123, 0.02, 1.2, 0.6], [62, 0.1, 1.4, 0.7]], 'sawtooth', v); Snd.sfx('dragon'); };
+
+/* ---------- the cutscene: the First Flame wakes up ---------- */
+class HearthWake {
+  constructor() { this.t0 = G.time; this.grow = 0; this.bars = 0; this.sil = 0; this.eyes = 0; this.ring = 0; this.reveal = 0; this.leap = 0; this.shake = 0; this.flash = 0; this.red = 0; this.embers = []; }
+  get opaque() { return true; }
+  draw() {
+    const t = G.time - this.t0, dt = G.dt || 0.016, c = ctx;
+    const sh = this.shake > 0 ? (hash(Math.floor(G.time * 30), 1, 5) - 0.5) * 6 * this.shake : 0;
+    c.save(); c.translate(Math.round(sh), Math.round(sh * 0.4)); c.imageSmoothingEnabled = false;
+    // dawn over the sea of clouds, burning redder as the Flame wakes
+    const top = ['#3a2a6a', '#6a3a7a', '#c8587a', '#f08a5a', '#ffc070', '#ffe2a0'], hot = ['#3a0a1a', '#7a1a1a', '#c8381a', '#f0601a', '#ff9a3a', '#ffd070'];
+    for (let i = 0; i < 6; i++) { c.fillStyle = lerpHex(top[i], hot[i], this.red); c.fillRect(0, i * 20, W, 20); }
+    c.fillStyle = lerpHex('#ffe2a0', '#ffd070', this.red); c.fillRect(0, 120, W, 56);
+    for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(255,243,208,${(0.7 * (1 - this.red)).toFixed(2)})`; c.fillRect(Math.floor(hash(i, 2, 71) * W), Math.floor(hash(i, 3, 71) * 50), 1, 1); }
+    // clouds drifting below the summit
+    for (const [y, col, sp] of [[122, '#f4c8b0', 4], [134, '#fce0cc', 7], [150, '#fff0e0', 11]]) {
+      c.fillStyle = lerpHex(col, '#ffb080', this.red * 0.6);
+      for (let i = -1; i < 9; i++) { const x = ((i * 26 + t * sp) % 234) - 30; c.beginPath(); c.arc(x, y, 16, Math.PI, 0); c.fill(); c.fillRect(x - 16, y, 32, 40); }
+    }
+    // the Summit Hall's tower, rising out of the clouds
+    const k = '#2a1f2a', tx = 73, tw = 30, ty = 92;
+    R(c, tx - 1, ty, tw + 2, H - ty, k); R(c, tx, ty + 1, tw, H - ty, '#c8c0b4');
+    for (let r = 0, yy = ty + 6; yy < H; yy += 6, r++) { R(c, tx, yy, tw, 1, '#a69e92'); for (let xx = tx + 3 + (r % 2) * 5; xx < tx + tw; xx += 10) R(c, xx, yy, 1, 6, '#a69e92'); }
+    R(c, tx, ty + 1, 3, H - ty, '#ddd6cc'); R(c, tx + tw - 3, ty + 1, 3, H - ty, '#a69e92');
+    R(c, 82, ty + 14, 12, 20, k); R(c, 83, ty + 15, 10, 18, this.grow > 0.3 ? '#ffe27a' : '#ffb84a'); R(c, 87, ty + 15, 2, 18, '#e8803a');
+    R(c, tx - 4, ty - 4, tw + 8, 6, k); R(c, tx - 3, ty - 3, tw + 6, 4, '#e8c050'); R(c, tx - 3, ty - 3, tw + 6, 1, '#fff0a0');
+    R(c, 79, ty - 16, 18, 13, k); R(c, 80, ty - 15, 16, 12, '#8a6a3a'); R(c, 82, ty - 14, 12, 10, '#ffcf5a'); R(c, 84, ty - 12, 8, 7, '#fff2b0');
+    R(c, 78, ty - 19, 20, 4, k); R(c, 79, ty - 18, 18, 2, '#e8c050');
+    R(c, 155, 150, 21, 26, '#6a3a3a'); R(c, 0, 156, 30, 20, '#6a3a3a'); R(c, 0, 155, 30, 1, '#e8c050'); R(c, 155, 149, 21, 1, '#e8c050');
+    // the First Flame: a little flame, then a pillar, then a great blaze
+    const gk = this.leap > 0.15 ? this.grow * (1 - Math.min(1, (this.leap - 0.15) * 3) * 0.55) : this.grow;
+    const fy = ty - 20, fh = 12 + gk * 54, fw = 8 + gk * 34, fc = 88, mid = fy - fh * 0.55;
+    // firelight thrown across the sky
+    if (gk > 0.05) { const gr = c.createRadialGradient(fc, mid, 4, fc, mid, 30 + gk * 60); gr.addColorStop(0, `rgba(255,220,140,${(0.55 * gk).toFixed(2)})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
+    {
+      for (let i = 0; i < 3; i++) {
+        const s = 1 - i * 0.28, col = ['#ff6a24', '#ffb43a', '#fff0b0'][i];
+        c.fillStyle = col; c.beginPath();
+        c.moveTo(fc - fw * 0.5 * s, fy);
+        for (let j = 0; j <= 12; j++) { const u = j / 12, a = Math.PI * u, wob = Math.sin(t * 9 + j * 1.7 + i) * 2.5 * (0.4 + this.grow); c.lineTo(fc - Math.cos(a) * fw * 0.5 * s + wob, fy - Math.sin(a) * fh * s * (0.7 + 0.3 * Math.abs(Math.sin(u * 9 + t * 6))) ); }
+        c.closePath(); c.fill();
+      }
+      // a dark shape inside the fire, and two eyes that open
+      if (this.sil > 0 && this.leap < 0.15) {
+        c.globalAlpha = this.sil * (1 - this.reveal); c.drawImage(monSprite('hearthmane', 48, 'sil'), fc - 24, Math.round(mid - 26)); c.globalAlpha = 1;
+        if (this.reveal > 0) { c.globalAlpha = this.reveal; c.drawImage(monSprite('hearthmane', 48), fc - 24, Math.round(mid - 26)); c.globalAlpha = 1; }
+        if (this.eyes > 0 && this.reveal < 1) { const ey = Math.round(mid - 26 + 16), w = Math.max(1, Math.round(3 * this.eyes)); R(c, fc - 4 - 1, ey - Math.floor(w / 2), 3, w, '#fff6a0'); R(c, fc + 3 - 1, ey - Math.floor(w / 2), 3, w, '#fff6a0'); }
+      }
+      // the iron cage forming around it, bar by bar
+      for (let i = 0; i < 6; i++) {
+        if (this.bars <= i || this.leap >= 0.15) break;
+        const side = i % 2 ? 1 : -1, n = Math.floor(i / 2), rx = (fw * 0.5 + 3) * (1 - n * 0.28), ap = Math.min(1, this.bars - i);
+        c.strokeStyle = '#4e4e6e'; c.lineWidth = 2; c.beginPath();
+        for (let j = 0; j <= 10 * ap; j++) { const u = j / 10, yy = fy - u * fh * 0.92, xx = fc + side * rx * Math.sin(Math.PI * (0.15 + u * 0.7)); j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+        c.stroke();
+      }
+      if (this.bars >= 6 && this.leap < 0.15) { R(c, fc - fw * 0.3, fy - fh * 0.94, fw * 0.6, 3, '#4e4e6e'); R(c, fc - fw * 0.45, fy - 2, fw * 0.9, 3, '#4e4e6e'); }
+    }
+    // embers streaming up into the sky
+    const want = 10 + Math.floor(this.grow * 50);
+    while (this.embers.length < want) this.embers.push({ x: fc + (Math.random() - 0.5) * fw, y: fy - Math.random() * fh, v: 20 + Math.random() * 50 });
+    for (const m of this.embers) { m.y -= m.v * dt; m.x += Math.sin(m.y * 0.1) * 0.3; if (m.y < -4) { m.y = fy - Math.random() * 10; m.x = fc + (Math.random() - 0.5) * fw; } c.fillStyle = m.v > 50 ? '#fff0b0' : '#ffb43a'; c.fillRect(Math.round(m.x), Math.round(m.y), 1, m.v > 45 ? 2 : 1); }
+    // the roar: a ring of heat rolling out across the clouds
+    if (this.ring > 0 && this.ring < 1) {
+      const r = this.ring * 150; c.strokeStyle = `rgba(255,230,160,${(1 - this.ring).toFixed(2)})`; c.lineWidth = 4 * (1 - this.ring) + 1;
+      c.beginPath(); c.ellipse(fc, mid, r, r * 0.6, 0, 0, 7); c.stroke();
+    }
+    // the leap: up out of the flame, then down, straight at you
+    if (this.leap > 0) {
+      const u = this.leap, s = u < 0.4 ? 1 : 1 + (u - 0.4) / 0.6 * 4.5, y = u < 0.4 ? mid - 26 - u / 0.4 * 30 : mid - 56 + (u - 0.4) / 0.6 * 150, z = 48 * s;
+      c.drawImage(monSprite('hearthmane', 48), Math.round(fc - z / 2), Math.round(y - z * 0.3), Math.round(z), Math.round(z));
+      if (u < 0.4) { c.fillStyle = 'rgba(255,200,120,.35)'; c.beginPath(); c.arc(fc, y + 20, 30, 0, 7); c.fill(); }
+    }
+    c.restore();
+    if (this.red > 0) { c.fillStyle = `rgba(255,80,20,${(0.12 * this.red).toFixed(2)})`; c.fillRect(0, 0, W, H); }
+    // letterbox bars, like a film
+    R(c, 0, 0, W, 14, '#0c0810'); R(c, 0, H - 14, W, 14, '#0c0810');
+    if (this.flash > 0) { c.globalAlpha = Math.min(1, this.flash); c.fillStyle = '#fff4d8'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+  }
+}
+async function hearthWakeScene() {
+  await fade(1, 260, '#fff0d0');
+  const s = push(new HearthWake());
+  await fade(0, 600); G.fade.c = '#000';
+  await wait(700);
+  // the Flame swells into a pillar of fire
+  s.shake = 0.35; tones([[55, 0, 2.2, 0.4], [82, 0.3, 1.9, 0.5]], 'sawtooth', 0.05);
+  await tween(1700, t => { s.grow = t * t * (3 - 2 * t); s.red = t * 0.7; s.shake = 0.35 + t * 0.4; });
+  s.shake = 0.25;
+  // iron bars draw themselves around the blaze
+  for (let i = 0; i < 6; i++) { tones([[1318 - i * 60, 0, 0.18, 0.9], [659, 0, 0.12]], 'square', 0.05); await tween(170, t => s.bars = i + t); }
+  s.bars = 6; await wait(250);
+  // something is inside it... and it opens its eyes
+  await tween(700, t => s.sil = t);
+  tones([[220, 0, 0.6, 1.5], [330, 0.05, 0.5, 1.5]], 'sine', 0.08);
+  await tween(380, t => s.eyes = t);
+  await wait(500);
+  // ROAR
+  roar(0.09); s.flash = 0.8; s.shake = 1.4;
+  await tween(1000, t => { s.ring = t; s.reveal = Math.min(1, t * 2); s.flash = Math.max(0, 0.8 - t * 2.4); s.red = 0.7 + t * 0.3; s.shake = 1.4 * (1 - t) + 0.2; });
+  await wait(300);
+  // it leaps
+  Snd.sfx('gust'); s.shake = 0.3;
+  await tween(1100, t => { s.leap = t; if (t > 0.85) s.flash = (t - 0.85) / 0.15; });
+  s.flash = 1;
+  return s;
+}
+
+/* ---------- the story: it interrupts the Lightbearer ---------- */
+async function hearthWake(n) {
+  const p = World.p, first = !fl('ch5');
+  p.moving = false;
+  setf('hearth_met'); saveGame();
+  // the floor shakes; every brazier in the chamber flares
+  Snd.stop();
+  tones([[49, 0, 1.6, 0.5], [73, 0.1, 1.4, 0.6]], 'sawtooth', 0.06);
+  const flick = (async () => { for (let i = 0; i < 8; i++) { World.tint = i % 2 ? 'rgba(255,120,40,.22)' : 'rgba(255,200,120,.10)'; await wait(140); } World.tint = null; })();
+  await screenShake(1200, 3); await flick;
+  if (n) { faceTo(n, { x: n.x, y: n.y - 1 }); await emote(n, '!'); }
+  await say(first ? "ALDRA: ...The First Flame? It has never burned like this. Not once in thirty years!" : "ALDRA: The First Flame...! {P}, it's happening again. It's never been this wild!");
+  await screenShake(700, 4);
+  // up in the tower, the Flame wakes
+  const s = await hearthWakeScene();
+  // ...and comes down through the roof of the chamber
+  p.x = 5; p.y = 5; p.dir = 'up'; p.mv = null;
+  if (n) { n.x = 3; n.y = 5; n.dir = 'up'; n.mv = null; }
+  const h = spawn({ id: 'hearthL', x: 5, y: 3, px: 8, dir: 'down', paintE: drawHearth });
+  h.drop = 220; h.flare = 1;
+  G.fade.c = '#fff4d8'; G.fade.a = 1; pop(s);
+  await fade(0, 400); G.fade.c = '#000';
+  Snd.sfx('gust');
+  await tween(420, t => h.drop = 220 * (1 - t * t));
+  h.drop = 0; Snd.sfx('stone'); tones([[60, 0, 0.6, 0.5]], 'sawtooth', 0.08);
+  await screenShake(600, 5);
+  await tween(500, t => h.flare = 1 - t);
+  await wait(300);
+  roar(0.07); h.flare = 1;
+  const flare = tween(900, t => h.flare = 1 - t);
+  await screenShake(900, 4); await flare;
+  if (n) n.dir = 'right';
+  await say("Out of the heart of the First Flame stepped a great beast, its mane an iron lantern with the fire still roaring inside!");
+  await say(first
+    ? "ALDRA: The old songs were true...|They say the first flame ever lit in a lantern burned so bright that it woke up. That the Summit Hall was built so it could sleep.|Every Lightbearer has kept watch over that sleep. I thought it was a story we told children on the climb."
+    : "ALDRA: The old songs were true...|They say the first flame ever lit in a lantern burned so bright that it woke up, and the Summit Hall was built so it could sleep.|That's why it's been so restless. It's been waiting for your light to come back.");
+  await say("ALDRA: HEARTHMANE. The heart of the First Flame.|It has slept for longer than the valley has had a name... and it woke up for you, {P}.");
+  if (n) { faceTo(n, p); faceTo(p, n); }
+  await say("ALDRA: Our battle took everything your wildlings had. Here, let the Flame mend them.");
+  await healAll();
+  await say("Your wildlings are bathed in warm firelight. They are back to full strength!");
+  if (n) n.dir = 'right';
+  p.dir = 'up';
+  await say("ALDRA: It doesn't want a Lightbearer, {P}. It wants to see your light for itself.|Show it.");
+  await say("Hearthmane's eyes burn like two small suns. It has made up its mind. There's no turning back!");
+  const lv = first ? 65 : 70;
+  const r = await fight({ wild: mkMon('hearthmane', lv), bg: 'hearth', music: 'hearth', intro: 'Hearthmane leapt down from the First Flame!', noRun: true, canLose: true });
+  World.p.dir = 'up';
+  if (r === 'caught') {
+    setf('hearth_caught'); hide('hearthL'); saveGame();
+    await say("The lantern blazes in your hands, warm as a sunrise. The heart of the First Flame has chosen you.");
+    if (n) { faceTo(n, World.p); await say("ALDRA: Thirty years I kept watch over its sleep... and it chose you in a single morning.|Ha! Ivy will never believe me."); }
+  } else {
+    setf('hearth_rest'); saveGame();
+    await say(r === 'lose' ? "Hearthmane looks down at your wildlings for a long moment. Then it lifts its great head..." : "Hearthmane's fire burns low. It shakes its iron mane...");
+    roar(0.05);
+    Snd.sfx('gust');
+    await tween(700, t => { h.drop = t * t * 240; h.alpha = 1 - t * 0.3; });
+    hide('hearthL');
+    await say("...and with one leap, it is gone, back up into the First Flame.");
+    if (n) { faceTo(n, World.p); await say("ALDRA: It isn't gone, {P}. The First Flame never goes out, and neither will it.|Look for it where the very first lantern was lit, in front of the Summit Hall. It will be waiting for you."); }
+  }
+  Snd.play(World.map.music);
+}
+
+/* ---------- once it has gone back into the Flame, it waits for you on Kindle Summit ---------- */
+MAPS.kindle.npcs.push({ id: 'hearthK', x: 11, y: 11, px: 8, dir: 'down', paintE: drawHearth, cond: () => fl('hearth_met') && !fl('hearth_caught') && fl('ch5'), talk: () => talkHearth() });
+async function talkHearth() {
+  const h = npc('hearthK'); World.p.moving = false;
+  await say("Hearthmane stands where the very first lantern was lit, its iron mane glowing with the First Flame.|It turns its burning eyes on you.");
+  const q = await ask('Hearthmane is waiting. Challenge it?', ['YES', 'NO']);
+  if (q !== 0) return say("Hearthmane lies down in the dawn light, patient as the mountain.");
+  roar(0.06);
+  const r = await fight({ wild: mkMon('hearthmane', 70), bg: 'summit', music: 'hearth', intro: 'Hearthmane let out a roar that shook the summit!', canLose: true });
+  if (r === 'caught') { setf('hearth_caught'); hide('hearthK'); saveGame(); return say("The lantern blazes in your hands, warm as a sunrise. The heart of the First Flame has chosen you."); }
+  if (r === 'run') return say("Hearthmane watches you go. It isn't going anywhere.");
+  if (h) { Snd.sfx('gust'); await tween(600, t => { h.drop = t * t * 240; }); hide('hearthK'); }
+  return say("Hearthmane leaps back up into the First Flame.|Somehow you know it will be waiting here again the next time you come back.");
+}
+
+/* ---------- a few people notice the Flame stirring, for anyone who became Lightbearer before it woke ---------- */
+{
+  const m = MAPS.kindle.npcs.find(n => n.id === 'kmonk');
+  if (m) { const t0 = m.talk; m.talk = async () => fl('ch5') && !fl('hearth_met') ? say("The First Flame has been restless ever since you became Lightbearer. At night it roars, like something inside it is waiting.|Perhaps it wants to see your light again. The Summit Hall is always open to you.") : t0(); }
+}
+
+</script>
+<script>
+'use strict';
+/* ================= Drowsel: the moth that keeps the valley's dreams ================= */
+// It sleeps somewhere no one can walk to: inside a dream of the Wishing Vale. The moons painted on its wings glow in
+// the order of the dream it keeps having. Remember that dream for it, and it wakes.
+
+Object.assign(MV, {
+  dreamdust: { n: 'Dream Dust', t: 'swarm', p: 85, a: 100, pp: 10, foe: ['atk', -1] },
+  moonlull: { n: 'Moonlull', t: 'ghost', p: 0, pp: 10, heal: 0.5, me: ['def', 1], healMsg: '{W} dozed off under a dream moon and woke up refreshed!' }
+});
+SPECIES.drowsel = {
+  n: 'Drowsel', t: 'ghost', t2: 'swarm', b: [95, 90, 100, 110], cr: 6, xp: 300,
+  learn: [[1, 'spook'], [1, 'nip'], [1, 'wail'], [30, 'haunt'], [36, 'swarmrush'], [44, 'soulsip'], [50, 'dreamdust'], [56, 'shadeburst'], [60, 'moonlull']],
+  d: 'It keeps the dreams of everyone asleep in the valley, and carries them on its wings so none are lost. Its body ends in mist, because it has never fully woken.',
+  draw(p) {
+    const Nv = '#252a6a', Nv2 = '#3a3a92', Rim = '#8a7ae0', Fz = '#c8b8f0', Ru = '#f6f2ff', Gd = '#ffd96a', Ms = '#a8b8f0', St = '#fff8d8';
+    // a ghostly trail of mist where its body should end
+    p.f(Pg([[19, 30], [29, 30], [30, 36], [27, 39], [29, 43], [25, 41], [24, 46], [22, 41], [18.5, 43], [20.5, 38], [18, 35]]), Ms, { k: 1.2, flat: true });
+    for (const s of [1, -1]) {
+      const X = x => 24 + (x - 24) * s;
+      // big round wings painted like the night sky, with the phases of the moon
+      p.f(E(X(13.5), 31, 8, 6.5, 0.45 * s), Rim, { k: 1.5 }); p.f(E(X(13.5), 31, 6.8, 5.3, 0.45 * s), Nv, { flat: true, line: false });
+      p.f(E(X(11.5), 18, 10.5, 9, -0.55 * s), Rim, { k: 1.5 }); p.f(E(X(11.5), 18, 9.2, 7.7, -0.55 * s), Nv, { flat: true, line: false });
+      p.f(E(X(12.5), 18.5, 6, 4.6, -0.55 * s), Nv2, { flat: true, line: false });
+      p.f(E(X(7), 14, 1.6, 1.6), Gd, { k: 1 });
+      p.f(Df(E(X(11.5), 11.5, 1.5, 1.5), E(X(12.3), 11.1, 1.3, 1.3)), Gd, { flat: true });
+      p.f(Ix(E(X(5.5), 21, 1.5, 1.5), Rc(s > 0 ? 0 : X(5.5), 0, 48, 48)), Gd, { flat: true });
+      for (const [x, y] of [[9, 23], [14, 16], [4, 17], [16, 22], [11, 29], [15, 34], [9, 33], [17, 28]]) p.dot(X(x), y, St);
+      // curled plume antennae
+      p.f(U(K(X(22), 10, X(19), 5, 0.9, 0.7), K(X(19), 5, X(16.5), 5.5, 0.7, 0.9)), Fz, { k: 1 });
+      p.f(E(X(16.5), 6.3, 1.4, 1.4), Ru, { k: 1 });
+    }
+    // a fat fuzzy body and a fluffy white ruff
+    p.f(E(24, 25, 6.4, 7.2), Fz, { k: 1.8 });
+    p.f(U(...[[19.5, 19], [22, 20.5], [24, 21], [26, 20.5], [28.5, 19], [21, 17.6], [27, 17.6]].map(([x, y]) => E(x, y, 2.4, 2.1))), Ru, { k: 1.2 });
+    p.f(E(24, 13.8, 5.6, 4.8), Fz, { k: 1.8 });
+    // sleepy eyes, half shut, and a crescent moon on its brow
+    p.eye(21.6, 14.6, { w: 3, h: 3, lid: '#a898e0', lidAmt: 0.5 }); p.eye(26.4, 14.6, { w: 3, h: 3, lid: '#a898e0', lidAmt: 0.5 });
+    p.f(Df(E(24, 9.6, 2.6, 2.6), E(25.4, 8.8, 2.3, 2.3)), Gd, { k: 1 });
+    p.blush(20.4, 17, '#e8a0d0'); p.blush(27.6, 17, '#e8a0d0');
+    for (const [x, y, r] of [[38, 4, 1], [43, 9, 0], [5, 41, 1], [41, 42, 0]]) p.dot(x, y, '#c8d0ff', r);
+  }
+};
+DEX.push('drowsel');
+if (typeof NO_BREED !== 'undefined') NO_BREED.add('drowsel');
+
+/* ---------- a moon, in any of four phases: 0 new, 1 crescent, 2 half, 3 full ---------- */
+function moonGlyph(c, x, y, r, ph, col, dim) {
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+    const d = i * i + j * j; if (d > r * r + r * 0.6) continue;
+    const rim = d > (r - 1) * (r - 1) + 0.5, ox = i + r * 0.6;
+    const on = ph === 3 || (ph === 2 && i >= 0) || (ph === 1 && ox * ox + j * j > r * r);
+    if (on || rim) { c.fillStyle = col; c.fillRect(x + i, y + j, 1, 1); } else if (dim) { c.fillStyle = dim; c.fillRect(x + i, y + j, 1, 1); }
+  }
+}
+const MOON_NAMES = ['new moon', 'crescent moon', 'half moon', 'full moon'], MOON_NOTE = [523, 659, 784, 1047];
+
+/* ---------- its signature moves ---------- */
+Object.assign(SIG_FX, {
+  // Dream Dust: a ribbon of glittering wing-scales drifts across and settles over the target
+  async dreamdust(b, side, from, to) {
+    tones([[1568, 0, 0.3, 0.8], [1976, 0.12, 0.3, 0.8], [2349, 0.24, 0.4, 0.7]], 'sine', 0.06);
+    await fxOverlay(b, 1100, t => {
+      for (let i = 0; i < 40; i++) {
+        const u = Math.max(0, Math.min(1, t * 1.5 - i * 0.015)), w = Math.sin(u * Math.PI * 2 + i) * 12 * (1 - u * 0.5);
+        const x = from[0] + (to[0] - from[0]) * u + Math.cos(i * 1.7) * 6, y = from[1] - 8 + (to[1] - from[1] + 8) * u + w;
+        if (u <= 0 || u >= 1) continue;
+        const tw = (i + Math.floor(t * 20)) % 4 === 0;
+        ctx.fillStyle = tw ? '#ffffff' : i % 3 ? '#c8b8f0' : '#ffd96a'; ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
+        if (tw) { ctx.fillRect(Math.round(x) - 1, Math.round(y) + 0.5, 4, 1); }
+      }
+      if (t > 0.6) { const k = (t - 0.6) / 0.4; ctx.fillStyle = `rgba(200,184,240,${(0.35 * Math.sin(k * Math.PI)).toFixed(2)})`; ctx.beginPath(); ctx.arc(to[0], to[1] - 6, 22, 0, 7); ctx.fill(); }
+    });
+    b.burst(to, ['#c8b8f0', '#ffd96a', '#ffffff', '#8a7ae0'], 20, 50);
+  },
+  // Moonlull: a crescent moon rises over it, and it nods off for a moment
+  async moonlull(b, side, from) {
+    tones([[784, 0, 0.4], [659, 0.3, 0.4], [523, 0.6, 0.7]], 'sine', 0.06);
+    await fxOverlay(b, 1300, t => {
+      ctx.fillStyle = `rgba(20,16,70,${(0.45 * Math.sin(t * Math.PI)).toFixed(2)})`; ctx.fillRect(0, 0, W, H);
+      moonGlyph(ctx, Math.round(from[0] + 14), Math.round(from[1] - 30 - t * 8), 7, 1, '#ffe9a0');
+      for (let i = 0; i < 3; i++) {
+        const k = (t * 1.6 + i * 0.33) % 1, x = Math.round(from[0] - 6 + i * 6 + Math.sin(k * 6) * 3), y = Math.round(from[1] - 14 - k * 26);
+        ctx.fillStyle = `rgba(232,224,255,${(1 - k).toFixed(2)})`; ctx.fillRect(x, y, 4, 1); ctx.fillRect(x + 2, y + 1, 1, 1); ctx.fillRect(x + 1, y + 2, 1, 1); ctx.fillRect(x, y + 3, 4, 1);
+      }
+    });
+    b.flash = { c: '#e8e0ff', t: G.time };
+  }
+});
+
+/* ---------- music: a lullaby for the dream, and a theme for waking it ---------- */
+Object.assign(SONGS, {
+  lullaby: { bpm: 72, ch: [
+    { w: 'sine', v: 0.05, s: 'E5 . . G5 . . A5 . | G5 . . E5 . . D5 . | C5 . . D5 . . E5 . | D5 . . . . . - - | E5 . . G5 . . C6 . | B5 . . A5 . . G5 . | A5 . . G5 . . E5 . | C5 . . . . . - -' },
+    { w: 'triangle', v: 0.11, s: 'C3 . . G3 . . C4 . | A2 . . E3 . . A3 . | F2 . . C3 . . F3 . | G2 . . D3 . . G3 . | C3 . . G3 . . C4 . | E2 . . B2 . . E3 . | F2 . . C3 . . G2 . | C3 . . G3 . . C3 .' },
+    { w: 'sine', v: 0.02, s: 'G6 - - - - - - - | E6 - - - - - - - | A6 - - - - - - - | B6 - - - - - - - | G6 - - - - - - - | B6 - - - - - - - | C7 - - - - - - - | G6 - - - - - - -' }] },
+  lull: { bpm: 168, ch: [
+    { w: 'sine', v: 0.06, s: 'A5 . E6 . C6 . A5 . | B5 . G5 . E5 . G5 . | F5 . A5 . C6 . F6 . | E6 . . . G#5 . B5 . | A5 . C6 . E6 . A6 . | G6 . E6 . C6 . E6 . | F6 E6 D6 C6 B5 A5 G#5 B5 | A5 . . . E5 . A5 .' },
+    { w: 'triangle', v: 0.16, s: 'A2 E3 A3 E3 A2 E3 A3 E3 | E2 B2 E3 B2 E2 B2 E3 B2 | F2 C3 F3 C3 F2 C3 F3 C3 | E2 B2 E3 B2 E2 B2 G#2 B2 | A2 E3 A3 E3 A2 E3 A3 E3 | C2 G2 C3 G2 C2 G2 C3 G2 | D2 A2 D3 A2 E2 B2 E3 B2 | A2 E3 A3 E3 E2 B2 E2 B2' },
+    { w: 'sine', v: 0.025, s: 'C7 - - - E7 - - - | B6 - - - G6 - - - | A6 - - - C7 - - - | B6 - - - G#6 - - - | C7 - - - E7 - - - | E7 - - - C7 - - - | A6 - - - B6 - - - | C7 - - - E6 - - -' }] }
+});
+
+/* ---------- where it fights: a sky full of stars, inside the dream ---------- */
+{
+  const bg0 = battleBg;
+  battleBg = function (kind) {
+    if (kind !== 'dreamsky') return bg0(kind);
+    if (BGC[kind]) return BGC[kind];
+    const c = mk(W, H), x = c2d(c);
+    const sky = ['#0c0a30', '#16124a', '#22185e', '#2e2072', '#3a2a80', '#4a3890'];
+    for (let y = 0; y < 76; y++) { x.fillStyle = sky[Math.min(5, Math.floor(y / 76 * 6))]; x.fillRect(0, y, W, 1); }
+    for (let i = 0; i < 46; i++) { x.fillStyle = i % 5 ? '#c8d0ff' : '#fff8d8'; x.fillRect(Math.floor(hash(i, 1, 81) * W), Math.floor(hash(i, 2, 81) * 70), 1, 1); }
+    x.fillStyle = 'rgba(255,240,200,.12)'; x.beginPath(); x.arc(40, 26, 22, 0, 7); x.fill();
+    moonGlyph(x, 40, 26, 13, 1, '#ffe9a0', '#2a2470');
+    // lanterns drifting up into the dream sky
+    for (let i = 0; i < 7; i++) { const lx = 70 + Math.floor(hash(i, 3, 81) * 100), ly = 8 + Math.floor(hash(i, 4, 81) * 50); x.fillStyle = '#1a1440'; x.fillRect(lx - 2, ly - 3, 5, 7); x.fillStyle = '#a8c8ff'; x.fillRect(lx - 1, ly - 2, 3, 5); x.fillStyle = '#ffffff'; x.fillRect(lx, ly - 1, 1, 2); }
+    hills(x, 62, '#1e1a50', 0.06, 6, 5); hills(x, 70, '#28225e', 0.09, 4, 2);
+    x.fillStyle = '#2a3a5a'; x.fillRect(0, 76, W, H - 76);
+    for (let i = 0; i < 120; i++) { x.fillStyle = i % 7 ? (i % 2 ? '#324468' : '#26365a') : '#e8e0ff'; x.fillRect(Math.floor(hash(i, 5, 81) * W), 78 + Math.floor(hash(i, 6, 81) * 98), i % 7 ? 2 : 1, 1); }
+    const pc = ['#3a4a7a', '#6a7ab0', '#1a1a40'];
+    platC(x, 136, 66, 34, 8, pc); platC(x, 48, 132, 46, 10, pc);
+    return (BGC[kind] = c);
+  };
+}
+
+/* ---------- the Dreaming Hollow: a pocket of night just south of the vale's pool ---------- */
+const DZ_BED = [[19, 22], [20, 22]], DZ_WAKE = [19, 21];
+const DZ_STONES = [[17, 12], [22, 12], [17, 15], [22, 15]];
+const DZ_DROWSEL = [19, 10];
+{
+  const V = MAPS.secretvale;
+  const row = (y, x0, s) => { V.rows[y] = V.rows[y].slice(0, x0) + s + V.rows[y].slice(x0 + s.length); };
+  row(19, 19, '..'); row(20, 17, '......'); row(21, 17, '..,...'); row(22, 18, '....');
+  const isBed = (x, y) => DZ_BED.some(([a, b]) => a === x && b === y);
+  const b0 = V.blockAt; V.blockAt = (x, y) => isBed(x, y) || (b0 ? b0(x, y) : false);
+  V.use = Object.assign(V.use || {}, Object.fromEntries(DZ_BED.map(([x, y]) => [x + ',' + y, () => mossBed()])));
+  V.triggers = (V.triggers || []).concat([19, 20].map(x => ({ x, y: 19, run: () => gladeEnter() })));
+  const d0 = V.draw;
+  V.draw = (c, cx, cy) => { if (d0) d0(c, cx, cy); drawGlade(c, cx, cy, false); };
+}
+// the hollow itself: a cool blue pocket of night, moonflowers and a bed of moss in a hollow log
+function drawGlade(c, cx, cy, dream) {
+  const X0 = 17 * 16 - cx, Y0 = 19 * 16 - cy, t = G.time;
+  if (X0 > W + 16 || Y0 > H + 16 || X0 + 96 < -16 || Y0 + 64 < -16) return;
+  if (!dream) {
+    // a soft pool of blue night, deepest round the log
+    const gx = X0 + 56, gy = Y0 + 40, g = c.createRadialGradient(gx, gy, 6, gx, gy, 62);
+    g.addColorStop(0, 'rgba(30,26,110,.50)'); g.addColorStop(0.6, 'rgba(40,36,130,.30)'); g.addColorStop(1, 'rgba(40,36,130,0)');
+    c.fillStyle = g; c.fillRect(gx - 64, gy - 64, 128, 128);
+    for (let i = 0; i < 6; i++) { const k = (t * 0.15 + i / 6) % 1; c.fillStyle = `rgba(232,224,255,${(Math.sin(k * Math.PI) * 0.8).toFixed(2)})`; c.fillRect(Math.round(X0 + 10 + hash(i, 4, 91) * 76 + Math.sin(t + i) * 3), Math.round(Y0 + 50 - k * 50), 1, 1); }
+  }
+  // moonflowers: pale bells that sway
+  for (let i = 0; i < 9; i++) {
+    const fx = X0 + 4 + Math.floor(hash(i, 1, 91) * 88), fy = Y0 + 2 + Math.floor(hash(i, 2, 91) * 50), sw = Math.round(Math.sin(t * 1.5 + i) * 1);
+    if (fy > Y0 + 44 && fx > X0 + 24 && fx < X0 + 72) continue;
+    R(c, fx, fy + 2, 1, 3, '#3a6a4a'); R(c, fx - 1 + sw, fy, 3, 2, '#e8e8ff'); R(c, fx + sw, fy + 2, 1, 1, '#c8c8f0');
+  }
+  // the hollow log: bark, tree rings at both ends, a cushion of moss spilling over the top
+  const bx = DZ_BED[0][0] * 16 - cx, by = DZ_BED[0][1] * 16 - cy;
+  c.fillStyle = 'rgba(10,10,40,.3)'; c.fillRect(bx + 2, by + 13, 28, 3);
+  R(c, bx + 4, by + 3, 24, 11, '#2a1f2a'); R(c, bx + 5, by + 4, 22, 9, '#7a5238'); R(c, bx + 5, by + 11, 22, 2, '#5a3a28');
+  for (const ox of [8, 13, 19, 24]) R(c, bx + ox, by + 6, 1, 5, '#5a3a28');
+  for (const ex of [bx + 4, bx + 28]) {
+    // a round end showing the rings
+    R(c, ex - 4, by + 4, 8, 9, '#2a1f2a'); R(c, ex - 3, by + 3, 6, 11, '#2a1f2a');
+    R(c, ex - 3, by + 5, 6, 7, '#d8b080'); R(c, ex - 2, by + 4, 4, 9, '#d8b080');
+    R(c, ex - 2, by + 6, 4, 5, '#a8784a'); R(c, ex - 1, by + 7, 2, 3, '#d8b080'); R(c, ex, by + 8, 1, 1, '#7a5238');
+  }
+  R(c, bx + 6, by + 2, 20, 4, '#2a4a32'); R(c, bx + 7, by + 1, 18, 4, '#5aa86a'); R(c, bx + 8, by + 1, 16, 2, '#7ac888');
+  for (const ox of [6, 11, 17, 22]) R(c, bx + ox, by + 5, 3, 2, '#5aa86a');
+  for (const [ox, oy] of [[10, 1], [15, 0], [21, 1]]) { R(c, bx + ox, by + oy, 2, 1, '#e8e8ff'); R(c, bx + ox, by + oy + 1, 1, 1, '#c8c8f0'); }
+  if (!fl('drowsel_caught')) {
+    // a sleepy "z" drifts up from the moss now and then
+    const k = (t * 0.4) % 1, zx = Math.round(bx + 16 + Math.sin(k * 6) * 4), zy = Math.round(by - k * 18);
+    c.globalAlpha = 1 - k; R(c, zx, zy, 4, 1, '#e8e0ff'); R(c, zx + 2, zy + 1, 1, 1, '#e8e0ff'); R(c, zx + 1, zy + 2, 1, 1, '#e8e0ff'); R(c, zx, zy + 3, 4, 1, '#e8e0ff'); c.globalAlpha = 1;
+  }
+}
+async function gladeEnter() {
+  if (fl('dz_glade')) return;
+  setf('dz_glade'); World.p.moving = false;
+  await say("The air turns cool and blue here, like a little pocket of night that got left behind.|Pale flowers nod over a hollow log full of soft moss... and all of a sudden you feel very, very sleepy.");
+}
+async function mossBed() {
+  if (fl('drowsel_caught')) return say("The moss is still warm. Somewhere close by, someone is dreaming of you.");
+  if (!fl('dz_bed')) await say("A hollow log, filled with the softest moss you have ever touched. It smells of warm milk and lavender.");
+  if ((await ask('Lie down in the moss and close your eyes for a moment?', ['YES', 'NO'])) !== 0) return;
+  setf('dz_bed');
+  World.p.moving = false;
+  Snd.stop(); tones([[784, 0, 0.5], [659, 0.4, 0.5], [523, 0.8, 0.9]], 'sine', 0.05);
+  await fade(1, 1400, '#0c0a30');
+  await say("You curl up in the moss. The flowers close softly over you...|...and you drift off to sleep.");
+  dreamReset();
+  World.load('dreamvale', DZ_WAKE[0], DZ_WAKE[1], 'up');
+  await wait(200); await fade(0, 1200); G.fade.c = '#000';
+  if (!fl('dz_dream')) {
+    setf('dz_dream');
+    await say("You're standing in the vale again... but it's night here, and the stars hang so low you could almost touch them.|The paper lanterns aren't coming down to the pool. They're drifting UP, into the sky.");
+    await say("Up by the pool, something huge and soft is glowing faintly in the dark.");
+  }
+}
+async function wakeUp(msg) {
+  World.p.moving = false;
+  await fade(1, 600, '#f4eeff');
+  World.wave = null; dreamReset();
+  World.load('secretvale', DZ_WAKE[0], DZ_WAKE[1], 'down');
+  await wait(200); await fade(0, 700); G.fade.c = '#000';
+  if (msg) await say(msg);
+}
+
+/* ---------- the dream of the vale ---------- */
+const DRW = { round: 0, seq: [], pos: 0, phase: 'idle', lit: [-9, -9, -9, -9], show: -1, bad: -9 };
+const DZ_ROUNDS = [3, 4, 5];
+function dreamReset() { Object.assign(DRW, { round: 0, seq: [], pos: 0, phase: 'idle', lit: [-9, -9, -9, -9], show: -1, bad: -9 }); }
+{
+  const V = MAPS.secretvale, rows = V.rows.slice();
+  const stoneAt = (x, y) => DZ_STONES.findIndex(([a, b]) => a === x && b === y);
+  const use = {};
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '~') use[x + ',' + y] = () => say("The water is full of stars. Your line would only catch dreams."); }));
+  for (let x = 18; x <= 21; x++) use[x + ',10'] = () => talkDrowsel();
+  DZ_STONES.forEach(([x, y], i) => { use[x + ',' + y] = () => touchStone(i); });
+  DZ_BED.forEach(([x, y]) => { use[x + ',' + y] = async () => { if ((await ask('Wake up?', ['YES', 'NO'])) === 0) await wakeUp('You wake up in the moss, blinking. The vale is warm and golden again.'); }; });
+  use['7,14'] = () => say("In the dream, the Wishing Stone is cold and silent. Its hollows are full of starlight.");
+  MAPS.dreamvale = {
+    name: 'Dreaming Vale', border: 'T', bg: 'forest', music: 'lullaby', rows,
+    dark: 0.55, darkCol: '#0a0a36', lightR: 58, wave: 0.6, tint: 'rgba(80,60,200,.10)',
+    blockAt: (x, y) => stoneAt(x, y) >= 0 || DZ_BED.some(([a, b]) => a === x && b === y),
+    use,
+    draw: (c, cx, cy) => { drawGlade(c, cx, cy, true); drawStones(c, cx, cy, false); },
+    fx: (c, cx, cy) => dreamFx(c, cx, cy),
+    hud: () => dreamHud(),
+    npcs: [{ id: 'drowsel', spr: 'drowsel', big: 64, x: DZ_DROWSEL[0], y: DZ_DROWSEL[1], px: 8, dir: 'down', cond: () => !fl('drowsel_caught'), talk: () => talkDrowsel() }]
+  };
+}
+// the four moonstones round the pool, each carved with a phase of the moon
+function drawStones(c, cx, cy, glow) {
+  const t = G.time;
+  DZ_STONES.forEach(([x, y], i) => {
+    const X = x * 16 - cx, Y = y * 16 - cy; if (X < -16 || Y < -16 || X > W || Y > H) return;
+    const l = Math.max(0, 1 - (t - DRW.lit[i]) / 0.7), bad = DRW.bad === i ? Math.max(0, 1 - (t - DRW.lit[i]) / 0.7) : 0;
+    if (!glow) {
+      c.fillStyle = 'rgba(10,10,40,.35)'; c.fillRect(X + 3, Y + 13, 11, 3);
+      R(c, X + 3, Y + 1, 10, 14, '#1d1626'); R(c, X + 4, Y + 2, 8, 12, '#5a5a8e'); R(c, X + 4, Y + 2, 8, 2, '#7a7ab8'); R(c, X + 4, Y + 2, 2, 12, '#6a6aa4'); R(c, X + 3, Y + 1, 10, 1, '#1d1626');
+      R(c, X + 5, Y + 1, 6, 1, '#1d1626'); R(c, X + 4, Y + 1, 1, 1, '#1d1626');
+      return;
+    }
+    // drawn over the dark: the carved moon glows faintly, and blazes when it's touched
+    const col = bad ? '#ff8aa8' : l > 0 ? '#fff6b0' : '#8a90d8';
+    if (l > 0) { c.fillStyle = `rgba(${bad ? '255,120,160' : '255,240,170'},${(0.45 * l).toFixed(2)})`; c.beginPath(); c.arc(X + 8, Y + 7, 9 + l * 5, 0, 7); c.fill(); }
+    moonGlyph(c, X + 8, Y + 7, 3, i, col, l > 0 ? null : '#3a3a6a');
+  });
+}
+function dreamFx(c, cx, cy) {
+  const t = G.time;
+  // stars drifting slowly over everything
+  for (let i = 0; i < 34; i++) {
+    const x = ((hash(i, 1, 93) * (W + 40) - cx * 0.15 + t * 2) % (W + 40) + W + 40) % (W + 40) - 20, y = ((hash(i, 2, 93) * (H + 40) - cy * 0.15) % (H + 40) + H + 40) % (H + 40) - 20;
+    const tw = Math.sin(t * (1 + hash(i, 3, 93) * 2) + i) > 0.3;
+    c.fillStyle = tw ? '#fff8d8' : '#8a90d8'; c.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+  // the moon, reflected in the pool
+  const px = 20 * 16 - cx, py = 9.6 * 16 - cy;
+  if (px > -40 && px < W + 40 && py > -40 && py < H + 40) {
+    c.fillStyle = 'rgba(255,240,190,.10)'; c.beginPath(); c.ellipse(px, py, 26, 12, 0, 0, 7); c.fill();
+    c.globalAlpha = 0.6 + Math.sin(t * 2) * 0.1; moonGlyph(c, Math.round(px - 6 + Math.sin(t * 1.3) * 1), Math.round(py + 2), 6, 3, '#fff3c0'); c.globalAlpha = 1;
+  }
+  // paper lanterns rising off the pool into the sky
+  for (let i = 0; i < 9; i++) {
+    const k = (t * 0.05 + i / 9) % 1, bx = 19.5 * 16 + Math.sin(i * 2.3) * 70, x = Math.round(bx + Math.sin(t * 0.8 + i) * 6 - cx), y = Math.round(9.5 * 16 - k * 140 - cy);
+    c.globalAlpha = k < 0.15 ? k / 0.15 : k > 0.8 ? (1 - k) / 0.2 : 1;
+    R(c, x - 2, y - 3, 5, 7, '#1a1440'); R(c, x - 1, y - 2, 3, 5, '#a8c8ff'); R(c, x, y - 1, 1, 2, '#ffffff');
+    c.globalAlpha = 1;
+  }
+  drawStones(c, cx, cy, true);
+  // the moons on its wings glow while it dreams
+  const d = npc('drowsel');
+  if (d) {
+    const X = d.x * 16 - cx + 16, Y = d.y * 16 - cy - 18, sh = DRW.show;
+    // it glows softly through the dark, like something seen with your eyes closed
+    c.globalAlpha = 0.5 * (d.alpha == null ? 1 : d.alpha); c.drawImage(monSprite('drowsel', 64), Math.round(X - 32), Math.round(d.y * 16 - cy + 10 - 64 + Math.round(Math.sin(G.time * 2.4) * 2))); c.globalAlpha = 1;
+    c.fillStyle = `rgba(200,184,255,${(0.14 + Math.sin(t * 1.7) * 0.05).toFixed(2)})`; c.beginPath(); c.arc(X, Y, 34, 0, 7); c.fill();
+    if (sh >= 0) { c.fillStyle = 'rgba(255,240,170,.35)'; c.beginPath(); c.arc(X, Y, 40, 0, 7); c.fill(); }
+    for (let i = 0; i < 6; i++) { const a = t * 0.7 + i, r = 26 + Math.sin(t + i) * 4; c.fillStyle = i % 2 ? '#fff3c0' : '#c8b8f0'; c.fillRect(Math.round(X + Math.cos(a) * r), Math.round(Y + Math.sin(a) * r * 0.6), 1, 1); }
+  }
+}
+function dreamHud() {
+  if (DRW.phase === 'show' && DRW.show >= 0) {
+    // the moon its wings are showing right now
+    box(70, 6, 36, 36, '#1a1446'); moonGlyph(ctx, 88, 24, 11, DRW.show, '#fff3c0', '#2a2470');
+  }
+  if (DRW.phase === 'input' || DRW.phase === 'show') {
+    const n = DRW.seq.length, x0 = 88 - n * 4;
+    for (let i = 0; i < n; i++) { const on = DRW.phase === 'input' && i < DRW.pos; R(ctx, x0 + i * 8, DRW.phase === 'show' ? 46 : 6, 6, 6, '#1d1626'); R(ctx, x0 + i * 8 + 1, (DRW.phase === 'show' ? 46 : 6) + 1, 4, 4, on ? '#fff3c0' : '#4a4a8a'); }
+    textO(`DREAM ${DRW.round + 1}/3`, 4, H - 12, '#c8c0f0', '#1a1446');
+  }
+}
+function newSeq(n) { const s = []; while (s.length < n) { const v = Math.floor(Math.random() * 4); if (v !== s[s.length - 1]) s.push(v); } return s; }
+async function showSeq() {
+  DRW.phase = 'show'; DRW.pos = 0;
+  await wait(500);
+  for (const i of DRW.seq) {
+    DRW.show = i; DRW.lit[i] = G.time; DRW.bad = -9; tones([[MOON_NOTE[i], 0, 0.5, 1], [MOON_NOTE[i] * 2, 0.02, 0.3]], 'sine', 0.07);
+    await wait(650); DRW.show = -1; await wait(220);
+  }
+  DRW.phase = 'input';
+}
+async function talkDrowsel() {
+  World.p.moving = false;
+  if (DRW.phase === 'show') return;
+  if (DRW.phase === 'input') { await say("Drowsel's wings glow, showing the dream over again."); return showSeq(); }
+  if (!fl('dz_met')) {
+    setf('dz_met');
+    await say("A great moth hangs in the air above the pool, its wings painted like the night sky. It's fast asleep.|The moons on its wings are glowing softly, one after another, as if it's dreaming the same dream over and over.");
+    await say("Four standing stones stand around the pool, each carved with a moon: new, crescent, half and full.|...Maybe if you touch the stones in the order of its dream, you can dream it too.");
+  } else await say("Drowsel is still fast asleep, dreaming its dream of moons.");
+  DRW.round = 0; DRW.seq = newSeq(DZ_ROUNDS[0]);
+  return showSeq();
+}
+async function touchStone(i) {
+  World.p.moving = false;
+  if (DRW.phase !== 'input') {
+    DRW.lit[i] = G.time; DRW.bad = -9; tones([[MOON_NOTE[i], 0, 0.4, 1]], 'sine', 0.05);
+    return say(`A standing stone carved with a ${MOON_NAMES[i]}. It hums softly when you touch it.`);
+  }
+  DRW.lit[i] = G.time;
+  if (DRW.seq[DRW.pos] !== i) {
+    DRW.bad = i; DRW.phase = 'idle';
+    tones([[MOON_NOTE[i] * 0.94, 0, 0.6, 0.7], [MOON_NOTE[i] * 0.66, 0.02, 0.7, 0.6]], 'square', 0.04);
+    await tween(900, t => World.wave = 0.6 + Math.sin(t * Math.PI) * 4);
+    World.wave = null;
+    await say("The stone gives a hollow, wrong note. The whole dream shivers like the surface of the pool...");
+    return wakeUp("You wake up in the moss with a start. The vale is warm and golden again.|You can still remember the moon moth. Maybe if you fell asleep again...");
+  }
+  DRW.bad = -9; DRW.pos++;
+  tones([[MOON_NOTE[i], 0, 0.5, 1], [MOON_NOTE[i] * 1.5, 0.04, 0.4]], 'sine', 0.07);
+  if (DRW.pos < DRW.seq.length) return;
+  // the whole dream remembered
+  DRW.phase = 'idle'; await wait(300);
+  Snd.sfx('up');
+  if (DRW.round < DZ_ROUNDS.length - 1) {
+    DRW.round++;
+    await say(DRW.round === 1 ? "The four stones glow together. Above the pool, Drowsel stirs in its sleep... and its wings begin a longer dream." : "Drowsel's antennae twitch. Its eyes flutter, almost open... One more dream.");
+    DRW.seq = newSeq(DZ_ROUNDS[DRW.round]);
+    return showSeq();
+  }
+  return drowselWakes();
+}
+async function drowselWakes() {
+  const d = npc('drowsel');
+  tones([[523, 0, 0.6], [659, 0.15, 0.6], [784, 0.3, 0.6], [1047, 0.45, 1.2]], 'sine', 0.07);
+  for (let i = 0; i < 4; i++) DRW.lit[i] = G.time;
+  await say("All four moons blaze at once!|Drowsel's eyes open. They are exactly the color of moonlight.");
+  if (d) await emote(d, '!');
+  await say("A sleepy voice, like someone talking in their sleep, drifts through your head:|...YOU REMEMBERED IT. NOBODY EVER REMEMBERS THEIR DREAMS.|...STAY. STAY AND DREAM WITH ME.");
+  const r = await fight({ wild: mkMon('drowsel', 60), bg: 'dreamsky', music: 'lull', intro: 'Drowsel woke from its dream!', noRun: "You try to run, but your legs move like they're wading through honey. You can't run in a dream!", canLose: true });
+  dreamReset();
+  if (r === 'caught') {
+    setf('drowsel_caught'); hide('drowsel'); saveGame();
+    await say("The lantern fills with soft moonlight and tiny drifting stars. Inside it, Drowsel has curled up and gone straight back to sleep.");
+    return wakeUp("You wake up in the moss. For a moment you think it was all a dream...|...but the lantern at your side is glowing with moonlight. Drowsel is dreaming inside it.");
+  }
+  if (r === 'lose') return wakeUp("You wake up in the moss, your wildlings curled up around you, fast asleep.|Everyone is well rested. The moon moth is still out there, dreaming.");
+  if (d) { Snd.sfx('ghost'); await tween(1200, t => { d.alpha = 1 - t; }); }
+  return wakeUp("Drowsel dissolved into a drift of moonlit dust, and you wake up in the moss.|Dreams have a way of coming back. If you fall asleep here again, you might dream of it once more.");
 }
 
 </script>

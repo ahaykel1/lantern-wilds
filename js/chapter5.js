@@ -882,7 +882,7 @@ async function lightbearer(talked) {
   if (!n) return;
   p.moving = false;
   if (!talked) { await emote(n, '!'); await approach(n); } else { faceTo(n, p); faceTo(p, n); }
-  if (fl('ch5')) await say("ALDRA: You've climbed the mountain again, Lightbearer. Good. The Flame burns a little brighter every time you come.|Show me how much your light has grown.");
+  if (fl('ch5')) await say(fl('hearth_met') ? "ALDRA: You've climbed the mountain again, Lightbearer. Good. The Flame burns a little brighter every time you come.|Show me how much your light has grown." : "ALDRA: You've climbed the mountain again, Lightbearer. Good.|The First Flame has been restless since you left. It roars in the night, as if something inside it is waiting.|Show me how much your light has grown. Perhaps that is what it's waiting for.");
   else {
     Snd.stop();
     await say("ALDRA: So you are the one who brought the light back to the valley. Welcome, {P}.|I am Aldra, the Lightbearer. I have kept the First Flame for thirty years.");
@@ -893,7 +893,12 @@ async function lightbearer(talked) {
   const r = await fight({ trainer: { name: 'Lightbearer Aldra', look: 'aldra', team: summitTeam(ALDRA_TEAM), lose: "ALDRA: ...There it is. The brightest light I've seen in thirty years.", ace: true, items: 2, swaps: 2 }, bg: 'light', music: 'lightbearer', reward: 10000 });
   if (r !== 'win') return;
   setf('sh_light'); saveGame();
-  await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
+  if (!fl('hearth_met') && typeof hearthWake === 'function') {
+    // the First Flame has been watching this battle, and it has something to say about it
+    await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Light..." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Li...");
+    await hearthWake(npc('aldra'));
+    await say(fl('ch5') ? "ALDRA: Well! I think the Flame has had its say. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: ...Well. I think the First Flame has said everything it needed to say.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
+  } else await say(fl('ch5') ? "ALDRA: Brighter than ever. Go on through, Lightbearer. Add today's team to the Hall." : "ALDRA: Then it is decided.|Come with me, {P}. Through this door is the Hall of First Light. Your wildlings have earned their place there.");
   Snd.sfx('door');
   if (!fl('ch5')) { await walkTo(n, 5, 1); hide('aldra'); } else { await walkTo(n, 4, 3); n.dir = 'right'; }
 }
@@ -947,7 +952,7 @@ class Credits {
     const team = S.party.map(m => mname(m).toUpperCase());
     this.lines = [['LANTERN WILDS', 2], '', '', ['STARRING', 1], S.name.toUpperCase(), '', ['AND', 1], ...team, '', '',
       ['THE KEEPERS', 1], 'BRAM  FERNWICK', 'NERYS  RILLMOUTH', 'TESSA  COPPERVALE', 'SOREN  GALEHOLM', 'MORROW  DUSKHOLLOW', 'OCHER  SANDMERE', 'SUNNIVA  HOURWELL', 'VEGA  STARWATCH', '',
-      ['THE LAMPLIGHTERS', 1], 'WILLA', 'CORIN', 'GARRICK', 'KESTRA', '', ['THE LIGHTBEARER', 1], 'ALDRA', '',
+      ['THE LAMPLIGHTERS', 1], 'WILLA', 'CORIN', 'GARRICK', 'KESTRA', '', ['THE LIGHTBEARER', 1], 'ALDRA', '', ...(fl('hearth_met') ? [['THE FIRST FLAME', 1], 'HEARTHMANE', ''] : []),
       ['WITH', 1], 'JUNO', 'IVY', 'MOM', '', ['AND THE GLOAM', 1], 'VESPER', 'QUILL', 'MOTT', '', '',
       ['AND EVERY WILDLING', 1], ['IN THE VALLEY', 1], '', '', '', ['THANK YOU FOR PLAYING!', 2]];
     this.tEnd = (H - 70 + (this.lines.length - 1) * 14) / 18; // the last line comes to rest mid-screen
