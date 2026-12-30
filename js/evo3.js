@@ -19,7 +19,7 @@ function boarHead(p, o = {}) {
   p.f(Pg([[6, 22], [4, 13], [12, 19]]), H); p.f(Pg([[15, 19], [19, 12], [21, 21]]), H);
   p.f(E(13.5, 28.5, 10.5, 10), H);
   p.f(E(7.5, 33.5, 6, 4.5), o.sn || Sn); p.dot(5.5, 33.5, '#3a2a3a'); p.dot(10, 33.5, '#3a2a3a');
-  p.f(chain([[3, 37.5], [0.8, 33], [0.8, 27], [3.5, 22.5]], 2, 0.7), T); p.f(chain([[13.5, 38.5], [16.2, 36.5], [17.6, 33.2]], 1.8, 0.7), T);
+  p.f(chain([[3, 37.5], [1.2, 33.5], [1.4, 29.5], [3.2, 27.2]], 2, 0.7), T); p.f(chain([[13.5, 38.5], [15.3, 34.5], [15.1, 30.5], [13.3, 28.2]], 2 + 0.75 / p.s, 0.7 + 0.25 / p.s), T);   // the left tusk mirrored; a pixel thicker as its edge line falls inside it
   p.eye(9, 25.5, { w: 3.6, h: 3.6, c: '#2a1410', glow: o.glow || '#ffd27a', look: 'angry' }); p.eye(16.5, 25.5, { w: 3.6, h: 3.6, c: '#2a1410', glow: o.glow || '#ffd27a', look: 'angry', flip: true });
   p.mouth(8.5, 38.5, 'grr');
 }

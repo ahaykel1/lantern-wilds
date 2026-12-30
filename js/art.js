@@ -38,11 +38,12 @@ const halfF = (cx, cy, rot, front) => (x, y) => { const v = -(x - cx) * Math.sin
 const onRing = (cx, cy, rx, ry, rot, t) => [cx + rx * Math.cos(t) * Math.cos(rot) - ry * Math.sin(t) * Math.sin(rot), cy + rx * Math.cos(t) * Math.sin(rot) + ry * Math.sin(t) * Math.cos(rot)];
 const OUTC = '#1d1626';
 class Painter {
-  constructor(n) { this.n = n; this.s = n / 48; this.c = new Array(n * n).fill(null); }
+  // v = [x0, y0, size]: the square of drawing space (48 units across by default) that fills the n-pixel frame
+  constructor(n, v = [0, 0, 48]) { this.n = n; this.ox = v[0]; this.oy = v[1]; this.s = n / v[2]; this.c = new Array(n * n).fill(null); }
   f(fn, col, o = {}) {
-    const n = this.n, s = this.s, m = new Uint8Array(n * n);
+    const n = this.n, s = this.s, ox = this.ox, oy = this.oy, m = new Uint8Array(n * n);
     let cnt = 0, x0 = n, x1 = 0, y0 = n, y1 = 0;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (fn((x + 0.5) / s, (y + 0.5) / s)) { m[y * n + x] = 1; cnt++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (fn((x + 0.5) / s + ox, (y + 0.5) / s + oy)) { m[y * n + x] = 1; cnt++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (!cnt) return;
     const R = ramp(col), M = (x, y) => x >= 0 && y >= 0 && x < n && y < n && m[y * n + x];
     const k = o.k != null ? Math.max(1, Math.round(o.k * s)) : Math.max(1, Math.round(Math.min(x1 - x0 + 1, y1 - y0 + 1) * 0.2)), hk = Math.max(1, Math.round(k * 0.45));
@@ -64,7 +65,7 @@ class Painter {
     }
     for (let i = 0; i < out.length; i += 2) this.c[out[i]] = out[i + 1];
   }
-  P(x, y) { return [Math.round(x * this.s), Math.round(y * this.s)]; }
+  P(x, y) { return [Math.round((x - this.ox) * this.s), Math.round((y - this.oy) * this.s)]; }
   set(x, y, c) { if (x >= 0 && y >= 0 && x < this.n && y < this.n) this.c[y * this.n + x] = c; }
   eye(x, y, o = {}) {
     const s = this.s, w = Math.max(2, Math.round((o.w || 4) * s)), h = Math.max(2, Math.round((o.h || 5) * s));
@@ -118,7 +119,7 @@ class Painter {
 const SPR = {};
 function monSprite(sp, n = 48, opt = '') {
   const key = sp + n + opt; if (SPR[key]) return SPR[key];
-  const p = new Painter(n); SPECIES[sp].draw(p); let c = p.done();
+  const p = new Painter(n, typeof SPRITE_VIEW !== 'undefined' ? SPRITE_VIEW[sp] : undefined); SPECIES[sp].draw(p); let c = p.done();
   if (opt === 'flip') { const f = mk(n, n), x = f.getContext('2d'); x.translate(n, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); c = f; }
   if (opt === 'white' || opt === 'sil') { const f = mk(n, n), x = f.getContext('2d'); x.drawImage(monSprite(sp, n), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = opt === 'white' ? '#ffffff' : '#3d3550'; x.fillRect(0, 0, n, n); c = f; }
   return (SPR[key] = c);
