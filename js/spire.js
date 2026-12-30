@@ -4,7 +4,7 @@
    between each, no items. The seventh is old Halden, the Spire Master. Every win earns SPIRE
    TOKENS for the prize desk. After the credits, every Keeper also offers a full-strength rematch. */
 
-const SPIRE_POOL = ['granitusk', 'thumphare', 'galecrest', 'bloomshell', 'stormoth', 'deluglop', 'kilnhorn', 'stormstoat', 'reefclaw', 'skyray', 'wraithound', 'shadewick',
+const SPIRE_POOL = ['montusk', 'thumpion', 'ironcrest', 'groveshell', 'stormoth', 'quaglop', 'kilnhorn', 'nimbolt', 'reefclaw', 'skyray', 'wraithound', 'shadewick',
   'excavole', 'armadune', 'astrelle', 'solistoise', 'solarisk', 'lumangler', 'nacrelle', 'colonarch', 'anvilord', 'bellwether', 'conifur', 'lampyra', 'thornowl', 'beaconcrab', 'geoghast'];
 const SPIRE_FOES = [['Ace Tamer Bryn', 'ace'], ['Veteran Odo', 'hiker'], ['Ace Tamer Mira', 'acef'], ['Ranger Tam', 'ranger'], ['Veteran Sage', 'elder'], ['Explorer Pip', 'explorer'],
   ['Sailor Holt', 'sailor'], ['Lass Lumi', 'lass'], ['Medium Vey', 'medium'], ['Miner Dirk', 'miner'], ['Stargazer Io', 'stargazer'], ['Fisher Marlo', 'fisher']];
@@ -126,17 +126,17 @@ async function prizeDesk() {
 
 /* ---------- the Keepers' rematches, after the credits ---------- */
 const KEEPER_RE = {
-  bram: { n: 'Bram', bg: 'hall', team: [['bloomshell', 60], ['kilnhorn', 60], ['anvilord', 61], ['solistoise', 61], ['geoghast', 62], ['granitusk', 63]],
+  bram: { n: 'Bram', bg: 'hall', team: [['groveshell', 60], ['kilnhorn', 60], ['anvilord', 61], ['solistoise', 61], ['geoghast', 62], ['montusk', 63]],
     hi: "BRAM: The Lightbearer, back in my little hall! I've been training every day since you left Fernwick.|My wildlings are as steady as the mountains, and twice as tall now. Want to see?", lose: 'BRAM: Ha! Still solid as bedrock, you are.' },
-  nerys: { n: 'Nerys', bg: 'shore', team: [['deluglop', 61], ['lumangler', 61], ['nacrelle', 62], ['beaconcrab', 62], ['skyray', 63], ['reefclaw', 64]],
+  nerys: { n: 'Nerys', bg: 'shore', team: [['quaglop', 61], ['lumangler', 61], ['nacrelle', 62], ['beaconcrab', 62], ['skyray', 63], ['reefclaw', 64]],
     hi: "NERYS: I told you the tide always comes back stronger! Let's see who goes with the flow this time.", lose: 'NERYS: Swept away all over again. What a wave you are!' },
-  tessa: { n: 'Tessa', bg: 'works', team: [['lumangler', 62], ['lampyra', 62], ['anvilord', 63], ['stormoth', 63], ['bellwether', 63], ['stormstoat', 65]],
+  tessa: { n: 'Tessa', bg: 'works', team: [['lumangler', 62], ['lampyra', 62], ['anvilord', 63], ['stormoth', 63], ['bellwether', 63], ['nimbolt', 65]],
     hi: "TESSA: There's my hero! I rebuilt my whole team from the gears up. Faster, stronger, sparkier!|Ready to see what they can do?", lose: 'TESSA: Ha! You out-sparked me again!' },
-  soren: { n: 'Soren', bg: 'peak', team: [['galecrest', 63], ['thornowl', 63], ['astrelle', 64], ['wraithound', 64], ['stormoth', 64], ['skyray', 66]],
+  soren: { n: 'Soren', bg: 'peak', team: [['ironcrest', 63], ['thornowl', 63], ['astrelle', 64], ['wraithound', 64], ['stormoth', 64], ['skyray', 66]],
     hi: "SOREN: The wind told me you'd come back. It also told me I'd lose. Let us find out if the wind is right.", lose: 'SOREN: The wind was right. It usually is.' },
   morrow: { n: 'Morrow', bg: 'dusk', team: [['geoghast', 64], ['colonarch', 64], ['astrelle', 65], ['solistoise', 65], ['wraithound', 66], ['shadewick', 67]],
     hi: "MORROW: ...Lightbearer. The dark has been quiet since you saved the valley. Too quiet.|Let us make some noise.", lose: 'MORROW: Your light still does not waver. Good.' },
-  ocher: { n: 'Ocher', bg: 'canyon', team: [['colonarch', 65], ['granitusk', 65], ['solarisk', 66], ['excavole', 66], ['kilnhorn', 66], ['armadune', 68]],
+  ocher: { n: 'Ocher', bg: 'canyon', team: [['colonarch', 65], ['montusk', 65], ['solarisk', 66], ['excavole', 66], ['kilnhorn', 66], ['armadune', 68]],
     hi: "OCHER: Kid! Er, Lightbearer! Ha ha! I've been digging up some real tough customers in the canyon. Let's see 'em battle!", lose: 'OCHER: Ha ha! Sand right out of my boots, same as last time!' },
   sunniva: { n: 'Sunniva', bg: 'ruins', team: [['kilnhorn', 66], ['lampyra', 66], ['solistoise', 67], ['shadewick', 67], ['basalisk', 67], ['solarisk', 69]],
     hi: "SUNNIVA: Welcome back to the hottest hall in the valley! My team's been soaking up the noon sun for months.|Can you still take the heat?", lose: 'SUNNIVA: You cooled us right down. Again!' },

@@ -301,7 +301,7 @@ function drift() {
 const seaEdge = (to, n, y0, y1, horiz) => range(0, n - 1).map(i => horiz ? { x: i, y: y0, to, tx: i, ty: y1, dir: y0 === 0 ? 'up' : 'down' } : { x: y0, y: i, to, tx: y1, ty: i, dir: y0 === 0 ? 'left' : 'right' });
 MAPS.widesea = {
   name: 'The Open Sea', music: 'sea', border: '~', bg: 'shore', rate: 0.05, encOn: '"~',
-  enc: [['skyray', 22, 54, 58], ['galecrest', 18, 54, 58], ['deluglop', 16, 54, 58], ['reefclaw', 14, 54, 58], ['beaconcrab', 10, 55, 58], ['nacrelle', 8, 55, 58], ['lumangler', 8, 55, 58]],
+  enc: [['skyray', 22, 54, 58], ['ironcrest', 18, 54, 58], ['quaglop', 16, 54, 58], ['reefclaw', 14, 54, 58], ['beaconcrab', 10, 55, 58], ['nacrelle', 8, 55, 58], ['lumangler', 8, 55, 58]],
   rows: paint(40, 36, '~', [
     // sea stacks
     ['R', 6, 29], ['R', 7, 30], ['R', 22, 24], ['R', 33, 18], ['R', 34, 19], ['R', 12, 11], ['R', 27, 6], ['R', 3, 16], ['R', 36, 31], ['R', 16, 4], ['R', 9, 22], ['R', 25, 15], ['R', 37, 7],
@@ -315,7 +315,7 @@ MAPS.widesea = {
   signs: { '20,13': "THE OPEN SEA|North: GALECROWN ISLE. The currents around it never rest.|West: LUMEN REEF. Its lamps went dark long ago.|South: Gullwing Bay and Rillmouth harbor." },
   items: [{ x: 5, y: 5, item: 'wickcandy', n: 2, flag: 'i_ws1' }, { x: 18, y: 12, item: 'dawnleaf', n: 1, flag: 'i_ws2' }, { x: 31, y: 26, item: 'fulltonic', n: 2, flag: 'i_ws3' }],
   npcs: [
-    { id: 'wss', look: 'sailor', x: 17, y: 14, dir: 'down', tamer: { name: 'Sailor Brann', team: [['beaconcrab', 60], ['skyray', 60], ['deluglop', 61]], sight: 3, flag: 't_ws1', intro: "BRANN: A skiff that small, all the way out here? You've got guts. Let's see if your wildlings do!", lose: "BRANN: Capsized!", after: "BRANN: Galecrown's currents carry you round and round. Watch which rock each one runs you into." } },
+    { id: 'wss', look: 'sailor', x: 17, y: 14, dir: 'down', tamer: { name: 'Sailor Brann', team: [['beaconcrab', 60], ['skyray', 60], ['quaglop', 61]], sight: 3, flag: 't_ws1', intro: "BRANN: A skiff that small, all the way out here? You've got guts. Let's see if your wildlings do!", lose: "BRANN: Capsized!", after: "BRANN: Galecrown's currents carry you round and round. Watch which rock each one runs you into." } },
     { id: 'wsd', look: 'ace', x: 30, y: 27, dir: 'left', tamer: { name: 'Dragon Tamer Wen', team: [['glintwyrm', 61], ['basalisk', 62], ['lumidrake', 63]], sight: 3, flag: 't_ws2', intro: "WEN: I've sailed every sea looking for the dragons of the old songs. One on Galecrown's peak, one in the dark of Lumen Reef!|Show me you're worthy of meeting them!", lose: "WEN: Your wildlings fly like dragons themselves.", after: "WEN: If the songs are true, the reef's dragon sleeps behind the black rock. Find the lamps." } },
     { id: 'wsg', spr: 'skyray', x: 9, y: 18, dir: 'down', talk: async () => say('A wild Skyray glides low over the waves, riding the wind off the swells.') }],
   draw: (c, cx, cy) => drawMoored('widesea')(c, cx, cy)
@@ -366,7 +366,7 @@ FISH_SPOTS.widesea = ['far', 54, 58];
   const M = MAPS.galesea = {
     name: 'Galecrown Isle', music: 'gale', border: '~', bg: 'shore', rate: 0.1, encOn: '"',
     borderAt: (x, y) => y >= 16 && y <= 33 ? 'r' : '~',
-    enc: [['galecrest', 25, 56, 60], ['skyray', 20, 56, 60], ['thornowl', 16, 56, 59], ['wraithound', 10, 57, 60], ['astrelle', 6, 58, 60]],
+    enc: [['ironcrest', 25, 56, 60], ['skyray', 20, 56, 60], ['thornowl', 16, 56, 59], ['wraithound', 10, 57, 60], ['astrelle', 6, 58, 60]],
     rows: rows.map(r => r.join('')), cur,
     warps: seaEdge('widesea', 40, 35, 1, true),
     signs: { '22,12': "GALECROWN ISLE|The wind here never stops. Neither do the currents.|Leaving? Ride the ebb current down the west side of the reef." },
@@ -470,7 +470,7 @@ const eyeHits = () => [0, 1, 2].filter(i => (fl('lr_open') || lum().on[i]) && be
     name: 'Lumen Reef', music: 'lumen', border: '~', bg: 'shore', rate: 0.05, encOn: '"~',
     dark: 0.86, darkCol: '#040818', lightR: 50, blackRock: true,
     borderAt: (x, y) => x === 13 || x === 14 ? 'R' : '~',
-    enc: [['lumangler', 24, 56, 60], ['nacrelle', 16, 56, 60], ['deluglop', 14, 56, 60], ['wraithound', 14, 57, 61], ['beaconcrab', 10, 57, 60], ['glimfin', 10, 55, 58]],
+    enc: [['lumangler', 24, 56, 60], ['nacrelle', 16, 56, 60], ['quaglop', 14, 56, 60], ['wraithound', 14, 57, 61], ['beaconcrab', 10, 57, 60], ['glimfin', 10, 55, 58]],
     rows: paint(40, 36, '~', ops).map((r, y) => y === EYE[1] ? r.slice(0, 13) + '~~' + r.slice(15) : r),
     warps: seaEdge('widesea', 36, 39, 1, false),
     signs: {

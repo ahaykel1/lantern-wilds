@@ -33,7 +33,7 @@ async function obsBackDoor() {
 MAPS.skystair = {
   name: 'Star Stair', music: 'stars', border: '^', ground: 'w', bg: 'stars', alpine: true, rate: 0.1, encOn: 'h',
   tiers: [[18, 'Elev. 3,200 m'], [12, 'Elev. 3,500 m'], [7, 'Elev. 3,800 m'], [0, 'The Peak: 4,100 m']], dark: 0.3, darkCol: '#0a0a30', lightR: 60,
-  enc: [['lumote', 22, 52, 55], ['glimmoth', 18, 52, 55], ['skyray', 14, 52, 55], ['stormoth', 14, 53, 55], ['galecrest', 12, 52, 55], ['astrelle', 10, 53, 56]],
+  enc: [['lumote', 22, 52, 55], ['glimmoth', 18, 52, 55], ['skyray', 14, 52, 55], ['stormoth', 14, 53, 55], ['ironcrest', 12, 52, 55], ['astrelle', 10, 53, 56]],
   rows: [
     '^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^QQQQQQ^^^^^^^',
@@ -68,7 +68,7 @@ MAPS.skystair = {
   hud: () => { shootingStars(); mountainAir(MAPS.skystair); },
   enter: () => stairEnter(),
   npcs: [
-    { id: 'ss1', look: 'hiker', x: 6, y: 16, dir: 'right', tamer: { name: 'Skywalker Rho', team: [['granitusk', 54], ['galecrest', 54], ['skyray', 55]], sight: 3, flag: 't_ss1', reward: 2600, intro: "RHO: Nobody comes up here! You must be after the glitter at the top, too.", lose: "RHO: The air's too thin for losing. I feel dizzy.", after: "RHO: I've climbed this stair a hundred times. I've never dared walk through the arch." } },
+    { id: 'ss1', look: 'hiker', x: 6, y: 16, dir: 'right', tamer: { name: 'Skywalker Rho', team: [['montusk', 54], ['ironcrest', 54], ['skyray', 55]], sight: 3, flag: 't_ss1', reward: 2600, intro: "RHO: Nobody comes up here! You must be after the glitter at the top, too.", lose: "RHO: The air's too thin for losing. I feel dizzy.", after: "RHO: I've climbed this stair a hundred times. I've never dared walk through the arch." } },
     { id: 'ss2', look: 'stargazer', x: 14, y: 10, dir: 'left', tamer: { name: 'Stargazer Mae', team: [['lumote', 54], ['astrelle', 55], ['glimmoth', 55]], sight: 3, flag: 't_ss2', reward: 2600, intro: "MAE: Shh! Do you hear it? Something huge is singing up there. Battle me while we listen!", lose: "MAE: My Lumote wants to go home. It says the singing is for you.", after: "MAE: The singing gets louder the closer you get to the arch. I think something is waiting." } }]
 };
 async function stairEnter() {

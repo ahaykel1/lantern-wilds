@@ -219,7 +219,7 @@ tamerPair('dustway', { id: 'rhea', look: 'ranger', x: 7, y: 15, dir: 'up' }, { i
   after2: "RHYS: Teamwork isn't splitting the work. It's covering each other's blind spots."
 });
 tamerPair('starfall', { id: 'ash', look: 'hiker', x: 26, y: 4, dir: 'left' }, { id: 'ivy2', look: 'girl', x: 26, y: 5, dir: 'left' }, {
-  name: 'Climbers Ash & Ivy', team: [['galecrest', 43], ['granitusk', 43], ['glimmoth', 44], ['stormoth', 44]], sight: 3, flag: 't_climbers',
+  name: 'Climbers Ash & Ivy', team: [['ironcrest', 43], ['montusk', 43], ['glimmoth', 44], ['stormoth', 44]], sight: 3, flag: 't_climbers',
   intro: "ASH: You made the summit! Roped teams climb in pairs, and we battle the same way!",
   intro2: "IVY: Air's thin up here. Let's see if your wildlings can keep up, both of them!",
   lose: "ASH: Hah! Like getting caught in an avalanche.",
@@ -227,7 +227,7 @@ tamerPair('starfall', { id: 'ash', look: 'hiker', x: 26, y: 4, dir: 'left' }, { 
   after2: "IVY: Every climber knows: never go up alone. Same goes for battling."
 });
 tamerPair('crestway', { id: 'lux', look: 'ace', x: 9, y: 14, dir: 'left' }, { id: 'nyx', look: 'acef', x: 9, y: 15, dir: 'left' }, {
-  name: 'Ace Duo Lux & Nyx', team: [['skyray', 50], ['solarisk', 50], ['nacrelle', 51], ['stormstoat', 51]], sight: 1, flag: 't_aceduo',
+  name: 'Ace Duo Lux & Nyx', team: [['skyray', 50], ['solarisk', 50], ['nacrelle', 51], ['nimbolt', 51]], sight: 1, flag: 't_aceduo',
   intro: "LUX: The Crestway is where the best tamers come to prove themselves.|NYX: And the best come in twos. Ready?",
   lose: "NYX: ...Flawless. We'll be telling everyone at the summit about you.",
   after: "LUX: Up top, the Summit Hall waits. You've got what it takes.",

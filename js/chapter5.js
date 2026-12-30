@@ -531,8 +531,8 @@ Object.assign(MAPS, {
     triggers: [{ x: 8, y: 20, run: () => crestGate() }],
     lit: () => true,
     npcs: [
-      { id: 'bryn', look: 'hiker', x: 15, y: 24, dir: 'up', tamer: { name: 'Hiker Bryn', team: [['clankit', 48], ['granitusk', 49], ['solistoise', 50]], sight: 2, flag: 't_bryn', intro: "BRYN: Climbing in the dark? Me too! Let's warm up with a battle!", lose: "BRYN: I think I'll just sit on this rock for a while.", after: "BRYN: Clankits ring their bells to find each other in the fog. Follow the jingling and you'll find a whole herd." } },
-      { id: 'rook', look: 'ace', x: 14, y: 12, dir: 'down', tamer: { name: c5a + ' Rook', team: [['bellwether', 50], ['skyray', 50], ['stormstoat', 51]], sight: 1, flag: 't_rook', intro: "ROOK: Eight crests, huh? So do I. Only one of us is making it to the top!", lose: "ROOK: ...Looks like it's you.", after: "ROOK: The Lamplighters fight one after another, and there's no inn between them. Pack plenty of tonics." } },
+      { id: 'bryn', look: 'hiker', x: 15, y: 24, dir: 'up', tamer: { name: 'Hiker Bryn', team: [['clankit', 48], ['montusk', 49], ['solistoise', 50]], sight: 2, flag: 't_bryn', intro: "BRYN: Climbing in the dark? Me too! Let's warm up with a battle!", lose: "BRYN: I think I'll just sit on this rock for a while.", after: "BRYN: Clankits ring their bells to find each other in the fog. Follow the jingling and you'll find a whole herd." } },
+      { id: 'rook', look: 'ace', x: 14, y: 12, dir: 'down', tamer: { name: c5a + ' Rook', team: [['bellwether', 50], ['skyray', 50], ['nimbolt', 51]], sight: 1, flag: 't_rook', intro: "ROOK: Eight crests, huh? So do I. Only one of us is making it to the top!", lose: "ROOK: ...Looks like it's you.", after: "ROOK: The Lamplighters fight one after another, and there's no inn between them. Pack plenty of tonics." } },
       { id: 'mira', look: 'acef', x: 21, y: 11, dir: 'left', tamer: { name: c5a + ' Mira', team: [['lampyra', 50], ['nacrelle', 50], ['solarisk', 51]], sight: 1, flag: 't_mira', intro: "MIRA: I've been training on this mountain for a year. Show me what eight crests look like!", lose: "MIRA: One more year, then.", after: "MIRA: Lampyra glow brightest just before dawn. That's when the Lightbearer's old partner was born, they say." } },
       { id: 'asha', look: 'monk', x: 16, y: 3, dir: 'down', tamer: { name: 'Pilgrim Asha', team: [['conifur', 50], ['astrelle', 51]], sight: 1, flag: 't_asha', intro: "ASHA: Every pilgrim who climbs to the First Flame must face me. It's tradition. Mine, specifically.", lose: "ASHA: The Flame burns bright in you.", after: "ASHA: The cave ahead is the old fire-road. The door at its end opens only for those who light the way." } }]
   },
@@ -787,7 +787,7 @@ async function junoFinal(talked) {
   await say("JUNO: I've made up my mind about something. I'm not taking the Summit Trial. Not yet, anyway.|Ivy says there are still wildlings out there that nobody has ever written down. I want to find every single one of them first.");
   await say("JUNO: But I couldn't let you walk in there without one more battle. Our biggest one ever!|Everything we've got, {P}. No holding back!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
-  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 55], ['skyray', 56], ['wraithound', 56], ['solistoise', 56], ['conifur', 56], [fin, 58]], lose: "JUNO: ...Yeah. Yeah, I knew it. You were always going to be the one, {P}." }, bg: 'summit', music: 'boss', reward: 4000 });
+  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['montusk', 55], ['skyray', 56], ['wraithound', 56], ['solistoise', 56], ['conifur', 56], [fin, 58]], lose: "JUNO: ...Yeah. Yeah, I knew it. You were always going to be the one, {P}." }, bg: 'summit', music: 'boss', reward: 4000 });
   if (r !== 'win') return;
   setf('c5_juno'); saveGame();
   await say("JUNO: Seven battles, and I don't think I ever stood a chance. Not really.|But you know what? Every time I lost to you, I got a little bit better. So thanks. For real.");
@@ -844,13 +844,13 @@ async function roomEnter(i) {
   if (fl(flag) && n) { n.x = 4; n.y = 3; n.dir = 'right'; }
 }
 const LAMPS = [
-  { n: 'Willa', team: [['bloomshell', 55, ['bloombeam', 'rockslam', 'sapsip', 'shellup']], ['colonarch', 56, ['hivestorm', 'groundswell', 'dash', 'howl']], ['armadune', 56, ['groundswell', 'ironbash', 'rockslam', 'shellup']], ['deluglop', 57, ['torrent', 'ram', 'brace', 'ripple']], ['conifur', 58, ['timberfall', 'quake', 'rockslam', 'howl']]], reward: 6200,
+  { n: 'Willa', team: [['groveshell', 55, ['bloombeam', 'rockslam', 'sapsip', 'shellup']], ['colonarch', 56, ['hivestorm', 'groundswell', 'dash', 'howl']], ['armadune', 56, ['groundswell', 'ironbash', 'rockslam', 'shellup']], ['quaglop', 57, ['torrent', 'ram', 'brace', 'ripple']], ['conifur', 58, ['timberfall', 'quake', 'rockslam', 'howl']]], reward: 6200,
     intro: "WILLA: Every lantern starts with a wick. A little twist of plant fiber that drinks up the oil and never lets go.|I'm Willa, Lamplighter of the Wick! My wildlings put down roots, and they don't let go either. Let's grow!",
     lose: 'WILLA: Snipped clean through! Lovely, just lovely.', after: "WILLA: A wick holds on tight so the flame can climb. You hold on like that too, {P}.|Go on through. Corin's waiting, and he's probably too excited to sit still." },
-  { n: 'Corin', team: [['stormoth', 56, ['thunder', 'hivestorm', 'gale', 'dazzle']], ['lumangler', 57, ['torrent', 'zapbolt', 'clamp', 'dazzle']], ['stormstoat', 57, ['thunder', 'sparkfang', 'dash', 'howl']], ['astrelle', 58, ['nova', 'skydive', 'foldstep', 'gravity']], ['lampyra', 59, ['lightswarm', 'thunder', 'gale', 'lanternlure']]], reward: 6400,
+  { n: 'Corin', team: [['stormoth', 56, ['thunder', 'hivestorm', 'gale', 'dazzle']], ['lumangler', 57, ['torrent', 'zapbolt', 'clamp', 'dazzle']], ['nimbolt', 57, ['thunder', 'sparkfang', 'dash', 'howl']], ['astrelle', 58, ['nova', 'skydive', 'foldstep', 'gravity']], ['lampyra', 59, ['lightswarm', 'thunder', 'gale', 'lanternlure']]], reward: 6400,
     intro: "CORIN: Whoa, you're bright! Sorry, it's the goggles. I'm Corin, Lamplighter of the Glow!|A wick is just string until it GLOWS. My wildlings shine, spark, and dazzle. Try not to blink!",
     lose: "CORIN: My eyes! Oh wait, no, that's just me losing.", after: "CORIN: Next up is Garrick. He doesn't laugh at my jokes. He doesn't laugh at anything, actually.|Good luck!" },
-  { n: 'Garrick', team: [['granitusk', 57, ['quake', 'rockslam', 'ram', 'stoneskin']], ['solistoise', 58, ['dialslam', 'nova', 'scorch', 'shellup']], ['anvilord', 58, ['anvildrop', 'quake', 'rockslam', 'ironclad']], ['nacrelle', 59, ['tsunami', 'coralspike', 'shellup', 'dazzle']], ['bellwether', 60, ['hornspiral', 'quake', 'belltoll', 'ironclad']]], reward: 6600,
+  { n: 'Garrick', team: [['montusk', 57, ['quake', 'rockslam', 'ram', 'stoneskin']], ['solistoise', 58, ['dialslam', 'nova', 'scorch', 'shellup']], ['anvilord', 58, ['anvildrop', 'quake', 'rockslam', 'ironclad']], ['nacrelle', 59, ['tsunami', 'coralspike', 'shellup', 'dazzle']], ['bellwether', 60, ['hornspiral', 'quake', 'belltoll', 'ironclad']]], reward: 6600,
     intro: "GARRICK: Garrick. Lamplighter of the Frame.|Glow without a frame is a spark in the wind. A frame holds the light. A frame does not break. Begin.",
     lose: 'GARRICK: ...Bent. Not broken. Well done.', after: 'GARRICK: Kestra is last. Mind her dragons.|...That was a joke. Corin would have laughed. Go.' },
   { n: 'Kestra', team: [['solarisk', 58, ['sunflare', 'tunnel', 'scorch', 'bask']], ['kilnhorn', 59, ['inferno', 'rockslam', 'flamelash', 'stoneskin']], ['shadewick', 59, ['shadeburst', 'inferno', 'soulsip', 'wail']], ['glintwyrm', 60, ['wyrmflame', 'quake', 'drakedance', 'dash']], ['basalisk', 61, ['basaltcrush', 'groundswell', 'flamelash', 'drakedance']]], reward: 6800,
@@ -858,7 +858,7 @@ const LAMPS = [
     lose: "KESTRA: Hah! You're burning brighter than I am.", after: "KESTRA: Beyond this door is the Lightbearer. Aldra has kept the First Flame for thirty years.|She has never once looked away from a challenger. Don't you look away either." }];
 // the Lightbearer's team: fully trained, every move chosen
 const ALDRA_TEAM = [['skyray', 60, ['skydive', 'torrent', 'aircut', 'windwall']], ['reefclaw', 60, ['torrent', 'coralspike', 'clamp', 'shellup']],
-  ['stormstoat', 61, ['thunder', 'sparkfang', 'dash', 'howl']], ['excavole', 61, ['groundswell', 'quake', 'rockslam', 'mudshot']],
+  ['nimbolt', 61, ['thunder', 'sparkfang', 'dash', 'howl']], ['excavole', 61, ['groundswell', 'quake', 'rockslam', 'mudshot']],
   ['astrelle', 62, ['nova', 'skydive', 'foldstep', 'gravity']], ['lumidrake', 63, ['starbreath', 'wyrmflame', 'skydive', 'drakedance']]];
 // once you're the Lightbearer, the Summit Hall fights you six levels harder
 const summitTeam = t => t.map(([sp, l, mv]) => [sp, l + (fl('ch5') ? 6 : 0), mv]);

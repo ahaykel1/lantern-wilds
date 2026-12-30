@@ -723,10 +723,10 @@ Object.assign(MAPS, {
     hud: () => { shootingStars(); mountainAir(MAPS.starfall); },
     npcs: [
       { id: 'lyra', look: 'stargazer', x: 16, y: 25, dir: 'down', tamer: { name: 'Stargazer Lyra', team: [['lumote', 43], ['glimmoth', 44]], sight: 1, flag: 't_lyra', intro: "LYRA: Shh! I'm counting falling stars! ...You made me lose count. Battle!", lose: "LYRA: Now I'm seeing stars.", after: "LYRA: Lumotes are bits of starlight that woke up. They're ASTRAL. DRAGON and GHOST wildlings can't stand them!" } },
-      { id: 'bo', look: 'hiker', x: 12, y: 18, dir: 'down', tamer: { name: 'Hiker Bo', team: [['granitusk', 44], ['galecrest', 44]], sight: 2, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
+      { id: 'bo', look: 'hiker', x: 12, y: 18, dir: 'down', tamer: { name: 'Hiker Bo', team: [['montusk', 44], ['ironcrest', 44]], sight: 2, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
       { id: 'sfg', look: 'grunt', x: 17, y: 10, dir: 'left', cond: () => !fl('t_sfg'), tamer: { name: ch4g, team: [['stormoth', 44], ['shadewick', 45], ['dialtle', 45]], sight: 2, flag: 't_sfg', music: 'gloam', reward: 1500, intro: "GRUNT: Vesper's waiting for the stars to line up, and you're NOT invited!", lose: "GRUNT: Snuffed... again...", then: async () => { await say("GRUNT: You're too late anyway. Quill says the Keeper of Time will make the stars line up early!"); hide('sfg'); } } },
       { id: 'nim', look: 'stargazer', x: 5, y: 2, dir: 'down', tamer: { name: 'Stargazer Nim', team: [['lumote', 44], ['astrelle', 45]], sight: 3, flag: 't_nim', intro: "NIM: You found my secret lookout! Now you have to battle me. Those are the rules.", lose: "NIM: The stars did not foresee this.", after: "NIM: Up here, the sky feels close enough to touch. Sometimes I think it touches back." } },
-      { id: 'edda', look: 'hiker', x: 17, y: 16, dir: 'left', tamer: { name: 'Mountaineer Edda', team: [['granitusk', 44], ['galecrest', 44], ['glimmoth', 45]], sight: 3, flag: 't_edda', intro: "EDDA: Halfway up already? Most climbers turn back at the scree. Show me you've got the legs for it!", lose: "EDDA: Good grip, good heart. You'll make the summit.", after: "EDDA: Above the camp it's snow and ice. Stay on the trail, and don't rush the bridge." } },
+      { id: 'edda', look: 'hiker', x: 17, y: 16, dir: 'left', tamer: { name: 'Mountaineer Edda', team: [['montusk', 44], ['ironcrest', 44], ['glimmoth', 45]], sight: 3, flag: 't_edda', intro: "EDDA: Halfway up already? Most climbers turn back at the scree. Show me you've got the legs for it!", lose: "EDDA: Good grip, good heart. You'll make the summit.", after: "EDDA: Above the camp it's snow and ice. Stay on the trail, and don't rush the bridge." } },
       { id: 'holt', look: 'man', x: 20, y: 17, dir: 'down', talk: async () => { await say("HOLT: Welcome to the climbers' camp! Sit by the fire a while. The air's thin up here."); await healAll(); await say('Your wildlings warmed up by the fire. They look full of energy!'); } }]
   },
   starwatch: {
@@ -924,7 +924,7 @@ async function rivalSix(talked) {
   if (!talked) { await emote(j, '!'); await approach(j); } else faceTo(j, World.p);
   await say("JUNO: {P}! Ivy showed me Vesper's notebook too. Keeper of Time, Keeper of Space... it sounds like a fairy tale!|But if the Gloam believe it, it's real enough to stop. Let's warm up first. Round six!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
-  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 40], ['skyray', 41], ['wraithound', 41], ['dialtle', 40], [fin, 43]], lose: "JUNO: Six times?! You're a force of nature, {P}!" }, bg: 'glass', reward: 2200 });
+  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['montusk', 40], ['skyray', 41], ['wraithound', 41], ['dialtle', 40], [fin, 43]], lose: "JUNO: Six times?! You're a force of nature, {P}!" }, bg: 'glass', reward: 2200 });
   if (r !== 'win') return;
   setf('rival6');
   await say("JUNO: I caught a Dialtle on the way here. It has a little sundial on its shell. Isn't that the cutest thing?|I'm heading up to Starwatch. The astronomers there know every old legend about the sky. See you there!");
@@ -993,7 +993,7 @@ async function heartScene() {
   await say("QUILL: Forgive me. Quill, Admin of the Gloam. Historian, mostly. I'm told I'm also a villain.|MOTT: Uh, Quill? That's the kid. THE kid. From the quarry, and the Works, and the shrine...");
   await say("QUILL: Yes, yes. Captain, would you be so kind as to keep our young friend busy?");
   if (!fl('rn_mott')) {
-    const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['deluglop', 44], ['kilnhorn', 44], ['wraithound', 45], ['excavole', 45]], lose: 'MOTT: FOUR TIMES?! In FOUR different places?!' }, bg: 'ruins', music: 'gloam', reward: 3000 });
+    const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['quaglop', 44], ['kilnhorn', 44], ['wraithound', 45], ['excavole', 45]], lose: 'MOTT: FOUR TIMES?! In FOUR different places?!' }, bg: 'ruins', music: 'gloam', reward: 3000 });
     if (r !== 'win') return;
     setf('rn_mott'); saveGame();
   }
@@ -1149,9 +1149,9 @@ async function keepMott() {
   const m = npc('mott'), p = World.p; if (!m) return;
   p.moving = false; faceTo(m, p); faceTo(p, m);
   await say("MOTT: ...Kid. Yeah. I figured you'd show up.");
-  await say("MOTT: You know, the Boss took me in when nobody else would. Gave me a robe, a team, a reason to get up in the morning.|But this? Rolling time back until nobody ever bonded with a wildling? My Deluglop's been with me since I was your age.");
+  await say("MOTT: You know, the Boss took me in when nobody else would. Gave me a robe, a team, a reason to get up in the morning.|But this? Rolling time back until nobody ever bonded with a wildling? My Quaglop's been with me since it was a little Gloop, and I was your age.");
   await say("MOTT: So here's the deal. One last battle. A real one. If you win... I'm done with the Gloam.");
-  const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['deluglop', 49], ['kilnhorn', 49], ['wraithound', 50], ['excavole', 50], ['stormoth', 50]], lose: 'MOTT: Five times. Ha... Five.' }, bg: 'keep', music: 'gloam', reward: 4400 });
+  const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['quaglop', 49], ['kilnhorn', 49], ['wraithound', 50], ['excavole', 50], ['stormoth', 50]], lose: 'MOTT: Five times. Ha... Five.' }, bg: 'keep', music: 'gloam', reward: 4400 });
   if (r !== 'win') return;
   setf('k_mott'); saveGame();
   await say("MOTT: Heh. Guess that settles it.|Go on, kid. Stop her. And... tell the Boss I'm sorry. She'll know what for.");

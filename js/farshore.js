@@ -329,7 +329,7 @@ async function nerysStairs() {
 MAPS.glasscove = {
   name: 'Saltglass Coast', music: 'sea', ground: ':', border: '~', bg: 'shore', rate: 0.1,
   borderAt: (x, y) => x >= 38 || (y < 0 && x >= 8) ? '^' : y >= 26 && x >= 6 ? 'T' : '~',
-  enc: [['jarnip', 24, 50, 54], ['skyray', 12, 55, 58], ['galecrest', 12, 55, 57], ['reefclaw', 12, 55, 58], ['shellsnap', 12, 51, 54], ['lampyra', 9, 55, 58], ['nacrelle', 6, 56, 58], ['beaconcrab', 3, 56, 59]],
+  enc: [['jarnip', 24, 50, 54], ['skyray', 12, 55, 58], ['ironcrest', 12, 55, 57], ['reefclaw', 12, 55, 58], ['shellsnap', 12, 51, 54], ['lampyra', 9, 55, 58], ['nacrelle', 6, 56, 58], ['beaconcrab', 3, 56, 59]],
   rows: paint(40, 26, ':', [
     ['~', 0, 0, 7, 26], ['~', 7, 5, 2, 6], ['~', 7, 16, 3, 5], ['~', 7, 0, 1, 3], ['~', 7, 23, 1, 3],
     ['^', 8, 0, 30, 2], ['^', 38, 0, 2, 26], ['^', 8, 2, 4, 1],
@@ -351,9 +351,9 @@ MAPS.glasscove = {
   items: [{ x: 10, y: 3, item: 'fulltonic', n: 2, flag: 'i_gc1' }, { x: 37, y: 23, item: 'wickcandy', n: 1, flag: 'i_gc2' }, { x: 13, y: 10, item: 'starlantern', n: 3, flag: 'i_gc3' }, { x: 33, y: 9, item: 'dawnleaf', n: 1, flag: 'i_gc4' }],
   npcs: [
     { id: 'gc1', look: 'sailor', x: 14, y: 6, dir: 'down', tamer: { name: 'Sailor Brin', team: [['skyray', 56], ['reefclaw', 57]], sight: 4, flag: 't_gc1', intro: "BRIN: Nobody comes down those stairs! You must be the Lightbearer everyone's on about!", lose: "BRIN: Blown clean out of the water!", after: "BRIN: The tide pools are full of Jarnip. Peek under the jars!" } },
-    { id: 'gc2', look: 'lass', x: 28, y: 11, dir: 'left', tamer: { name: 'Lass Coral', team: [['lampyra', 56], ['bloomshell', 56], ['nacrelle', 57]], sight: 4, flag: 't_gc2', intro: "CORAL: The Farshore's no place for beginners. Prove you aren't one!", lose: "CORAL: Okay, okay. You're not a beginner.", after: "CORAL: Have you seen the Lantern Spire yet? It's the old lighthouse in Lastlight. Now it's a battle tower!" } },
-    { id: 'gc3', look: 'fisher', x: 10, y: 17, dir: 'left', tamer: { name: 'Fisher Dov', team: [['lumangler', 57], ['deluglop', 57], ['jarnip', 56]], sight: 3, flag: 't_gc3', intro: "DOV: Shh! You'll scare the Jarnip. ...Too late. Battle!", lose: "DOV: The one that got away... was my whole team.", after: "DOV: Cast a line anywhere along this coast. Jarnip love a juicy hook, and once in a blue moon a Beaconcrab bites." } },
-    { id: 'gc4', look: 'ace', x: 30, y: 18, dir: 'down', tamer: { name: 'Ace Tamer Rhea', team: [['galecrest', 58], ['stormstoat', 58], ['kilnhorn', 59], ['conifur', 60]], sight: 4, flag: 't_gc4', intro: "RHEA: I came all the way out here to train where it's tough. Let's see if you're tougher!", lose: "RHEA: Tougher. Much tougher.", after: "RHEA: Past Lastlight there's a moor full of standing stones, and a cave so deep nobody's found the bottom." } },
+    { id: 'gc2', look: 'lass', x: 28, y: 11, dir: 'left', tamer: { name: 'Lass Coral', team: [['lampyra', 56], ['groveshell', 56], ['nacrelle', 57]], sight: 4, flag: 't_gc2', intro: "CORAL: The Farshore's no place for beginners. Prove you aren't one!", lose: "CORAL: Okay, okay. You're not a beginner.", after: "CORAL: Have you seen the Lantern Spire yet? It's the old lighthouse in Lastlight. Now it's a battle tower!" } },
+    { id: 'gc3', look: 'fisher', x: 10, y: 17, dir: 'left', tamer: { name: 'Fisher Dov', team: [['lumangler', 57], ['quaglop', 57], ['jarnip', 56]], sight: 3, flag: 't_gc3', intro: "DOV: Shh! You'll scare the Jarnip. ...Too late. Battle!", lose: "DOV: The one that got away... was my whole team.", after: "DOV: Cast a line anywhere along this coast. Jarnip love a juicy hook, and once in a blue moon a Beaconcrab bites." } },
+    { id: 'gc4', look: 'ace', x: 30, y: 18, dir: 'down', tamer: { name: 'Ace Tamer Rhea', team: [['ironcrest', 58], ['nimbolt', 58], ['kilnhorn', 59], ['conifur', 60]], sight: 4, flag: 't_gc4', intro: "RHEA: I came all the way out here to train where it's tough. Let's see if you're tougher!", lose: "RHEA: Tougher. Much tougher.", after: "RHEA: Past Lastlight there's a moor full of standing stones, and a cave so deep nobody's found the bottom." } },
     { id: 'gcj', spr: 'jarnip', x: 13, y: 12, dir: 'down', talk: async () => { Snd.cry && Snd.cry('jarnip'); return say('A Jarnip peeks out of its lantern jar, then ducks back in.'); } }]
 };
 FISH_SPOTS.glasscove = ['far', 52, 56];
@@ -448,7 +448,7 @@ MAPS.ll_shop.npcs[0].talk = async () => { await say('CLERK: Welcome to the Lastl
 MAPS.thistlemoor = {
   name: 'Thistle Moor', music: 'route', border: 'T', bg: 'field', rate: 0.12,
   borderAt: (x, y) => x < 0 ? '~' : y >= 30 ? '^' : 'T',
-  enc: [['thistlet', 24, 50, 54], ['conifur', 12, 55, 58], ['bellwether', 10, 55, 58], ['stormstoat', 12, 55, 57], ['thumphare', 12, 55, 57], ['wraithound', 8, 56, 58], ['lampyra', 9, 55, 58], ['thornowl', 4, 56, 58], ['astrelle', 3, 57, 59]],
+  enc: [['thistlet', 24, 50, 54], ['conifur', 12, 55, 58], ['bellwether', 10, 55, 58], ['nimbolt', 12, 55, 57], ['thumpion', 12, 55, 57], ['wraithound', 8, 56, 58], ['lampyra', 9, 55, 58], ['thornowl', 4, 56, 58], ['astrelle', 3, 57, 59]],
   rows: paint(34, 30, '.', [
     ['^', 0, 0, 3, 30], ['T', 3, 0, 9, 1], ['T', 16, 0, 18, 1], ['T', 32, 0, 2, 30],
     ['"', 4, 2, 7, 4], ['"', 18, 2, 3, 1], ['"', 26, 3, 5, 5], ['"', 5, 11, 6, 5], ['"', 18, 10, 3, 3], ['"', 24, 15, 7, 4], ['"', 4, 20, 8, 3], ['"', 17, 21, 6, 3],
@@ -465,7 +465,7 @@ MAPS.thistlemoor = {
   use: { '8,9': () => moorStone() },
   items: [{ x: 31, y: 2, item: 'fulltonic', n: 1, flag: 'i_tm1' }, { x: 4, y: 24, item: 'dawnleaf', n: 1, flag: 'i_tm2' }, { x: 27, y: 4, item: 'grandtonic', n: 3, flag: 'i_tm3' }, { x: 30, y: 24, item: 'wickcandy', n: 1, flag: 'i_tm4' }],
   npcs: [
-    { id: 'tm1', look: 'hiker', x: 20, y: 9, dir: 'left', tamer: { name: 'Hiker Tor', team: [['bellwether', 59], ['granitusk', 60], ['thumphare', 60]], sight: 4, flag: 't_tm1', intro: "TOR: The moor wind'll knock you flat. So will I!", lose: "TOR: Knocked flat. Fair enough.", after: "TOR: Those standing stones are older than the valley. People leave little gifts at the wisp stone in the middle." } },
+    { id: 'tm1', look: 'hiker', x: 20, y: 9, dir: 'left', tamer: { name: 'Hiker Tor', team: [['bellwether', 59], ['montusk', 60], ['thumpion', 60]], sight: 4, flag: 't_tm1', intro: "TOR: The moor wind'll knock you flat. So will I!", lose: "TOR: Knocked flat. Fair enough.", after: "TOR: Those standing stones are older than the valley. People leave little gifts at the wisp stone in the middle." } },
     { id: 'tm2', look: 'bug', x: 8, y: 21, dir: 'right', tamer: { name: 'Bug Catcher Wes', team: [['colonarch', 59], ['lampyra', 60], ['stormoth', 60]], sight: 4, flag: 't_tm2', intro: "WES: Thistlet aren't bugs, but they're fluffy, so I'm catching them anyway! After I beat you!", lose: "WES: Not even a little bit of beating you.", after: "WES: Thistlet love the tall heather. They're super easy to spot, they look like dandelions!" } },
     { id: 'tm3', look: 'acef', x: 27, y: 17, dir: 'down', tamer: { name: 'Ace Tamer Faye', team: [['thornowl', 61], ['astrelle', 61], ['wraithound', 62], ['solarisk', 63]], sight: 4, flag: 't_tm3', intro: "FAYE: The Lightbearer? On my moor? I've been waiting for a battle like this!", lose: "FAYE: Now THAT was worth the wait.", after: "FAYE: My Thornowl was a Thistlet once. It grew up at Lv 52. They get so grumpy!" } },
     { id: 'sloanef', look: 'sloane', x: 16, y: 25, dir: 'up', cond: () => !fl('fs_sloane'), talk: () => sloaneFar(true) },
@@ -487,7 +487,7 @@ async function moorStone() {
 const crystalize = (rows, seed) => rows.map((r, y) => r.split('').map((ch, x) => ch === '^' && y > 0 && y < rows.length - 1 && x > 0 && x < r.length - 1 && rows[y + 1][x] === ';' && hash(x, y, seed) < 0.22 ? 'K' : ch).join(''));
 MAPS.hollowdeep = {
   name: 'The Hollow Deep', music: 'cave', border: '^', ground: 'c', bg: 'cave', rate: 0.1, encOn: ';', dark: 0.8, lightR: 54,
-  enc: [['glimmite', 24, 52, 55], ['granitusk', 14, 57, 60], ['excavole', 12, 57, 60], ['armadune', 10, 58, 60], ['shadewick', 12, 57, 60], ['colonarch', 10, 57, 60], ['anvilord', 8, 58, 60], ['geoghast', 4, 58, 61]],
+  enc: [['glimmite', 24, 52, 55], ['montusk', 14, 57, 60], ['excavole', 12, 57, 60], ['armadune', 10, 58, 60], ['shadewick', 12, 57, 60], ['colonarch', 10, 57, 60], ['anvilord', 8, 58, 60], ['geoghast', 4, 58, 61]],
   rows: [
     '^^^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^;;;;;^^^^;;;;>;^',
@@ -513,12 +513,12 @@ MAPS.hollowdeep = {
   items: [{ x: 1, y: 4, item: 'dawnleaf', n: 1, flag: 'i_hd1' }, { x: 22, y: 16, item: 'wickcandy', n: 1, flag: 'i_hd2' }, { x: 2, y: 16, item: 'fulltonic', n: 2, flag: 'i_hd3' }, { x: 22, y: 7, item: 'dusklantern', n: 3, flag: 'i_hd4' }],
   npcs: [
     { id: 'hd1', look: 'explorer', x: 11, y: 7, dir: 'down', tamer: { name: 'Explorer Lio', team: [['geoghast', 61], ['armadune', 62], ['excavole', 62]], sight: 3, flag: 't_hd1', intro: "LIO: Nobody has ever mapped the bottom of this cave. Nobody! Including you!", lose: "LIO: Fine. Maybe you.", after: "LIO: The little crystal ghosts are Glimmite. They hum when your lantern gets close. Listen!" } },
-    { id: 'hd2', look: 'miner', x: 18, y: 10, dir: 'left', tamer: { name: 'Miner Gus', team: [['anvilord', 62], ['granitusk', 62], ['colonarch', 63]], sight: 4, flag: 't_hd2', intro: "GUS: Thirty years I've dug these tunnels. You're the first visitor who wasn't lost!", lose: "GUS: Ha! Struck gold, you did.", after: "GUS: The ladder in the far corner goes down to the deepest chamber. Crystals as big as houses down there." } }]
+    { id: 'hd2', look: 'miner', x: 18, y: 10, dir: 'left', tamer: { name: 'Miner Gus', team: [['anvilord', 62], ['montusk', 62], ['colonarch', 63]], sight: 4, flag: 't_hd2', intro: "GUS: Thirty years I've dug these tunnels. You're the first visitor who wasn't lost!", lose: "GUS: Ha! Struck gold, you did.", after: "GUS: The ladder in the far corner goes down to the deepest chamber. Crystals as big as houses down there." } }]
 };
 MAPS.hollowdeep.rows = crystalize(MAPS.hollowdeep.rows, 71);
 MAPS.hollowdeep2 = {
   name: 'The Hollow Deep', music: 'cave', border: '^', ground: 'c', bg: 'cave', rate: 0.1, encOn: ';', dark: 0.82, lightR: 54,
-  enc: [['glimmite', 16, 55, 58], ['geoghast', 10, 59, 62], ['anvilord', 12, 59, 62], ['armadune', 12, 59, 62], ['shadewick', 12, 59, 62], ['solistoise', 8, 59, 62], ['granitusk', 12, 59, 62]],
+  enc: [['glimmite', 16, 55, 58], ['geoghast', 10, 59, 62], ['anvilord', 12, 59, 62], ['armadune', 12, 59, 62], ['shadewick', 12, 59, 62], ['solistoise', 8, 59, 62], ['montusk', 12, 59, 62]],
   rows: [
     '^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^K;;;;;;;;K^^^^^^',
@@ -566,7 +566,7 @@ async function junoFar(talked) {
   await say("JUNO: {P}! I KNEW you'd find the stairs! Nerys told me you'd be along. Well, she told me to stop asking.|Isn't this place amazing? Wildlings nobody in the valley has ever seen! I've already filled half a journal.");
   await say("JUNO: Ivy's set up a field camp in town, past the inn. She's got something she wants you to do.|But first... a new place means a new battle. You know the rules!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
-  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 63], ['skyray', 63], ['wraithound', 64], ['solistoise', 64], ['conifur', 64], [fin, 66]], lose: "JUNO: Ha... I still can't touch you. Not yet, anyway!", ace: true }, bg: 'shore', music: 'boss', reward: 8000 });
+  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['montusk', 63], ['skyray', 63], ['wraithound', 64], ['solistoise', 64], ['conifur', 64], [fin, 66]], lose: "JUNO: Ha... I still can't touch you. Not yet, anyway!", ace: true }, bg: 'shore', music: 'boss', reward: 8000 });
   if (r !== 'win') return;
   setf('fs_juno');
   await say("JUNO: Okay, okay. You're still the best. I'll get you one of these days!|Here, Ivy gave me a bunch of these for the trip. You'll use them better than me.");

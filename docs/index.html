@@ -6245,10 +6245,10 @@ Object.assign(MAPS, {
     hud: () => { shootingStars(); mountainAir(MAPS.starfall); },
     npcs: [
       { id: 'lyra', look: 'stargazer', x: 16, y: 25, dir: 'down', tamer: { name: 'Stargazer Lyra', team: [['lumote', 43], ['glimmoth', 44]], sight: 1, flag: 't_lyra', intro: "LYRA: Shh! I'm counting falling stars! ...You made me lose count. Battle!", lose: "LYRA: Now I'm seeing stars.", after: "LYRA: Lumotes are bits of starlight that woke up. They're ASTRAL. DRAGON and GHOST wildlings can't stand them!" } },
-      { id: 'bo', look: 'hiker', x: 12, y: 18, dir: 'down', tamer: { name: 'Hiker Bo', team: [['granitusk', 44], ['galecrest', 44]], sight: 2, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
+      { id: 'bo', look: 'hiker', x: 12, y: 18, dir: 'down', tamer: { name: 'Hiker Bo', team: [['montusk', 44], ['ironcrest', 44]], sight: 2, flag: 't_bo', intro: "BO: The rockslides are cleared! First battle on the open road!", lose: "BO: Rolled right down the mountain.", after: "BO: ASTRAL moves don't do much to STONE. Rocks have seen it all before." } },
       { id: 'sfg', look: 'grunt', x: 17, y: 10, dir: 'left', cond: () => !fl('t_sfg'), tamer: { name: ch4g, team: [['stormoth', 44], ['shadewick', 45], ['dialtle', 45]], sight: 2, flag: 't_sfg', music: 'gloam', reward: 1500, intro: "GRUNT: Vesper's waiting for the stars to line up, and you're NOT invited!", lose: "GRUNT: Snuffed... again...", then: async () => { await say("GRUNT: You're too late anyway. Quill says the Keeper of Time will make the stars line up early!"); hide('sfg'); } } },
       { id: 'nim', look: 'stargazer', x: 5, y: 2, dir: 'down', tamer: { name: 'Stargazer Nim', team: [['lumote', 44], ['astrelle', 45]], sight: 3, flag: 't_nim', intro: "NIM: You found my secret lookout! Now you have to battle me. Those are the rules.", lose: "NIM: The stars did not foresee this.", after: "NIM: Up here, the sky feels close enough to touch. Sometimes I think it touches back." } },
-      { id: 'edda', look: 'hiker', x: 17, y: 16, dir: 'left', tamer: { name: 'Mountaineer Edda', team: [['granitusk', 44], ['galecrest', 44], ['glimmoth', 45]], sight: 3, flag: 't_edda', intro: "EDDA: Halfway up already? Most climbers turn back at the scree. Show me you've got the legs for it!", lose: "EDDA: Good grip, good heart. You'll make the summit.", after: "EDDA: Above the camp it's snow and ice. Stay on the trail, and don't rush the bridge." } },
+      { id: 'edda', look: 'hiker', x: 17, y: 16, dir: 'left', tamer: { name: 'Mountaineer Edda', team: [['montusk', 44], ['ironcrest', 44], ['glimmoth', 45]], sight: 3, flag: 't_edda', intro: "EDDA: Halfway up already? Most climbers turn back at the scree. Show me you've got the legs for it!", lose: "EDDA: Good grip, good heart. You'll make the summit.", after: "EDDA: Above the camp it's snow and ice. Stay on the trail, and don't rush the bridge." } },
       { id: 'holt', look: 'man', x: 20, y: 17, dir: 'down', talk: async () => { await say("HOLT: Welcome to the climbers' camp! Sit by the fire a while. The air's thin up here."); await healAll(); await say('Your wildlings warmed up by the fire. They look full of energy!'); } }]
   },
   starwatch: {
@@ -6446,7 +6446,7 @@ async function rivalSix(talked) {
   if (!talked) { await emote(j, '!'); await approach(j); } else faceTo(j, World.p);
   await say("JUNO: {P}! Ivy showed me Vesper's notebook too. Keeper of Time, Keeper of Space... it sounds like a fairy tale!|But if the Gloam believe it, it's real enough to stop. Let's warm up first. Round six!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
-  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 40], ['skyray', 41], ['wraithound', 41], ['dialtle', 40], [fin, 43]], lose: "JUNO: Six times?! You're a force of nature, {P}!" }, bg: 'glass', reward: 2200 });
+  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['montusk', 40], ['skyray', 41], ['wraithound', 41], ['dialtle', 40], [fin, 43]], lose: "JUNO: Six times?! You're a force of nature, {P}!" }, bg: 'glass', reward: 2200 });
   if (r !== 'win') return;
   setf('rival6');
   await say("JUNO: I caught a Dialtle on the way here. It has a little sundial on its shell. Isn't that the cutest thing?|I'm heading up to Starwatch. The astronomers there know every old legend about the sky. See you there!");
@@ -6515,7 +6515,7 @@ async function heartScene() {
   await say("QUILL: Forgive me. Quill, Admin of the Gloam. Historian, mostly. I'm told I'm also a villain.|MOTT: Uh, Quill? That's the kid. THE kid. From the quarry, and the Works, and the shrine...");
   await say("QUILL: Yes, yes. Captain, would you be so kind as to keep our young friend busy?");
   if (!fl('rn_mott')) {
-    const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['deluglop', 44], ['kilnhorn', 44], ['wraithound', 45], ['excavole', 45]], lose: 'MOTT: FOUR TIMES?! In FOUR different places?!' }, bg: 'ruins', music: 'gloam', reward: 3000 });
+    const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['quaglop', 44], ['kilnhorn', 44], ['wraithound', 45], ['excavole', 45]], lose: 'MOTT: FOUR TIMES?! In FOUR different places?!' }, bg: 'ruins', music: 'gloam', reward: 3000 });
     if (r !== 'win') return;
     setf('rn_mott'); saveGame();
   }
@@ -6671,9 +6671,9 @@ async function keepMott() {
   const m = npc('mott'), p = World.p; if (!m) return;
   p.moving = false; faceTo(m, p); faceTo(p, m);
   await say("MOTT: ...Kid. Yeah. I figured you'd show up.");
-  await say("MOTT: You know, the Boss took me in when nobody else would. Gave me a robe, a team, a reason to get up in the morning.|But this? Rolling time back until nobody ever bonded with a wildling? My Deluglop's been with me since I was your age.");
+  await say("MOTT: You know, the Boss took me in when nobody else would. Gave me a robe, a team, a reason to get up in the morning.|But this? Rolling time back until nobody ever bonded with a wildling? My Quaglop's been with me since it was a little Gloop, and I was your age.");
   await say("MOTT: So here's the deal. One last battle. A real one. If you win... I'm done with the Gloam.");
-  const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['deluglop', 49], ['kilnhorn', 49], ['wraithound', 50], ['excavole', 50], ['stormoth', 50]], lose: 'MOTT: Five times. Ha... Five.' }, bg: 'keep', music: 'gloam', reward: 4400 });
+  const r = await fight({ trainer: { name: 'Captain Mott', look: 'mott', team: [['quaglop', 49], ['kilnhorn', 49], ['wraithound', 50], ['excavole', 50], ['stormoth', 50]], lose: 'MOTT: Five times. Ha... Five.' }, bg: 'keep', music: 'gloam', reward: 4400 });
   if (r !== 'win') return;
   setf('k_mott'); saveGame();
   await say("MOTT: Heh. Guess that settles it.|Go on, kid. Stop her. And... tell the Boss I'm sorry. She'll know what for.");
@@ -8262,8 +8262,8 @@ Object.assign(MAPS, {
     triggers: [{ x: 8, y: 20, run: () => crestGate() }],
     lit: () => true,
     npcs: [
-      { id: 'bryn', look: 'hiker', x: 15, y: 24, dir: 'up', tamer: { name: 'Hiker Bryn', team: [['clankit', 48], ['granitusk', 49], ['solistoise', 50]], sight: 2, flag: 't_bryn', intro: "BRYN: Climbing in the dark? Me too! Let's warm up with a battle!", lose: "BRYN: I think I'll just sit on this rock for a while.", after: "BRYN: Clankits ring their bells to find each other in the fog. Follow the jingling and you'll find a whole herd." } },
-      { id: 'rook', look: 'ace', x: 14, y: 12, dir: 'down', tamer: { name: c5a + ' Rook', team: [['bellwether', 50], ['skyray', 50], ['stormstoat', 51]], sight: 1, flag: 't_rook', intro: "ROOK: Eight crests, huh? So do I. Only one of us is making it to the top!", lose: "ROOK: ...Looks like it's you.", after: "ROOK: The Lamplighters fight one after another, and there's no inn between them. Pack plenty of tonics." } },
+      { id: 'bryn', look: 'hiker', x: 15, y: 24, dir: 'up', tamer: { name: 'Hiker Bryn', team: [['clankit', 48], ['montusk', 49], ['solistoise', 50]], sight: 2, flag: 't_bryn', intro: "BRYN: Climbing in the dark? Me too! Let's warm up with a battle!", lose: "BRYN: I think I'll just sit on this rock for a while.", after: "BRYN: Clankits ring their bells to find each other in the fog. Follow the jingling and you'll find a whole herd." } },
+      { id: 'rook', look: 'ace', x: 14, y: 12, dir: 'down', tamer: { name: c5a + ' Rook', team: [['bellwether', 50], ['skyray', 50], ['nimbolt', 51]], sight: 1, flag: 't_rook', intro: "ROOK: Eight crests, huh? So do I. Only one of us is making it to the top!", lose: "ROOK: ...Looks like it's you.", after: "ROOK: The Lamplighters fight one after another, and there's no inn between them. Pack plenty of tonics." } },
       { id: 'mira', look: 'acef', x: 21, y: 11, dir: 'left', tamer: { name: c5a + ' Mira', team: [['lampyra', 50], ['nacrelle', 50], ['solarisk', 51]], sight: 1, flag: 't_mira', intro: "MIRA: I've been training on this mountain for a year. Show me what eight crests look like!", lose: "MIRA: One more year, then.", after: "MIRA: Lampyra glow brightest just before dawn. That's when the Lightbearer's old partner was born, they say." } },
       { id: 'asha', look: 'monk', x: 16, y: 3, dir: 'down', tamer: { name: 'Pilgrim Asha', team: [['conifur', 50], ['astrelle', 51]], sight: 1, flag: 't_asha', intro: "ASHA: Every pilgrim who climbs to the First Flame must face me. It's tradition. Mine, specifically.", lose: "ASHA: The Flame burns bright in you.", after: "ASHA: The cave ahead is the old fire-road. The door at its end opens only for those who light the way." } }]
   },
@@ -8518,7 +8518,7 @@ async function junoFinal(talked) {
   await say("JUNO: I've made up my mind about something. I'm not taking the Summit Trial. Not yet, anyway.|Ivy says there are still wildlings out there that nobody has ever written down. I want to find every single one of them first.");
   await say("JUNO: But I couldn't let you walk in there without one more battle. Our biggest one ever!|Everything we've got, {P}. No holding back!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
-  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 55], ['skyray', 56], ['wraithound', 56], ['solistoise', 56], ['conifur', 56], [fin, 58]], lose: "JUNO: ...Yeah. Yeah, I knew it. You were always going to be the one, {P}." }, bg: 'summit', music: 'boss', reward: 4000 });
+  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['montusk', 55], ['skyray', 56], ['wraithound', 56], ['solistoise', 56], ['conifur', 56], [fin, 58]], lose: "JUNO: ...Yeah. Yeah, I knew it. You were always going to be the one, {P}." }, bg: 'summit', music: 'boss', reward: 4000 });
   if (r !== 'win') return;
   setf('c5_juno'); saveGame();
   await say("JUNO: Seven battles, and I don't think I ever stood a chance. Not really.|But you know what? Every time I lost to you, I got a little bit better. So thanks. For real.");
@@ -8575,13 +8575,13 @@ async function roomEnter(i) {
   if (fl(flag) && n) { n.x = 4; n.y = 3; n.dir = 'right'; }
 }
 const LAMPS = [
-  { n: 'Willa', team: [['bloomshell', 55, ['bloombeam', 'rockslam', 'sapsip', 'shellup']], ['colonarch', 56, ['hivestorm', 'groundswell', 'dash', 'howl']], ['armadune', 56, ['groundswell', 'ironbash', 'rockslam', 'shellup']], ['deluglop', 57, ['torrent', 'ram', 'brace', 'ripple']], ['conifur', 58, ['timberfall', 'quake', 'rockslam', 'howl']]], reward: 6200,
+  { n: 'Willa', team: [['groveshell', 55, ['bloombeam', 'rockslam', 'sapsip', 'shellup']], ['colonarch', 56, ['hivestorm', 'groundswell', 'dash', 'howl']], ['armadune', 56, ['groundswell', 'ironbash', 'rockslam', 'shellup']], ['quaglop', 57, ['torrent', 'ram', 'brace', 'ripple']], ['conifur', 58, ['timberfall', 'quake', 'rockslam', 'howl']]], reward: 6200,
     intro: "WILLA: Every lantern starts with a wick. A little twist of plant fiber that drinks up the oil and never lets go.|I'm Willa, Lamplighter of the Wick! My wildlings put down roots, and they don't let go either. Let's grow!",
     lose: 'WILLA: Snipped clean through! Lovely, just lovely.', after: "WILLA: A wick holds on tight so the flame can climb. You hold on like that too, {P}.|Go on through. Corin's waiting, and he's probably too excited to sit still." },
-  { n: 'Corin', team: [['stormoth', 56, ['thunder', 'hivestorm', 'gale', 'dazzle']], ['lumangler', 57, ['torrent', 'zapbolt', 'clamp', 'dazzle']], ['stormstoat', 57, ['thunder', 'sparkfang', 'dash', 'howl']], ['astrelle', 58, ['nova', 'skydive', 'foldstep', 'gravity']], ['lampyra', 59, ['lightswarm', 'thunder', 'gale', 'lanternlure']]], reward: 6400,
+  { n: 'Corin', team: [['stormoth', 56, ['thunder', 'hivestorm', 'gale', 'dazzle']], ['lumangler', 57, ['torrent', 'zapbolt', 'clamp', 'dazzle']], ['nimbolt', 57, ['thunder', 'sparkfang', 'dash', 'howl']], ['astrelle', 58, ['nova', 'skydive', 'foldstep', 'gravity']], ['lampyra', 59, ['lightswarm', 'thunder', 'gale', 'lanternlure']]], reward: 6400,
     intro: "CORIN: Whoa, you're bright! Sorry, it's the goggles. I'm Corin, Lamplighter of the Glow!|A wick is just string until it GLOWS. My wildlings shine, spark, and dazzle. Try not to blink!",
     lose: "CORIN: My eyes! Oh wait, no, that's just me losing.", after: "CORIN: Next up is Garrick. He doesn't laugh at my jokes. He doesn't laugh at anything, actually.|Good luck!" },
-  { n: 'Garrick', team: [['granitusk', 57, ['quake', 'rockslam', 'ram', 'stoneskin']], ['solistoise', 58, ['dialslam', 'nova', 'scorch', 'shellup']], ['anvilord', 58, ['anvildrop', 'quake', 'rockslam', 'ironclad']], ['nacrelle', 59, ['tsunami', 'coralspike', 'shellup', 'dazzle']], ['bellwether', 60, ['hornspiral', 'quake', 'belltoll', 'ironclad']]], reward: 6600,
+  { n: 'Garrick', team: [['montusk', 57, ['quake', 'rockslam', 'ram', 'stoneskin']], ['solistoise', 58, ['dialslam', 'nova', 'scorch', 'shellup']], ['anvilord', 58, ['anvildrop', 'quake', 'rockslam', 'ironclad']], ['nacrelle', 59, ['tsunami', 'coralspike', 'shellup', 'dazzle']], ['bellwether', 60, ['hornspiral', 'quake', 'belltoll', 'ironclad']]], reward: 6600,
     intro: "GARRICK: Garrick. Lamplighter of the Frame.|Glow without a frame is a spark in the wind. A frame holds the light. A frame does not break. Begin.",
     lose: 'GARRICK: ...Bent. Not broken. Well done.', after: 'GARRICK: Kestra is last. Mind her dragons.|...That was a joke. Corin would have laughed. Go.' },
   { n: 'Kestra', team: [['solarisk', 58, ['sunflare', 'tunnel', 'scorch', 'bask']], ['kilnhorn', 59, ['inferno', 'rockslam', 'flamelash', 'stoneskin']], ['shadewick', 59, ['shadeburst', 'inferno', 'soulsip', 'wail']], ['glintwyrm', 60, ['wyrmflame', 'quake', 'drakedance', 'dash']], ['basalisk', 61, ['basaltcrush', 'groundswell', 'flamelash', 'drakedance']]], reward: 6800,
@@ -8589,7 +8589,7 @@ const LAMPS = [
     lose: "KESTRA: Hah! You're burning brighter than I am.", after: "KESTRA: Beyond this door is the Lightbearer. Aldra has kept the First Flame for thirty years.|She has never once looked away from a challenger. Don't you look away either." }];
 // the Lightbearer's team: fully trained, every move chosen
 const ALDRA_TEAM = [['skyray', 60, ['skydive', 'torrent', 'aircut', 'windwall']], ['reefclaw', 60, ['torrent', 'coralspike', 'clamp', 'shellup']],
-  ['stormstoat', 61, ['thunder', 'sparkfang', 'dash', 'howl']], ['excavole', 61, ['groundswell', 'quake', 'rockslam', 'mudshot']],
+  ['nimbolt', 61, ['thunder', 'sparkfang', 'dash', 'howl']], ['excavole', 61, ['groundswell', 'quake', 'rockslam', 'mudshot']],
   ['astrelle', 62, ['nova', 'skydive', 'foldstep', 'gravity']], ['lumidrake', 63, ['starbreath', 'wyrmflame', 'skydive', 'drakedance']]];
 // once you're the Lightbearer, the Summit Hall fights you six levels harder
 const summitTeam = t => t.map(([sp, l, mv]) => [sp, l + (fl('ch5') ? 6 : 0), mv]);
@@ -10462,7 +10462,7 @@ tamerPair('dustway', { id: 'rhea', look: 'ranger', x: 7, y: 15, dir: 'up' }, { i
   after2: "RHYS: Teamwork isn't splitting the work. It's covering each other's blind spots."
 });
 tamerPair('starfall', { id: 'ash', look: 'hiker', x: 26, y: 4, dir: 'left' }, { id: 'ivy2', look: 'girl', x: 26, y: 5, dir: 'left' }, {
-  name: 'Climbers Ash & Ivy', team: [['galecrest', 43], ['granitusk', 43], ['glimmoth', 44], ['stormoth', 44]], sight: 3, flag: 't_climbers',
+  name: 'Climbers Ash & Ivy', team: [['ironcrest', 43], ['montusk', 43], ['glimmoth', 44], ['stormoth', 44]], sight: 3, flag: 't_climbers',
   intro: "ASH: You made the summit! Roped teams climb in pairs, and we battle the same way!",
   intro2: "IVY: Air's thin up here. Let's see if your wildlings can keep up, both of them!",
   lose: "ASH: Hah! Like getting caught in an avalanche.",
@@ -10470,7 +10470,7 @@ tamerPair('starfall', { id: 'ash', look: 'hiker', x: 26, y: 4, dir: 'left' }, { 
   after2: "IVY: Every climber knows: never go up alone. Same goes for battling."
 });
 tamerPair('crestway', { id: 'lux', look: 'ace', x: 9, y: 14, dir: 'left' }, { id: 'nyx', look: 'acef', x: 9, y: 15, dir: 'left' }, {
-  name: 'Ace Duo Lux & Nyx', team: [['skyray', 50], ['solarisk', 50], ['nacrelle', 51], ['stormstoat', 51]], sight: 1, flag: 't_aceduo',
+  name: 'Ace Duo Lux & Nyx', team: [['skyray', 50], ['solarisk', 50], ['nacrelle', 51], ['nimbolt', 51]], sight: 1, flag: 't_aceduo',
   intro: "LUX: The Crestway is where the best tamers come to prove themselves.|NYX: And the best come in twos. Ready?",
   lose: "NYX: ...Flawless. We'll be telling everyone at the summit about you.",
   after: "LUX: Up top, the Summit Hall waits. You've got what it takes.",
@@ -11603,7 +11603,7 @@ async function obsBackDoor() {
 MAPS.skystair = {
   name: 'Star Stair', music: 'stars', border: '^', ground: 'w', bg: 'stars', alpine: true, rate: 0.1, encOn: 'h',
   tiers: [[18, 'Elev. 3,200 m'], [12, 'Elev. 3,500 m'], [7, 'Elev. 3,800 m'], [0, 'The Peak: 4,100 m']], dark: 0.3, darkCol: '#0a0a30', lightR: 60,
-  enc: [['lumote', 22, 52, 55], ['glimmoth', 18, 52, 55], ['skyray', 14, 52, 55], ['stormoth', 14, 53, 55], ['galecrest', 12, 52, 55], ['astrelle', 10, 53, 56]],
+  enc: [['lumote', 22, 52, 55], ['glimmoth', 18, 52, 55], ['skyray', 14, 52, 55], ['stormoth', 14, 53, 55], ['ironcrest', 12, 52, 55], ['astrelle', 10, 53, 56]],
   rows: [
     '^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^QQQQQQ^^^^^^^',
@@ -11638,7 +11638,7 @@ MAPS.skystair = {
   hud: () => { shootingStars(); mountainAir(MAPS.skystair); },
   enter: () => stairEnter(),
   npcs: [
-    { id: 'ss1', look: 'hiker', x: 6, y: 16, dir: 'right', tamer: { name: 'Skywalker Rho', team: [['granitusk', 54], ['galecrest', 54], ['skyray', 55]], sight: 3, flag: 't_ss1', reward: 2600, intro: "RHO: Nobody comes up here! You must be after the glitter at the top, too.", lose: "RHO: The air's too thin for losing. I feel dizzy.", after: "RHO: I've climbed this stair a hundred times. I've never dared walk through the arch." } },
+    { id: 'ss1', look: 'hiker', x: 6, y: 16, dir: 'right', tamer: { name: 'Skywalker Rho', team: [['montusk', 54], ['ironcrest', 54], ['skyray', 55]], sight: 3, flag: 't_ss1', reward: 2600, intro: "RHO: Nobody comes up here! You must be after the glitter at the top, too.", lose: "RHO: The air's too thin for losing. I feel dizzy.", after: "RHO: I've climbed this stair a hundred times. I've never dared walk through the arch." } },
     { id: 'ss2', look: 'stargazer', x: 14, y: 10, dir: 'left', tamer: { name: 'Stargazer Mae', team: [['lumote', 54], ['astrelle', 55], ['glimmoth', 55]], sight: 3, flag: 't_ss2', reward: 2600, intro: "MAE: Shh! Do you hear it? Something huge is singing up there. Battle me while we listen!", lose: "MAE: My Lumote wants to go home. It says the singing is for you.", after: "MAE: The singing gets louder the closer you get to the arch. I think something is waiting." } }]
 };
 async function stairEnter() {
@@ -14110,7 +14110,7 @@ async function nerysStairs() {
 MAPS.glasscove = {
   name: 'Saltglass Coast', music: 'sea', ground: ':', border: '~', bg: 'shore', rate: 0.1,
   borderAt: (x, y) => x >= 38 || (y < 0 && x >= 8) ? '^' : y >= 26 && x >= 6 ? 'T' : '~',
-  enc: [['jarnip', 24, 50, 54], ['skyray', 12, 55, 58], ['galecrest', 12, 55, 57], ['reefclaw', 12, 55, 58], ['shellsnap', 12, 51, 54], ['lampyra', 9, 55, 58], ['nacrelle', 6, 56, 58], ['beaconcrab', 3, 56, 59]],
+  enc: [['jarnip', 24, 50, 54], ['skyray', 12, 55, 58], ['ironcrest', 12, 55, 57], ['reefclaw', 12, 55, 58], ['shellsnap', 12, 51, 54], ['lampyra', 9, 55, 58], ['nacrelle', 6, 56, 58], ['beaconcrab', 3, 56, 59]],
   rows: paint(40, 26, ':', [
     ['~', 0, 0, 7, 26], ['~', 7, 5, 2, 6], ['~', 7, 16, 3, 5], ['~', 7, 0, 1, 3], ['~', 7, 23, 1, 3],
     ['^', 8, 0, 30, 2], ['^', 38, 0, 2, 26], ['^', 8, 2, 4, 1],
@@ -14132,9 +14132,9 @@ MAPS.glasscove = {
   items: [{ x: 10, y: 3, item: 'fulltonic', n: 2, flag: 'i_gc1' }, { x: 37, y: 23, item: 'wickcandy', n: 1, flag: 'i_gc2' }, { x: 13, y: 10, item: 'starlantern', n: 3, flag: 'i_gc3' }, { x: 33, y: 9, item: 'dawnleaf', n: 1, flag: 'i_gc4' }],
   npcs: [
     { id: 'gc1', look: 'sailor', x: 14, y: 6, dir: 'down', tamer: { name: 'Sailor Brin', team: [['skyray', 56], ['reefclaw', 57]], sight: 4, flag: 't_gc1', intro: "BRIN: Nobody comes down those stairs! You must be the Lightbearer everyone's on about!", lose: "BRIN: Blown clean out of the water!", after: "BRIN: The tide pools are full of Jarnip. Peek under the jars!" } },
-    { id: 'gc2', look: 'lass', x: 28, y: 11, dir: 'left', tamer: { name: 'Lass Coral', team: [['lampyra', 56], ['bloomshell', 56], ['nacrelle', 57]], sight: 4, flag: 't_gc2', intro: "CORAL: The Farshore's no place for beginners. Prove you aren't one!", lose: "CORAL: Okay, okay. You're not a beginner.", after: "CORAL: Have you seen the Lantern Spire yet? It's the old lighthouse in Lastlight. Now it's a battle tower!" } },
-    { id: 'gc3', look: 'fisher', x: 10, y: 17, dir: 'left', tamer: { name: 'Fisher Dov', team: [['lumangler', 57], ['deluglop', 57], ['jarnip', 56]], sight: 3, flag: 't_gc3', intro: "DOV: Shh! You'll scare the Jarnip. ...Too late. Battle!", lose: "DOV: The one that got away... was my whole team.", after: "DOV: Cast a line anywhere along this coast. Jarnip love a juicy hook, and once in a blue moon a Beaconcrab bites." } },
-    { id: 'gc4', look: 'ace', x: 30, y: 18, dir: 'down', tamer: { name: 'Ace Tamer Rhea', team: [['galecrest', 58], ['stormstoat', 58], ['kilnhorn', 59], ['conifur', 60]], sight: 4, flag: 't_gc4', intro: "RHEA: I came all the way out here to train where it's tough. Let's see if you're tougher!", lose: "RHEA: Tougher. Much tougher.", after: "RHEA: Past Lastlight there's a moor full of standing stones, and a cave so deep nobody's found the bottom." } },
+    { id: 'gc2', look: 'lass', x: 28, y: 11, dir: 'left', tamer: { name: 'Lass Coral', team: [['lampyra', 56], ['groveshell', 56], ['nacrelle', 57]], sight: 4, flag: 't_gc2', intro: "CORAL: The Farshore's no place for beginners. Prove you aren't one!", lose: "CORAL: Okay, okay. You're not a beginner.", after: "CORAL: Have you seen the Lantern Spire yet? It's the old lighthouse in Lastlight. Now it's a battle tower!" } },
+    { id: 'gc3', look: 'fisher', x: 10, y: 17, dir: 'left', tamer: { name: 'Fisher Dov', team: [['lumangler', 57], ['quaglop', 57], ['jarnip', 56]], sight: 3, flag: 't_gc3', intro: "DOV: Shh! You'll scare the Jarnip. ...Too late. Battle!", lose: "DOV: The one that got away... was my whole team.", after: "DOV: Cast a line anywhere along this coast. Jarnip love a juicy hook, and once in a blue moon a Beaconcrab bites." } },
+    { id: 'gc4', look: 'ace', x: 30, y: 18, dir: 'down', tamer: { name: 'Ace Tamer Rhea', team: [['ironcrest', 58], ['nimbolt', 58], ['kilnhorn', 59], ['conifur', 60]], sight: 4, flag: 't_gc4', intro: "RHEA: I came all the way out here to train where it's tough. Let's see if you're tougher!", lose: "RHEA: Tougher. Much tougher.", after: "RHEA: Past Lastlight there's a moor full of standing stones, and a cave so deep nobody's found the bottom." } },
     { id: 'gcj', spr: 'jarnip', x: 13, y: 12, dir: 'down', talk: async () => { Snd.cry && Snd.cry('jarnip'); return say('A Jarnip peeks out of its lantern jar, then ducks back in.'); } }]
 };
 FISH_SPOTS.glasscove = ['far', 52, 56];
@@ -14229,7 +14229,7 @@ MAPS.ll_shop.npcs[0].talk = async () => { await say('CLERK: Welcome to the Lastl
 MAPS.thistlemoor = {
   name: 'Thistle Moor', music: 'route', border: 'T', bg: 'field', rate: 0.12,
   borderAt: (x, y) => x < 0 ? '~' : y >= 30 ? '^' : 'T',
-  enc: [['thistlet', 24, 50, 54], ['conifur', 12, 55, 58], ['bellwether', 10, 55, 58], ['stormstoat', 12, 55, 57], ['thumphare', 12, 55, 57], ['wraithound', 8, 56, 58], ['lampyra', 9, 55, 58], ['thornowl', 4, 56, 58], ['astrelle', 3, 57, 59]],
+  enc: [['thistlet', 24, 50, 54], ['conifur', 12, 55, 58], ['bellwether', 10, 55, 58], ['nimbolt', 12, 55, 57], ['thumpion', 12, 55, 57], ['wraithound', 8, 56, 58], ['lampyra', 9, 55, 58], ['thornowl', 4, 56, 58], ['astrelle', 3, 57, 59]],
   rows: paint(34, 30, '.', [
     ['^', 0, 0, 3, 30], ['T', 3, 0, 9, 1], ['T', 16, 0, 18, 1], ['T', 32, 0, 2, 30],
     ['"', 4, 2, 7, 4], ['"', 18, 2, 3, 1], ['"', 26, 3, 5, 5], ['"', 5, 11, 6, 5], ['"', 18, 10, 3, 3], ['"', 24, 15, 7, 4], ['"', 4, 20, 8, 3], ['"', 17, 21, 6, 3],
@@ -14246,7 +14246,7 @@ MAPS.thistlemoor = {
   use: { '8,9': () => moorStone() },
   items: [{ x: 31, y: 2, item: 'fulltonic', n: 1, flag: 'i_tm1' }, { x: 4, y: 24, item: 'dawnleaf', n: 1, flag: 'i_tm2' }, { x: 27, y: 4, item: 'grandtonic', n: 3, flag: 'i_tm3' }, { x: 30, y: 24, item: 'wickcandy', n: 1, flag: 'i_tm4' }],
   npcs: [
-    { id: 'tm1', look: 'hiker', x: 20, y: 9, dir: 'left', tamer: { name: 'Hiker Tor', team: [['bellwether', 59], ['granitusk', 60], ['thumphare', 60]], sight: 4, flag: 't_tm1', intro: "TOR: The moor wind'll knock you flat. So will I!", lose: "TOR: Knocked flat. Fair enough.", after: "TOR: Those standing stones are older than the valley. People leave little gifts at the wisp stone in the middle." } },
+    { id: 'tm1', look: 'hiker', x: 20, y: 9, dir: 'left', tamer: { name: 'Hiker Tor', team: [['bellwether', 59], ['montusk', 60], ['thumpion', 60]], sight: 4, flag: 't_tm1', intro: "TOR: The moor wind'll knock you flat. So will I!", lose: "TOR: Knocked flat. Fair enough.", after: "TOR: Those standing stones are older than the valley. People leave little gifts at the wisp stone in the middle." } },
     { id: 'tm2', look: 'bug', x: 8, y: 21, dir: 'right', tamer: { name: 'Bug Catcher Wes', team: [['colonarch', 59], ['lampyra', 60], ['stormoth', 60]], sight: 4, flag: 't_tm2', intro: "WES: Thistlet aren't bugs, but they're fluffy, so I'm catching them anyway! After I beat you!", lose: "WES: Not even a little bit of beating you.", after: "WES: Thistlet love the tall heather. They're super easy to spot, they look like dandelions!" } },
     { id: 'tm3', look: 'acef', x: 27, y: 17, dir: 'down', tamer: { name: 'Ace Tamer Faye', team: [['thornowl', 61], ['astrelle', 61], ['wraithound', 62], ['solarisk', 63]], sight: 4, flag: 't_tm3', intro: "FAYE: The Lightbearer? On my moor? I've been waiting for a battle like this!", lose: "FAYE: Now THAT was worth the wait.", after: "FAYE: My Thornowl was a Thistlet once. It grew up at Lv 52. They get so grumpy!" } },
     { id: 'sloanef', look: 'sloane', x: 16, y: 25, dir: 'up', cond: () => !fl('fs_sloane'), talk: () => sloaneFar(true) },
@@ -14268,7 +14268,7 @@ async function moorStone() {
 const crystalize = (rows, seed) => rows.map((r, y) => r.split('').map((ch, x) => ch === '^' && y > 0 && y < rows.length - 1 && x > 0 && x < r.length - 1 && rows[y + 1][x] === ';' && hash(x, y, seed) < 0.22 ? 'K' : ch).join(''));
 MAPS.hollowdeep = {
   name: 'The Hollow Deep', music: 'cave', border: '^', ground: 'c', bg: 'cave', rate: 0.1, encOn: ';', dark: 0.8, lightR: 54,
-  enc: [['glimmite', 24, 52, 55], ['granitusk', 14, 57, 60], ['excavole', 12, 57, 60], ['armadune', 10, 58, 60], ['shadewick', 12, 57, 60], ['colonarch', 10, 57, 60], ['anvilord', 8, 58, 60], ['geoghast', 4, 58, 61]],
+  enc: [['glimmite', 24, 52, 55], ['montusk', 14, 57, 60], ['excavole', 12, 57, 60], ['armadune', 10, 58, 60], ['shadewick', 12, 57, 60], ['colonarch', 10, 57, 60], ['anvilord', 8, 58, 60], ['geoghast', 4, 58, 61]],
   rows: [
     '^^^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^;;;;;^^^^;;;;>;^',
@@ -14294,12 +14294,12 @@ MAPS.hollowdeep = {
   items: [{ x: 1, y: 4, item: 'dawnleaf', n: 1, flag: 'i_hd1' }, { x: 22, y: 16, item: 'wickcandy', n: 1, flag: 'i_hd2' }, { x: 2, y: 16, item: 'fulltonic', n: 2, flag: 'i_hd3' }, { x: 22, y: 7, item: 'dusklantern', n: 3, flag: 'i_hd4' }],
   npcs: [
     { id: 'hd1', look: 'explorer', x: 11, y: 7, dir: 'down', tamer: { name: 'Explorer Lio', team: [['geoghast', 61], ['armadune', 62], ['excavole', 62]], sight: 3, flag: 't_hd1', intro: "LIO: Nobody has ever mapped the bottom of this cave. Nobody! Including you!", lose: "LIO: Fine. Maybe you.", after: "LIO: The little crystal ghosts are Glimmite. They hum when your lantern gets close. Listen!" } },
-    { id: 'hd2', look: 'miner', x: 18, y: 10, dir: 'left', tamer: { name: 'Miner Gus', team: [['anvilord', 62], ['granitusk', 62], ['colonarch', 63]], sight: 4, flag: 't_hd2', intro: "GUS: Thirty years I've dug these tunnels. You're the first visitor who wasn't lost!", lose: "GUS: Ha! Struck gold, you did.", after: "GUS: The ladder in the far corner goes down to the deepest chamber. Crystals as big as houses down there." } }]
+    { id: 'hd2', look: 'miner', x: 18, y: 10, dir: 'left', tamer: { name: 'Miner Gus', team: [['anvilord', 62], ['montusk', 62], ['colonarch', 63]], sight: 4, flag: 't_hd2', intro: "GUS: Thirty years I've dug these tunnels. You're the first visitor who wasn't lost!", lose: "GUS: Ha! Struck gold, you did.", after: "GUS: The ladder in the far corner goes down to the deepest chamber. Crystals as big as houses down there." } }]
 };
 MAPS.hollowdeep.rows = crystalize(MAPS.hollowdeep.rows, 71);
 MAPS.hollowdeep2 = {
   name: 'The Hollow Deep', music: 'cave', border: '^', ground: 'c', bg: 'cave', rate: 0.1, encOn: ';', dark: 0.82, lightR: 54,
-  enc: [['glimmite', 16, 55, 58], ['geoghast', 10, 59, 62], ['anvilord', 12, 59, 62], ['armadune', 12, 59, 62], ['shadewick', 12, 59, 62], ['solistoise', 8, 59, 62], ['granitusk', 12, 59, 62]],
+  enc: [['glimmite', 16, 55, 58], ['geoghast', 10, 59, 62], ['anvilord', 12, 59, 62], ['armadune', 12, 59, 62], ['shadewick', 12, 59, 62], ['solistoise', 8, 59, 62], ['montusk', 12, 59, 62]],
   rows: [
     '^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^K;;;;;;;;K^^^^^^',
@@ -14347,7 +14347,7 @@ async function junoFar(talked) {
   await say("JUNO: {P}! I KNEW you'd find the stairs! Nerys told me you'd be along. Well, she told me to stop asking.|Isn't this place amazing? Wildlings nobody in the valley has ever seen! I've already filled half a journal.");
   await say("JUNO: Ivy's set up a field camp in town, past the inn. She's got something she wants you to do.|But first... a new place means a new battle. You know the rules!");
   const rv = RIVAL_OF[S.starter], fin = SPECIES[SPECIES[rv].evo[1]].evo[1];
-  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 63], ['skyray', 63], ['wraithound', 64], ['solistoise', 64], ['conifur', 64], [fin, 66]], lose: "JUNO: Ha... I still can't touch you. Not yet, anyway!", ace: true }, bg: 'shore', music: 'boss', reward: 8000 });
+  const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['montusk', 63], ['skyray', 63], ['wraithound', 64], ['solistoise', 64], ['conifur', 64], [fin, 66]], lose: "JUNO: Ha... I still can't touch you. Not yet, anyway!", ace: true }, bg: 'shore', music: 'boss', reward: 8000 });
   if (r !== 'win') return;
   setf('fs_juno');
   await say("JUNO: Okay, okay. You're still the best. I'll get you one of these days!|Here, Ivy gave me a bunch of these for the trip. You'll use them better than me.");
@@ -14423,7 +14423,7 @@ async function wardenIvy(talked) {
    between each, no items. The seventh is old Halden, the Spire Master. Every win earns SPIRE
    TOKENS for the prize desk. After the credits, every Keeper also offers a full-strength rematch. */
 
-const SPIRE_POOL = ['granitusk', 'thumphare', 'galecrest', 'bloomshell', 'stormoth', 'deluglop', 'kilnhorn', 'stormstoat', 'reefclaw', 'skyray', 'wraithound', 'shadewick',
+const SPIRE_POOL = ['montusk', 'thumpion', 'ironcrest', 'groveshell', 'stormoth', 'quaglop', 'kilnhorn', 'nimbolt', 'reefclaw', 'skyray', 'wraithound', 'shadewick',
   'excavole', 'armadune', 'astrelle', 'solistoise', 'solarisk', 'lumangler', 'nacrelle', 'colonarch', 'anvilord', 'bellwether', 'conifur', 'lampyra', 'thornowl', 'beaconcrab', 'geoghast'];
 const SPIRE_FOES = [['Ace Tamer Bryn', 'ace'], ['Veteran Odo', 'hiker'], ['Ace Tamer Mira', 'acef'], ['Ranger Tam', 'ranger'], ['Veteran Sage', 'elder'], ['Explorer Pip', 'explorer'],
   ['Sailor Holt', 'sailor'], ['Lass Lumi', 'lass'], ['Medium Vey', 'medium'], ['Miner Dirk', 'miner'], ['Stargazer Io', 'stargazer'], ['Fisher Marlo', 'fisher']];
@@ -14545,17 +14545,17 @@ async function prizeDesk() {
 
 /* ---------- the Keepers' rematches, after the credits ---------- */
 const KEEPER_RE = {
-  bram: { n: 'Bram', bg: 'hall', team: [['bloomshell', 60], ['kilnhorn', 60], ['anvilord', 61], ['solistoise', 61], ['geoghast', 62], ['granitusk', 63]],
+  bram: { n: 'Bram', bg: 'hall', team: [['groveshell', 60], ['kilnhorn', 60], ['anvilord', 61], ['solistoise', 61], ['geoghast', 62], ['montusk', 63]],
     hi: "BRAM: The Lightbearer, back in my little hall! I've been training every day since you left Fernwick.|My wildlings are as steady as the mountains, and twice as tall now. Want to see?", lose: 'BRAM: Ha! Still solid as bedrock, you are.' },
-  nerys: { n: 'Nerys', bg: 'shore', team: [['deluglop', 61], ['lumangler', 61], ['nacrelle', 62], ['beaconcrab', 62], ['skyray', 63], ['reefclaw', 64]],
+  nerys: { n: 'Nerys', bg: 'shore', team: [['quaglop', 61], ['lumangler', 61], ['nacrelle', 62], ['beaconcrab', 62], ['skyray', 63], ['reefclaw', 64]],
     hi: "NERYS: I told you the tide always comes back stronger! Let's see who goes with the flow this time.", lose: 'NERYS: Swept away all over again. What a wave you are!' },
-  tessa: { n: 'Tessa', bg: 'works', team: [['lumangler', 62], ['lampyra', 62], ['anvilord', 63], ['stormoth', 63], ['bellwether', 63], ['stormstoat', 65]],
+  tessa: { n: 'Tessa', bg: 'works', team: [['lumangler', 62], ['lampyra', 62], ['anvilord', 63], ['stormoth', 63], ['bellwether', 63], ['nimbolt', 65]],
     hi: "TESSA: There's my hero! I rebuilt my whole team from the gears up. Faster, stronger, sparkier!|Ready to see what they can do?", lose: 'TESSA: Ha! You out-sparked me again!' },
-  soren: { n: 'Soren', bg: 'peak', team: [['galecrest', 63], ['thornowl', 63], ['astrelle', 64], ['wraithound', 64], ['stormoth', 64], ['skyray', 66]],
+  soren: { n: 'Soren', bg: 'peak', team: [['ironcrest', 63], ['thornowl', 63], ['astrelle', 64], ['wraithound', 64], ['stormoth', 64], ['skyray', 66]],
     hi: "SOREN: The wind told me you'd come back. It also told me I'd lose. Let us find out if the wind is right.", lose: 'SOREN: The wind was right. It usually is.' },
   morrow: { n: 'Morrow', bg: 'dusk', team: [['geoghast', 64], ['colonarch', 64], ['astrelle', 65], ['solistoise', 65], ['wraithound', 66], ['shadewick', 67]],
     hi: "MORROW: ...Lightbearer. The dark has been quiet since you saved the valley. Too quiet.|Let us make some noise.", lose: 'MORROW: Your light still does not waver. Good.' },
-  ocher: { n: 'Ocher', bg: 'canyon', team: [['colonarch', 65], ['granitusk', 65], ['solarisk', 66], ['excavole', 66], ['kilnhorn', 66], ['armadune', 68]],
+  ocher: { n: 'Ocher', bg: 'canyon', team: [['colonarch', 65], ['montusk', 65], ['solarisk', 66], ['excavole', 66], ['kilnhorn', 66], ['armadune', 68]],
     hi: "OCHER: Kid! Er, Lightbearer! Ha ha! I've been digging up some real tough customers in the canyon. Let's see 'em battle!", lose: 'OCHER: Ha ha! Sand right out of my boots, same as last time!' },
   sunniva: { n: 'Sunniva', bg: 'ruins', team: [['kilnhorn', 66], ['lampyra', 66], ['solistoise', 67], ['shadewick', 67], ['basalisk', 67], ['solarisk', 69]],
     hi: "SUNNIVA: Welcome back to the hottest hall in the valley! My team's been soaking up the noon sun for months.|Can you still take the heat?", lose: 'SUNNIVA: You cooled us right down. Again!' },
@@ -14886,7 +14886,7 @@ function drift() {
 const seaEdge = (to, n, y0, y1, horiz) => range(0, n - 1).map(i => horiz ? { x: i, y: y0, to, tx: i, ty: y1, dir: y0 === 0 ? 'up' : 'down' } : { x: y0, y: i, to, tx: y1, ty: i, dir: y0 === 0 ? 'left' : 'right' });
 MAPS.widesea = {
   name: 'The Open Sea', music: 'sea', border: '~', bg: 'shore', rate: 0.05, encOn: '"~',
-  enc: [['skyray', 22, 54, 58], ['galecrest', 18, 54, 58], ['deluglop', 16, 54, 58], ['reefclaw', 14, 54, 58], ['beaconcrab', 10, 55, 58], ['nacrelle', 8, 55, 58], ['lumangler', 8, 55, 58]],
+  enc: [['skyray', 22, 54, 58], ['ironcrest', 18, 54, 58], ['quaglop', 16, 54, 58], ['reefclaw', 14, 54, 58], ['beaconcrab', 10, 55, 58], ['nacrelle', 8, 55, 58], ['lumangler', 8, 55, 58]],
   rows: paint(40, 36, '~', [
     // sea stacks
     ['R', 6, 29], ['R', 7, 30], ['R', 22, 24], ['R', 33, 18], ['R', 34, 19], ['R', 12, 11], ['R', 27, 6], ['R', 3, 16], ['R', 36, 31], ['R', 16, 4], ['R', 9, 22], ['R', 25, 15], ['R', 37, 7],
@@ -14900,7 +14900,7 @@ MAPS.widesea = {
   signs: { '20,13': "THE OPEN SEA|North: GALECROWN ISLE. The currents around it never rest.|West: LUMEN REEF. Its lamps went dark long ago.|South: Gullwing Bay and Rillmouth harbor." },
   items: [{ x: 5, y: 5, item: 'wickcandy', n: 2, flag: 'i_ws1' }, { x: 18, y: 12, item: 'dawnleaf', n: 1, flag: 'i_ws2' }, { x: 31, y: 26, item: 'fulltonic', n: 2, flag: 'i_ws3' }],
   npcs: [
-    { id: 'wss', look: 'sailor', x: 17, y: 14, dir: 'down', tamer: { name: 'Sailor Brann', team: [['beaconcrab', 60], ['skyray', 60], ['deluglop', 61]], sight: 3, flag: 't_ws1', intro: "BRANN: A skiff that small, all the way out here? You've got guts. Let's see if your wildlings do!", lose: "BRANN: Capsized!", after: "BRANN: Galecrown's currents carry you round and round. Watch which rock each one runs you into." } },
+    { id: 'wss', look: 'sailor', x: 17, y: 14, dir: 'down', tamer: { name: 'Sailor Brann', team: [['beaconcrab', 60], ['skyray', 60], ['quaglop', 61]], sight: 3, flag: 't_ws1', intro: "BRANN: A skiff that small, all the way out here? You've got guts. Let's see if your wildlings do!", lose: "BRANN: Capsized!", after: "BRANN: Galecrown's currents carry you round and round. Watch which rock each one runs you into." } },
     { id: 'wsd', look: 'ace', x: 30, y: 27, dir: 'left', tamer: { name: 'Dragon Tamer Wen', team: [['glintwyrm', 61], ['basalisk', 62], ['lumidrake', 63]], sight: 3, flag: 't_ws2', intro: "WEN: I've sailed every sea looking for the dragons of the old songs. One on Galecrown's peak, one in the dark of Lumen Reef!|Show me you're worthy of meeting them!", lose: "WEN: Your wildlings fly like dragons themselves.", after: "WEN: If the songs are true, the reef's dragon sleeps behind the black rock. Find the lamps." } },
     { id: 'wsg', spr: 'skyray', x: 9, y: 18, dir: 'down', talk: async () => say('A wild Skyray glides low over the waves, riding the wind off the swells.') }],
   draw: (c, cx, cy) => drawMoored('widesea')(c, cx, cy)
@@ -14951,7 +14951,7 @@ FISH_SPOTS.widesea = ['far', 54, 58];
   const M = MAPS.galesea = {
     name: 'Galecrown Isle', music: 'gale', border: '~', bg: 'shore', rate: 0.1, encOn: '"',
     borderAt: (x, y) => y >= 16 && y <= 33 ? 'r' : '~',
-    enc: [['galecrest', 25, 56, 60], ['skyray', 20, 56, 60], ['thornowl', 16, 56, 59], ['wraithound', 10, 57, 60], ['astrelle', 6, 58, 60]],
+    enc: [['ironcrest', 25, 56, 60], ['skyray', 20, 56, 60], ['thornowl', 16, 56, 59], ['wraithound', 10, 57, 60], ['astrelle', 6, 58, 60]],
     rows: rows.map(r => r.join('')), cur,
     warps: seaEdge('widesea', 40, 35, 1, true),
     signs: { '22,12': "GALECROWN ISLE|The wind here never stops. Neither do the currents.|Leaving? Ride the ebb current down the west side of the reef." },
@@ -15055,7 +15055,7 @@ const eyeHits = () => [0, 1, 2].filter(i => (fl('lr_open') || lum().on[i]) && be
     name: 'Lumen Reef', music: 'lumen', border: '~', bg: 'shore', rate: 0.05, encOn: '"~',
     dark: 0.86, darkCol: '#040818', lightR: 50, blackRock: true,
     borderAt: (x, y) => x === 13 || x === 14 ? 'R' : '~',
-    enc: [['lumangler', 24, 56, 60], ['nacrelle', 16, 56, 60], ['deluglop', 14, 56, 60], ['wraithound', 14, 57, 61], ['beaconcrab', 10, 57, 60], ['glimfin', 10, 55, 58]],
+    enc: [['lumangler', 24, 56, 60], ['nacrelle', 16, 56, 60], ['quaglop', 14, 56, 60], ['wraithound', 14, 57, 61], ['beaconcrab', 10, 57, 60], ['glimfin', 10, 55, 58]],
     rows: paint(40, 36, '~', ops).map((r, y) => y === EYE[1] ? r.slice(0, 13) + '~~' + r.slice(15) : r),
     warps: seaEdge('widesea', 36, 39, 1, false),
     signs: {
@@ -15211,6 +15211,194 @@ async function abyssTalk() {
   }
   Snd.play(World.map.music);
 }
+
+</script>
+<script>
+// Third stages for six early lines. Each evolves at Lv 36 from the form that used to be final.
+(() => {
+// Groveshell
+const GS = { Bd: '#e0c896', Sh: '#8a5a3a', Sr: '#6a4228', M: '#5fb24a', Pk: '#ff8fb0', Y: '#ffd84a' };
+// Montusk
+const MT = { S: '#7c7890', Sd: '#5d596f', Sl: '#9a96ac', M: '#5fae46', T: '#f3ead2', Sn: '#a898ac' };
+// Quaglop
+const QG = { B: '#3fa4e8', L: '#c4ecff', Fm: '#f4fbff', Dp: '#2a7cc4' };
+// Thumpion
+const TP = { Bn: '#b8987c', L: '#f4ead8', Pk: '#f3a0aa', Rd: '#e8503a' };
+// Ironcrest
+const IC = { B: '#5f9fe6', L: '#f0f8ff', O: '#f5a03a', Wd: '#3f7ccc', Cr: '#d4ecff', Stl: '#c9d1da', Std: '#8d97a4' };
+// Nimbolt
+const NB = { Y: '#ecb828', C: '#fff1c4', N: '#33386a', Cl: '#dcd8ee', Z: '#ffe47a' };
+
+function stalks(p, col, tip) { p.f(K(6, 26, 3, 11, 1.7, 1.3), col); p.f(K(11, 26, 13, 10, 1.7, 1.3), col); p.f(E(3, 10, 3.2, 3.2), tip || col); p.f(E(13, 9, 3.2, 3.2), tip || col); }
+function boarHead(p, o = {}) {
+  const { S, T, Sn } = MT, H = o.h || S;
+  p.f(Pg([[6, 22], [4, 13], [12, 19]]), H); p.f(Pg([[15, 19], [19, 12], [21, 21]]), H);
+  p.f(E(13.5, 28.5, 10.5, 10), H);
+  p.f(E(7.5, 33.5, 6, 4.5), o.sn || Sn); p.dot(5.5, 33.5, '#3a2a3a'); p.dot(10, 33.5, '#3a2a3a');
+  p.f(chain([[3, 37.5], [0.8, 33], [0.8, 27], [3.5, 22.5]], 2, 0.7), T); p.f(chain([[13.5, 38.5], [16.2, 36.5], [17.6, 33.2]], 1.8, 0.7), T);
+  p.eye(9, 25.5, { w: 3.6, h: 3.6, c: '#2a1410', glow: o.glow || '#ffd27a', look: 'angry' }); p.eye(16.5, 25.5, { w: 3.6, h: 3.6, c: '#2a1410', glow: o.glow || '#ffd27a', look: 'angry', flip: true });
+  p.mouth(8.5, 38.5, 'grr');
+}
+function blobFace(p, x1, x2, y, o = {}) { p.eye(x1, y, { w: 4.6, h: 5.6, iris: o.iris || '#1c4a7a', look: o.look }); p.eye(x2, y, { w: 4.6, h: 5.6, iris: o.iris || '#1c4a7a', look: o.look, flip: true }); p.mouth((x1 + x2) / 2, y + 6, o.m || 'roar'); if (!o.nob) { p.blush(x1 - 5.5, y + 5); p.blush(x2 + 5.5, y + 5); } }
+function bolt(p, pts, col = NB.Z, k = 2) { p.f(Pg(pts), col, { k }); }
+function stoatHead(p, x, y, o = {}) {
+  const { Y, C, N } = NB;
+  p.f(Pg([[x + 1, y - 7], [x + 4, y - 16], [x + 7, y - 6]]), o.c || Y); p.f(Pg([[x + 3, y - 8], [x + 4, y - 13], [x + 5.5, y - 8]]), '#f39a7a', { flat: true, line: false });
+  p.f(E(x, y, 8, 7, -0.1), o.c || Y);
+  p.f(E(x - 6, y + 4, 5, 3.2), C, { line: false });
+  p.eye(x - 3.5, y - 1.5, { w: 4, h: 4.5, iris: N, look: 'angry' });
+  p.dot(x - 9.5, y + 2, '#2a1a10'); p.mouth(x - 6.5, y + 5, 'fang');
+  p.dot(x + 1, y + 4, '#9fd8f2'); p.dot(x + 2.5, y + 5.5, '#ffffff');
+}
+
+const NEW = {
+  groveshell: { n: 'Groveshell', t: 'swarm', t2: 'leaf', b: [112, 84, 150, 44], cr: 45, xp: 215,
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [8, 'nip'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [22, 'rockslam'], [24, 'swarmrush'], [26, 'bloombeam'], [36, 'hivestorm'], [36, 'pinevolley'], [42, 'brace'], [48, 'timberfall']],
+    d: 'So old and slow that a whole grove has taken root on its shell. Travellers have napped under its tree without noticing it was walking.',
+    draw(p) {
+      const { Bd, Sh, Sr, M, Pk, Y } = GS;
+     // Groveshell: an old snail whose shell has become a hill with a tree on top
+      const Bo = '#d6bb86';
+      stalks(p, Bo);
+      p.f(U(E(24, 42.5, 23, 5), E(8.5, 33, 7.5, 10.5)), Bo);
+      p.f(E(30, 30, 17, 14.5), Sh, { k: 3 });
+      p.f(Df(E(31, 33, 11, 8.5), E(31, 33, 9, 6.6)), Sr, { flat: true, line: false });
+      p.f(Df(E(32, 33.5, 5.5, 4), E(32, 33.5, 3.5, 2.3)), Sr, { flat: true, line: false });
+      p.f(U(E(30, 19.5, 15.5, 6.5), E(17.5, 23, 5, 4), E(43, 23.5, 5, 4.5)), M, { k: 2 });
+      for (const [x0, x1] of [[17, 16.5], [21, 21.5], [44, 44.5]]) p.f(K(x0, 25, x1, 31, 0.8, 0.6), '#3f8a3d', { flat: true, line: false }); // hanging vines
+      p.f(K(31, 18, 30.5, 7, 1.9, 1.3), '#7a4e2e'); p.f(K(30.8, 11, 35, 8.5, 0.8, 0.6), '#7a4e2e');
+      p.f(U(E(30.5, 5.5, 7.5, 4.6), E(24.5, 8, 4.5, 3.6), E(36.5, 8, 4.8, 3.6)), '#4a9a3c', { k: 2 });
+      p.dot(27, 4, '#8fd86a', 1); p.dot(34, 5.5, '#8fd86a', 0);
+      p.f(U(E(41, 17.5, 2.6, 1.6)), '#e8503a', { k: 1 }); p.f(K(41, 18.5, 41, 20.5, 0.6), '#f4ead8', { flat: true }); p.dot(40.3, 17.2, '#ffffff');
+      p.dot(20, 19, Pk, 1); p.dot(24, 16.5, Y, 0); p.dot(37, 15.5, Pk, 0); p.dot(45, 21.5, Y, 0);
+      p.eye(3, 10, { w: 3.2, h: 3.6, lid: Bo, lidAmt: 0.45 }); p.eye(13, 9, { w: 3.2, h: 3.6, lid: Bo, lidAmt: 0.45 });
+      p.mouth(8.5, 35, 'smile'); p.blush(4.5, 32.5); p.blush(12.5, 32.5);
+    } },
+  montusk: { n: 'Montusk', t: 'stone', t2: 'ground', b: [104, 118, 124, 48], cr: 45, xp: 215,
+    learn: [[1, 'bump'], [1, 'stoneskin'], [5, 'rocktoss'], [9, 'dustkick'], [13, 'rockslam'], [18, 'ram'], [21, 'quake'], [36, 'tunnel'], [42, 'groundswell'], [48, 'brace']],
+    d: 'The red-rock mountain on its back is layered with a thousand years of sand. Snow never melts from its peaks, even in high summer.',
+    draw(p) {
+      const head = boarHead;
+     // Montusk in Stratusk's canyon colours: a walking red-rock mountain
+      const Sa = '#c8915a', Ru = '#a0603a', Lsa = '#d8b07a', Gr = '#8a7a6a', Dk = '#8a5236';
+      const band = (f, cols, y0, h) => cols.forEach((c, i) => p.f(Ix(f, (x, y) => { const v = y + Math.sin(x / 3.5) * 0.8; return v >= y0 + i * h && v < y0 + (i + 1) * h; }), c, { flat: true, line: false }));
+      p.f(K(34, 37, 35, 45.5, 4.8, 4.2), Dk); p.f(K(41, 36, 42, 45.5, 4.6, 4), Dk);
+      const body = E(29, 31, 18, 12.5);
+      p.f(body, Sa, { k: 3 });
+      band(Ix(body, (x, y) => y > 27), [Ru, Sa, Gr, Sa, Ru, Lsa], 27, 3);
+      const mt = Pg([[13, 25], [18.5, 15], [21.5, 17.5], [27, 5.5], [30.5, 10], [34.5, 2], [38.5, 10.5], [41.5, 7.5], [46.5, 19], [47.5, 28], [30, 31]]);
+      p.f(mt, '#b8784a', { k: 2.5 });
+      band(Ix(mt, (x, y) => y > 11), [Lsa, Ru, Sa, Gr, Sa, Ru, Lsa, Ru], 11, 2.6);
+      p.f(Ix(mt, (x, y) => y < 8.6 + Math.sin(x * 1.3) * 0.7), '#f4f6ff', { k: 1 });
+      p.f(Ix(mt, (x, y) => y >= 8.6 + Math.sin(x * 1.3) * 0.7 && y < 11), '#d89a62', { flat: true, line: false });
+      p.f(Pg([[34, 14], [36, 18], [40, 21], [33, 24], [29, 19]]), Dk, { flat: true, line: false });
+      for (const [x, y] of [[19.5, 19.5], [23, 17], [43.5, 19], [40, 22.5]]) { p.f(Pg([[x, y - 3.4], [x - 1.8, y + 0.6], [x + 1.8, y + 0.6]]), '#3f7a44', { k: 1 }); }
+      for (const [x, w] of [[14, 5], [23, 5]]) { const lg = K(x, 36, x - (x === 14 ? 1 : 0), 45.5, w, w - 0.6); p.f(lg, Sa); p.f(Ix(lg, (X, Y) => (Y > 39 && Y < 41) || (Y > 43 && Y < 44.4)), Ru, { flat: true, line: false }); }
+      head(p, { h: '#b67a4a', sn: '#d8a878', glow: '#ffe08a', curl: true });
+      p.f(Ix(E(13.5, 28.5, 10.5, 10), (x, y) => Math.abs(y + Math.sin(x / 3) - 22.5) < 0.8), Dk, { flat: true, line: false });
+    } },
+  quaglop: { n: 'Quaglop', t: 'tide', t2: 'leaf', b: [134, 90, 108, 60], cr: 45, xp: 215,
+    learn: [[1, 'bump'], [1, 'bubble'], [7, 'brace'], [11, 'ripple'], [19, 'torrent'], [20, 'ram'], [36, 'vinelash'], [38, 'sapsip'], [42, 'bloombeam'], [48, 'tsunami']],
+    d: 'Wherever it settles, the ground turns to marsh. Cattails sprout from its back, and frogs ride around on its lily-pad hat.',
+    draw(p) {
+      const face = blobFace;
+     // Quaglop: a murky swamp giant with reeds and a lily pad hat
+      const Mk = '#3f9a9a', Md = '#8a6a44';
+      for (const [x, top, lean] of [[35, 5, 1.5], [40, 9, 3], [44, 14, 2.5], [31, 9, -0.5]]) { p.f(K(x, 24, x + lean, top + 3, 0.7, 0.55), '#5f9a3a', { flat: true }); p.f(E(x + lean, top + 3, 1.3, 3), '#7a4e2e', { k: 1 }); p.f(K(x + lean, top, x + lean, top - 1.6, 0.35), '#5f9a3a', { flat: true, line: false }); }
+      p.f(Pg([[37, 21], [46, 12], [42, 22]]), '#6aaa44'); p.f(Pg([[28, 18], [24, 9], [31, 17]]), '#6aaa44');
+      const body = U(E(24, 35.5, 23, 11), E(24, 24.5, 17, 14.5));
+      p.f(body, Mk, { k: 3 });
+      p.f(Ix(body, (x, y) => y > 35 + Math.sin(x / 2.6) * 1.3), Md, { flat: true });
+      p.f(Ix(body, (x, y) => y > 35 + Math.sin(x / 2.6) * 1.3 && y < 36.8 + Math.sin(x / 2.6) * 1.3), '#a8845a', { flat: true, line: false });
+      for (const [x, y] of [[12, 40], [30, 43], [38, 39.5]]) p.dot(x, y, '#6a4e30', 1);
+      p.f(K(9, 33, 8.5, 38, 0.9, 0.7), Md); p.f(K(40, 33, 40.5, 37, 0.8, 0.6), Md);
+      p.f(Df(E(18, 12.6, 8, 2.6), Pg([[18, 12.6], [27, 10], [27, 14]])), '#5fb24a', { k: 1.2 });
+      p.dot(13.5, 11.2, '#ff8fb0', 1); p.dot(13.5, 11.2, '#ffd84a', 0);
+      p.f(E(14.5, 22, 2.4, 4.4, -0.3), '#9ad8d0', { flat: true, line: false });
+      face(p, 18, 30, 26.5, { iris: '#1c4a3a' });
+    } },
+  thumpion: { n: 'Thumpion', t: 'stone', t2: 'plain', b: [92, 120, 82, 104], cr: 45, xp: 215,
+    learn: [[1, 'bump'], [1, 'tailwag'], [5, 'dash'], [9, 'howl'], [13, 'ram'], [16, 'dustkick'], [24, 'quake'], [36, 'rockslam'], [42, 'stoneskin'], [48, 'rocktoss']],
+    d: 'It trains by punching boulders until they crack, then wears the pieces as gauntlets. It has never lost a fair fight.',
+    draw(p) {
+      const { Bn, L, Pk, Rd } = TP;
+     // Thumpion: a champion boxer with boulder gauntlets and a title belt
+      const B = Bn, Gd = '#ffd24a', St = '#8e8aa4';
+      p.f(Pg([[33, 15], [41, 10], [40, 15.5], [44, 19], [34, 17]]), Rd);
+      p.f(E(15, 9, 4.6, 10.5, -0.35), B); p.f(E(33, 10, 4.6, 10.5, 0.5), B);
+      p.f(E(15, 10, 2.2, 7, -0.35), Pk, { flat: true, line: false }); p.f(E(33, 11, 2.2, 7, 0.5), Pk, { flat: true, line: false });
+      p.f(E(40, 39, 4, 4), L);
+      p.f(E(13, 44.2, 8, 3.2), L); p.f(E(35, 44.2, 8, 3.2), L);
+      p.f(E(24, 34, 13, 10.5), B);
+      p.f(E(24, 34.5, 7.5, 6.8), L, { line: false });
+      p.f(Ix(E(24, 34, 13.2, 10.7), (x, y) => y > 37.5 && y < 41), '#c23a2a', { k: 1 });
+      p.f(Rc(20.5, 36.8, 7, 4.8), Gd, { k: 1.2 }); p.f(E(24, 39.2, 1.6, 1.4), '#ff8a4a', { flat: true }); p.dot(22, 38, '#ffffff');
+      p.f(K(14, 30, 9, 27, 3, 2.8), B); p.f(K(34, 30, 39, 27, 3, 2.8), B);
+      p.f(U(E(7.5, 25.5, 6, 5.4), E(4.5, 22.5, 2.6, 2.4)), St, { k: 2 }); p.f(U(E(40.5, 25.5, 6, 5.4), E(43.5, 22.5, 2.6, 2.4)), St, { k: 2 });
+      for (const [x, y] of [[6, 27], [9.5, 24], [39, 27], [42.5, 24.5]]) p.f(E(x, y, 1.4, 0.9), '#6e6a84', { flat: true, line: false });
+      p.f(U(E(24, 20.5, 10, 8.5), Pg([[14, 24], [11, 28], [17, 27]]), Pg([[34, 24], [37, 28], [31, 27]])), B);
+      p.f((x, y) => E(24, 20.5, 10.4, 8.9)(x, y) && y > 13.5 && y < 16.5, Rd, { line: false });
+      p.f(E(24, 24.5, 5, 3.2), L, { line: false });
+      p.eye(19.5, 20, { w: 3.8, h: 4.5, iris: '#5a3a2a', look: 'angry' }); p.eye(28.5, 20, { w: 3.8, h: 4.5, iris: '#5a3a2a', look: 'angry', flip: true });
+      p.dot(24, 23, '#e06a7a'); p.mouth(24, 24.5, 'w'); p.f(Rc(23, 25.5, 2, 1.6), '#ffffff', { flat: true, line: false });
+      p.f(K(28.5, 17.5, 31, 19.5, 0.45), '#8a6a48', { flat: true, line: false });                  // a scar over its eye
+    } },
+  ironcrest: { n: 'Ironcrest', t: 'gust', t2: 'iron', b: [84, 106, 94, 112], cr: 45, xp: 215,
+    learn: [[1, 'peck'], [3, 'glare'], [7, 'dash'], [11, 'gale'], [16, 'howl'], [20, 'skydive'], [36, 'ironbash'], [40, 'ironclad'], [46, 'anvildrop']],
+    d: 'As it ages, its feathers harden into steel blades. When it dives, its wings ring out like drawn swords.',
+    draw(p) {
+      const { L, O, Stl, Std } = IC;
+    // Ironcrest: a raptor whose wing and tail feathers have hardened into steel blades
+      const fw = Pg([[25, 25], [23.5, 12], [26.5, 4], [31.5, 0.6], [32.5, 5.5], [35, 7.5], [32.5, 12], [35, 15], [30, 22]]);
+      p.f(fw, '#7c8aa0', { k: 1.5 });
+      p.f(Pg([[34, 30], [46, 31], [44, 34], [47.5, 36.5], [44, 38], [46, 41.5], [34, 37]]), Std, { k: 1.5 });     // tail blades
+      p.f(K(22, 37, 21, 44, 1.5, 1.3), O); p.f(K(28, 37, 28.5, 44, 1.5, 1.3), O);
+      for (const x of [17.5, 25]) p.f(Pg([[x, 44.6], [x + 1.6, 43.2], [x + 6.5, 44.4], [x + 6.5, 46.3], [x, 46.3]]), Stl, { k: 1 });
+      p.f(E(25, 30, 12.5, 9.2, -0.35), '#4a7fd0');
+      p.f(E(19.5, 32, 6.5, 6.5, -0.3), L, { line: false });
+      for (const y of [29, 32.5, 36]) p.f(K(16.5, y, 20, y + 0.8, 0.35), '#c4d8f0', { flat: true, line: false });
+      const nw = Pg([[23, 28], [29, 15], [36.5, 5.5], [46.5, 0.8], [45.5, 5.5], [47.5, 8.5], [43, 12.5], [46.5, 15.5], [40.5, 20], [43, 24.5], [35, 28.5], [29, 33]]);
+      p.f(nw, Stl, { k: 2 });
+      for (const [x1, y1] of [[44, 5], [43.5, 12.5], [40, 20], [35, 27.5]]) p.f(K(28, 28, x1 - 2, y1 + 0.5, 0.4), Std, { flat: true, line: false });
+      p.f(Ix(nw, (x, y) => y < 12 && x > 36 && y < 19 - (x - 36) * 1.2), '#eef2f6', { flat: true, line: false });
+      p.f(Pg([[16, 13], [25, 5.5], [24, 10.5], [33, 9.5], [26.5, 14], [31, 16.5], [21, 17]]), Stl, { k: 1.2 });
+      p.f(E(14, 18.5, 8, 6.8), '#4a7fd0');
+      p.f(E(12, 21.6, 4.2, 2.6), L, { line: false });
+      p.f(Pg([[8.6, 15.8], [2, 16.6], [0.5, 20.8], [3, 19.6], [4, 21.4], [8.6, 21.8]]), '#f5b03a', { k: 1 });
+      p.eye(11.8, 17.4, { w: 3.6, h: 3.8, iris: '#c88a1a', look: 'angry' });
+      p.f(Pg([[8, 14.6], [16.5, 13.4], [16, 15.6], [9, 16]]), '#2f5fae', { flat: true, line: false });     // raptor brow
+    } },
+  nimbolt: { n: 'Nimbolt', t: 'spark', t2: 'gust', b: [84, 116, 76, 122], cr: 45, xp: 215,
+    learn: [[1, 'swipe'], [1, 'static'], [8, 'dash'], [12, 'dazzle'], [15, 'sparkfang'], [19, 'zapbolt'], [24, 'howl'], [28, 'thunder'], [36, 'gale'], [40, 'windwall'], [46, 'skydive']],
+    d: 'It rides a thundercloud of its own making. When it is angry, the cloud rumbles and lightning crackles through its mane.',
+    draw(p) {
+      const { Y, C, N, Z } = NB, head = stoatHead;
+     // Nimbolt: it rides a thundercloud of its own making, its mane a crackling storm
+      const Dk = '#5a5f8a', Lt = '#8a90b8';
+      bolt(p, [[33, 27], [39, 15], [35.5, 14], [42, 2], [39, 2], [46, 0], [47.5, 11], [44, 11], [47, 20], [42, 21], [37, 30]], Z, 2.5);
+      p.f(K(18, 33, 17, 40, 2.8, 2.4), Y); p.f(K(34, 33, 35, 39, 2.8, 2.4), Y);
+      p.f(E(27, 29, 13, 8, -0.15), Y);
+      p.f(Pg([[24, 23], [28, 25.5], [30, 23], [34, 26], [36, 24.5], [36, 27], [33, 28.5], [30, 26.5], [27, 28.5], [24, 26]]), N, { flat: true, line: false });
+      p.f(E(24, 34, 7, 3.4, -0.2), C, { line: false });
+      const cloud = U(E(10, 41, 7, 4.5), E(19, 39.5, 7.5, 5.5), E(29, 40, 8, 5.5), E(38, 41, 7, 4.8), E(45, 43, 3.5, 3), E(24, 44.5, 18, 3));
+      p.f(cloud, Dk, { k: 2 });
+      p.f(Ix(cloud, (x, y) => y < 39 + Math.sin(x / 2) * 0.8), Lt, { flat: true, line: false });
+      bolt(p, [[15, 46], [13, 48.5], [15, 48.5], [13.5, 51]], Z, 1); bolt(p, [[33, 46.5], [31.5, 48.6], [33.6, 48.6], [32, 51]], Z, 1);
+      const mane = U(E(18, 29, 5.8, 4.8), E(22, 23.5, 6, 5.4), E(23, 16.5, 5.6, 5), E(18.5, 11.5, 5, 4.4), E(13, 9.5, 4.4, 3.6), E(28, 20, 4.6, 4.2));
+      p.f(mane, '#7a7fae', { k: 2.4 });
+      p.f(Ix(mane, (x, y) => y < 16 || (x > 25 && y < 21)), '#aeb4d8', { flat: true, line: false });
+      p.f(chain([[20, 13], [22.5, 16], [20.5, 18], [24, 22]], 0.55), Z, { flat: true, line: false });
+      p.f(chain([[26, 17], [28.5, 19.5], [27, 21.5]], 0.5), Z, { flat: true, line: false });
+      head(p, 13, 20.5);
+    } },
+};
+Object.assign(SPECIES, NEW);
+for (const [from, to] of [['bloomshell', 'groveshell'], ['granitusk', 'montusk'], ['deluglop', 'quaglop'], ['thumphare', 'thumpion'], ['galecrest', 'ironcrest'], ['stormstoat', 'nimbolt']]) {
+  SPECIES[from].evo = [36, to];
+  DEX.splice(DEX.indexOf(from) + 1, 0, to);
+  if (typeof PRE_EVO !== 'undefined') PRE_EVO[to] = from;   // the nursery builds this table before this file loads
+}
+})();
 
 </script>
 <script>
