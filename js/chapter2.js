@@ -505,12 +505,13 @@ async function worksMott() {
   Snd.jingle('heal'); await say('The lantern cores flare back to life!');
   Snd.play('town');
   if (t) {
-    faceTo(t, World.p);
+    await emote(t, '!'); Snd.sfx('pop'); await say('With the siphon dead, Tessa wriggled out of her ropes!');
+    await walkUpTo(t);
     await say("TESSA: Phew! Thanks, kid. Those creeps tied me up when I tried to pull the plug on their siphon.|I'm Tessa, the Keeper of the Coppervale Trial Hall.");
     await say("TESSA: Let me reset these cores. Come see me at the hall afterward. I owe you a proper battle!");
   }
   const j = npc('juno');
-  if (j) { await walkTo(j, World.p.x + 1, World.p.y + 1); faceTo(j, World.p); await say("JUNO: We did it! Well... you did most of it.|I'm going to train on Skyreach Trail, north of town. See you up there!"); }
+  if (j) { await walkUpTo(j); await say("JUNO: We did it! Well... you did most of it.|I'm going to train on Skyreach Trail, north of town. See you up there!"); }
   await vanish('tessa', 'juno');
   saveGame();
 }

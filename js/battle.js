@@ -197,7 +197,8 @@ class Battle {
         await this.say(`${this.trainer.name} is about to send out ${mname(this.foe)}.`);
         if ((await ask(`Will you switch your wildling?`, ['YES', 'NO'], { cancel: 1 })) === 0) {
           const idx = await scene(Team, { mode: 'battle', cur: this.mi, keep: true, msg: 'Who will go in?' });
-          if (idx >= 0 && idx !== this.mi) await this.switchTo(idx);
+          // the one coming back out never faced the next foe, so only the newcomer counts as having fought it
+          if (idx >= 0 && idx !== this.mi) { await this.switchTo(idx); this.part = new Set([this.mi]); }
         }
       }
       await this.sendFoe(false);
@@ -312,7 +313,7 @@ class Battle {
     const rest = S.share && S.bag.sharecharm ? S.party.filter((m, i) => m.hp > 0 && !this.part.has(i) && m.lvl < LVL_MAX) : [];
     if (rest.length) {
       const half = Math.max(1, Math.floor(gain / 2));
-      await this.say(`The rest of your team gained ${half} XP from the Share Charm!`, { auto: 900 });
+      await this.say(`The others gained ${half} XP from the Share Charm!`, { auto: 900 });
       for (const m of rest) await this.giveXp(m, half);
     }
   }

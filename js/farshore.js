@@ -289,6 +289,14 @@ Object.assign(SONGS, {
 
 /* ---------- the cliff stairs at the west end of Gullwing Bay's beach ---------- */
 // little stone steps cut into a cliff or path tile
+// a rope slung between two posts across the top of the stairs, and a warning tag, until Nerys unties it.
+// The top step is shared by Gullwing Bay and the Saltglass Coast, so both draw it.
+function stairsRopeT(c, X, Y) {
+  if (fl('fs_open')) return;
+  for (const px of [X - 1, X + 30]) { R(c, px, Y - 6, 3, 12, '#2a1f2a'); R(c, px + 1, Y - 5, 1, 10, '#8a5a32'); }
+  for (let i = 0; i <= 30; i++) { const sy = Math.round(Y - 3 + Math.sin(i / 30 * Math.PI) * 3); R(c, X + 1 + i, sy, 1, 1, '#d8b878'); }
+  R(c, X + 11, Y - 1, 10, 7, '#2a1f2a'); R(c, X + 12, Y, 8, 5, '#f2c443'); R(c, X + 15, Y + 1, 2, 2, '#c8302a');
+}
 function stairsT(c, X, Y) { for (let i = 0; i < 4; i++) { R(c, X + 1, Y + i * 4, 14, 3, '#c8b8a0'); R(c, X + 1, Y + i * 4 + 3, 14, 1, '#8a7a66'); } R(c, X, Y, 1, 16, '#6a5a4a'); R(c, X + 15, Y, 1, 16, '#6a5a4a'); }
 {
   const B = MAPS.bay; B.rows = B.rows.slice();
@@ -298,13 +306,7 @@ function stairsT(c, X, Y) { for (let i = 0; i < 4; i++) { R(c, X + 1, Y + i * 4,
   const d0 = B.draw; B.draw = (c, cx, cy) => {
     d0(c, cx, cy);
     const X = 36 * 16 - cx, Y = 35 * 16 - cy; if (X < -40 || X > W + 8 || Y < -24 || Y > H + 8) return;
-    stairsT(c, X, Y); stairsT(c, X + 16, Y);
-    if (!fl('fs_open')) {
-      // a rope slung between two posts, and a warning tag
-      for (const px of [X - 1, X + 30]) { R(c, px, Y - 6, 3, 12, '#2a1f2a'); R(c, px + 1, Y - 5, 1, 10, '#8a5a32'); }
-      for (let i = 0; i <= 30; i++) { const sy = Math.round(Y - 3 + Math.sin(i / 30 * Math.PI) * 3); R(c, X + 1 + i, sy, 1, 1, '#d8b878'); }
-      R(c, X + 11, Y - 1, 10, 7, '#2a1f2a'); R(c, X + 12, Y, 8, 5, '#f2c443'); R(c, X + 15, Y + 1, 2, 2, '#c8302a');
-    }
+    stairsT(c, X, Y); stairsT(c, X + 16, Y); stairsRopeT(c, X, Y);
   };
   B.use = Object.assign(B.use || {}, {
     '36,35': () => stairsRope(), '37,35': () => stairsRope()
@@ -346,7 +348,7 @@ MAPS.glasscove = {
     ['S', 35, 3], ['S', 18, 22]]),
   warps: [{ x: 36, y: 0, to: 'bay', tx: 36, ty: 34, dir: 'up' }, { x: 37, y: 0, to: 'bay', tx: 37, ty: 34, dir: 'up' },
     { x: 16, y: 25, to: 'lastlight', tx: 12, ty: 1, dir: 'down' }, { x: 17, y: 25, to: 'lastlight', tx: 13, ty: 1, dir: 'down' }],
-  draw: (c, cx, cy) => { for (const [x, y] of [[36, 0], [37, 0], [36, 1], [37, 1]]) { const X = x * 16 - cx, Y = y * 16 - cy; if (X > -16 && X < W && Y > -16 && Y < H) stairsT(c, X, Y); } },
+  draw: (c, cx, cy) => { for (const [x, y] of [[36, 0], [37, 0], [36, 1], [37, 1]]) { const X = x * 16 - cx, Y = y * 16 - cy; if (X > -16 && X < W && Y > -16 && Y < H) stairsT(c, X, Y); } const X = 36 * 16 - cx, Y = -cy; if (X > -40 && X < W + 8 && Y > -24 && Y < H + 8) stairsRopeT(c, X, Y); },
   signs: { '35,3': 'SALTGLASS COAST|North: the cliff stairs to Gullwing Bay.|South: LASTLIGHT, the last town on the Farshore.', '18,22': 'LASTLIGHT just ahead!|Home of the LANTERN SPIRE.' },
   items: [{ x: 10, y: 3, item: 'fulltonic', n: 2, flag: 'i_gc1' }, { x: 37, y: 23, item: 'wickcandy', n: 1, flag: 'i_gc2' }, { x: 13, y: 10, item: 'starlantern', n: 3, flag: 'i_gc3' }, { x: 33, y: 9, item: 'dawnleaf', n: 1, flag: 'i_gc4' }],
   npcs: [

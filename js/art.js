@@ -634,6 +634,16 @@ function plank(c, X, Y, tx, ty, nb, wn, f) {
     if (!nb.l) R(c, X + 1, Y, 2, 16, rail); if (!nb.r) R(c, X + 13, Y, 2, 16, rail);
   }
 }
+// a small cobbled pad for a city lamp post to stand on, instead of bare grass
+function lampPad(c, X, Y, tx, ty) {
+  R(c, X + 1, Y + 7, 14, 9, '#6e6a76'); R(c, X, Y + 8, 16, 7, '#6e6a76');
+  const st = [[1, 8, 5, 3], [6, 8, 4, 3], [10, 8, 5, 3], [0, 11, 4, 4], [4, 11, 5, 4], [9, 11, 4, 4], [13, 11, 3, 4]];
+  for (const [i, [x, y, w, h]] of st.entries()) {
+    const v = Math.floor(hash(tx * 7 + i, ty * 5 + i) * 3), col = ['#a8a4b0', '#9a96a4', '#b4b0ba'][v];
+    R(c, X + x, Y + y, w - 1, h - 1, col); R(c, X + x, Y + y, w - 1, 1, '#c8c4cc');
+  }
+  R(c, X + 1, Y + 15, 14, 1, '#56525e');
+}
 function lampPost(c, X, Y, lit, f) {
   R(c, X + 4, Y + 14, 8, 2, 'rgba(0,0,0,.2)');
   R(c, X + 6, Y + 6, 4, 10, '#231a2b'); R(c, X + 7, Y + 6, 1, 9, '#5a5468'); R(c, X + 5, Y + 13, 6, 3, '#231a2b'); R(c, X + 6, Y + 13, 4, 1, '#5a5468');

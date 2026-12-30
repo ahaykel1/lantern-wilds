@@ -14,7 +14,7 @@ Object.assign(LOOKS, { grist: { h: '#b8b0a0', H: '#7a7266', c: '#4a3a5e', C: '#3
 /* ---------- the old town opens up to the west ---------- */
 {
   const C = MAPS.coppervale, set = (y, x, s) => { C.rows[y] = C.rows[y].slice(0, x) + s + C.rows[y].slice(x + s.length); };
-  C.music = 'city';
+  C.music = 'city'; C.paved = 1; // the city's lamp posts stand on stone
   set(6, 2, 'l'); set(7, 0, '==='); set(14, 0, '===');
   for (let y = 8; y <= 13; y++) set(y, 0, '..');
   for (let y = 7; y <= 14; y++) C.warps.push({ x: 0, y, to: 'cvwest', tx: 24, ty: y + 15, dir: 'left' });
@@ -29,7 +29,7 @@ const CVW_B = [
   { x: 16, y: 14, w: 4, h: 4, kind: 'house', roof: '#7a5a4a', door: [17, 17], locked: 'GLASSWORKS STOREROOM.|Stacks of lantern glass glint through the window.' },
   { x: 1, y: 24, w: 5, h: 4, kind: 'house', roof: '#3f7fa8', door: [3, 27], locked: "OLD MARRA'S NET SHED.|Nets, floats and one very sleepy Shellsnap." }];
 MAPS.cvwest = {
-  name: 'Coppervale', music: 'city', border: 'T', bg: 'field',
+  name: 'Coppervale', music: 'city', border: 'T', bg: 'field', paved: 1,
   rows: paint(26, 34, '.', [
     ['T', 0, 0, 1, 34], ['^', 0, 0, 26, 1], ['^', 24, 0, 2, 15], ['T', 24, 15, 2, 7], ['T', 24, 30, 2, 1],
     ['=', 7, 1, 2, 29], ['=', 1, 12, 23, 1], ['=', 1, 22, 25, 1], ['=', 1, 29, 25, 1], ['=', 21, 13, 2, 16],

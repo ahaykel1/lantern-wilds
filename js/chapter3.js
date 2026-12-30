@@ -335,7 +335,7 @@ innHeal = async function () {
   if (fl('bram') && !S.bag.sharecharm) {
     await say("KEEPER: Oh! You're {P}, aren't you? A parcel came for you from Warden Ivy in Hollowbrook.");
     S.share = true; await give('sharecharm');
-    await say("It's a Share Charm! While it's ON, team members that sit out a battle still earn half the XP.|You can switch it ON or OFF from your bag.");
+    await say("It's a Share Charm!|While it's ON, resting wildlings earn half the XP.|You can switch it ON or OFF from your bag.");
   }
   const r = await ask(`KEEPER: Welcome to the ${inn}! ${coach ? 'Rest by the fire, or ride the Lantern Coach?' : 'Shall your wildlings rest by the fire?'}`, coach ? ['REST', 'TRAVEL', 'NO'] : ['YES', 'NO']);
   if (coach && r === 1) {

@@ -37,6 +37,37 @@ async function approach(n) {
   }
   faceTo(n, p); faceTo(p, n);
 }
+// the shortest walkable route from e to any of the goal tiles (a list of [x, y]), as a list of directions
+function routeTo(e, goals, maxN = 1600) {
+  const M = World.map, key = (x, y) => y * M.w + x, want = new Set(goals.map(([x, y]) => key(x, y)));
+  if (want.has(key(e.x, e.y))) return [];
+  const prev = new Map([[key(e.x, e.y), null]]), q = [[e.x, e.y]];
+  for (let i = 0; i < q.length && prev.size < maxN; i++) {
+    const [x, y] = q[i];
+    for (const d of ['up', 'down', 'left', 'right']) {
+      const [dx, dy] = DIRS[d], nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (prev.has(k) || !canWalk(nx, ny, e)) continue;
+      prev.set(k, [key(x, y), d]);
+      if (want.has(k)) { const out = []; let c = k; while (prev.get(c)) { out.unshift(prev.get(c)[1]); c = prev.get(c)[0]; } return out; }
+      q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+// walk along a real route (around walls and machines) to the goal tiles; falls back to a straight walk
+async function walkRoute(e, goals, dur) {
+  if (!e) return false;
+  const r = routeTo(e, goals);
+  if (!r) { const [x, y] = goals[0]; await walkTo(e, x, y); return false; }
+  for (const d of r) if (!(await walk(e, d, 1, dur))) return false;
+  return true;
+}
+// walk up to stand next to the player (on the nearest free side), then face each other
+async function walkUpTo(e) {
+  const p = World.p; if (!e) return;
+  const sides = ['down', 'left', 'right', 'up'].map(d => [p.x + DIRS[d][0], p.y + DIRS[d][1]]);
+  await walkRoute(e, sides); faceTo(e, p); faceTo(p, e);
+}
 async function warp(id, x, y, dir) {
   await fade(1, 180); World.load(id, x, y, dir); await wait(80); await fade(0, 180); saveGame();
   if (World.map.enter) await World.map.enter();
@@ -177,7 +208,7 @@ function drawTile(c, M, ch, x, y, X, Y, f = 0) {
       case 'P': flagstone(c, X, Y, x, y); altarT(c, X, Y, x); break;
       case '%': cloudT(c, X, Y, x, y, f); break;
       case '+': plank(c, X, Y, x, y, nbOf(M, x, y, '+'), nbOf(M, x, y, '~%'), f); break;
-      case 'l': groundT(c, M, x, y, X, Y); lampPost(c, X, Y, M.lit ? M.lit() : true, f); break;
+      case 'l': groundT(c, M, x, y, X, Y); if (M.paved) lampPad(c, X, Y, x, y); lampPost(c, X, Y, M.lit ? M.lit() : true, f); break;
       case ',': if (M.ground === 'm') moss(c, X, Y, x, y, true); else grass(c, X, Y, x, y, true); break;
       case '"': tallGrass(c, X, Y, false, gPal(M)); break;
       case '=': pathT(c, X, Y, x, y, nbOf(M, x, y, '=SG+v'), sandEdge(M, x, y), gPal(M)); break;
@@ -379,7 +410,7 @@ const World = {
     if (tr) { run(tr.run); }
     // a trigger (a dial-stone, a cutscene...) has the floor this step: nobody spots you mid-warp
     else if (this.sight()) { p.moving = false; return; }
-    if ((M.encOn || '"').includes(this.tile(p.x, p.y)) && M.enc && S.party.some(m => m.hp > 0) && Math.random() < M.rate && !tr) { p.moving = false; run(wildBattle); }
+    if ((M.encOn || '"').includes(this.tile(p.x, p.y)) && M.enc && !isTown(M) && S.party.some(m => m.hp > 0) && Math.random() < M.rate && !tr) { p.moving = false; run(wildBattle); }
   },
   // stepping onto an edge exit: the next area takes over right where you stand and you carry on walking
   cross(w) {
@@ -393,8 +424,10 @@ const World = {
     p.x = w.tx; p.y = w.ty; p.par ^= 1; p.moving = true;
   },
   sight() {
+    const town = isTown(this.map);
     for (const n of this.npcs) {
       const t = n.tamer; if (!t || fl(t.flag)) continue;
+      if (town && !t.event) continue; // towns are safe: their tamers only battle if you ask
       const [dx, dy] = DIRS[n.dir];
       for (let i = 1; i <= t.sight; i++) {
         const x = n.x + dx * i, y = n.y + dy * i;
@@ -571,9 +604,21 @@ async function pan(tx, ty, ms = 700) {
 async function talkTo(n) {
   faceTo(n, World.p);
   const t = n.tamer;
-  if (t) { if (!fl(t.flag)) return tamerBattle(n); if (n.talk) return n.talk(n); return say(t.after); }
+  if (t) {
+    if (!fl(t.flag)) {
+      if (isTown(World.map) && !t.event) { // in town nobody jumps you: they ask first
+        faceTo(n, World.p);
+        if ((await ask(`${t.name} wants to battle! Accept?`, ['BATTLE', 'NOT NOW'])) !== 0) return say('Maybe another time, then!');
+      }
+      return tamerBattle(n);
+    }
+    if (n.talk) return n.talk(n); return say(t.after);
+  }
   if (n.talk) await n.talk(n);
 }
+// towns (and the city's districts) are safe ground: no wild wildlings, and no tamer jumps you there
+const SAFE_TOWNS = new Set(['hollow', 'fernwick', 'rillmouth', 'coppervale', 'cvwest', 'galeholm', 'duskhollow', 'sandmere', 'hourwell', 'starwatch', 'kindle', 'fallow', 'oasis', 'ford', 'lastlight', 'wickfield']);
+const isTown = M => !!M && !M.indoor && (SAFE_TOWNS.has(M.id) || !!M.town);
 async function tamerSpot(n) { const at = World.mid; World.p.moving = false; await emote(n, '!'); if (World.mid !== at || !World.npcs.includes(n)) return; await approach(n); if (World.mid !== at) return; await tamerBattle(n); }
 async function tamerBattle(n) {
   const t = n.tamer; faceTo(n, World.p); faceTo(World.p, n);
