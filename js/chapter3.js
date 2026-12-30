@@ -78,30 +78,30 @@ Object.assign(SPECIES, {
     } },
   wraithound: { n: 'Wraithound', t: 'ghost', t2: 'gust', b: [74, 96, 62, 108], cr: 60, xp: 158,
     learn: [[1, 'bump'], [1, 'spook'], [10, 'dash'], [15, 'wail'], [20, 'haunt'], [26, 'soulsip'], [30, 'aircut'], [32, 'howl'], [36, 'shadeburst'], [42, 'skydive']],
-    d: 'A hound of mist that rides the night wind. Its back legs blow away like smoke, so it never leaves tracks, only a cold gust and a far-off howl.',
+    d: 'It hides its face behind a mask of old bone and rides the night wind. Its hind legs blow away like smoke and its tail spins into a whirlwind, so it leaves no tracks, only a cold gust and a far-off howl.',
     draw(p) {
-      // a hound made of evening mist and wind: ears and mane stream back in gusts, its hind legs blow away into wisps
-      const B = '#c4bcea', Bd = '#8a7fc0', Ms = '#fbf9ff', Wd = '#6fd8d0', Wl = '#b8f2ec', Gw = '#7af8ea';
-      p.f(chain([[35, 26], [41, 22], [45, 15], [43, 9], [38, 8], [36, 12], [39, 14]], 3.4, 1), Ms, { k: 2 });
-      p.f(chain([[43, 9], [38, 8], [36, 12], [39, 14]], 1.8, 0.8), Wd, { flat: true });
-      p.f(chain([[31, 32], [35, 37], [38, 41], [43, 42]], 2.6, 0.7), Bd);
-      p.f(K(16, 32, 15, 43, 2.4, 2), Bd); p.f(E(14.5, 43.8, 2.8, 1.5), Bd);
-      p.f(E(28, 27, 11.5, 6.8, -0.12), B);
-      p.f(U(E(19, 28.5, 6.5, 7.2, 0.25), Pg([[14, 30], [17, 37], [19, 33], [21, 37.5], [23, 32]])), Ms);
-      p.f(chain([[29, 31], [31, 37], [30, 42], [34, 45], [38, 44]], 3.2, 0.6), B);
-      p.f(K(21, 32, 22, 43, 2.7, 2.3), B); p.f(E(22.5, 44, 3.2, 1.7), B);
-      p.f(Pg([[14, 15], [26, 6.5], [31, 5.5], [22, 14.5]]), Bd, { k: 2 });
-      p.f(E(13.5, 20, 8.4, 7.2, -0.2), B);
-      p.f(K(9.5, 23, 2.2, 24.8, 3.5, 2.4), B);
-      p.f(Pg([[16, 17], [29, 10.5], [32, 10.5], [23, 17.5]]), B, { k: 2 });
-      p.f(Pg([[18, 16.5], [27, 11.8], [22, 16.8]]), Wl, { flat: true, line: false });
-      p.f(chain([[17, 15.5], [23, 12.5], [29, 14], [35, 12], [41, 6]], 1.7, 0.6), Wd, { k: 1.5 });
-      p.f(chain([[20, 21], [27, 19.5], [33, 21], [40, 17.5], [44, 18.5]], 1.5, 0.5), Wl, { k: 1.5 });
-      p.f(chain([[22, 24], [28, 23.5], [34, 25.5]], 1, 0.5), Wd, { flat: true });
-      p.eye(11.5, 19, { w: 5.2, h: 4.8, iris: Gw, look: 'angry', glow: '#e8fffc' });
-      p.dot(1.6, 23.5, '#1d1626'); p.mouth(6, 27, 'fang');
-      for (const [x, y] of [[8, 39], [12, 41], [27, 45], [40, 46]]) { p.dot(x, y, Wl); p.dot(x + 1.2, y, Wl); p.dot(x + 2.4, y - 0.4, Wd); }
-      p.dot(30, 24.5, Gw); p.dot(35, 27, Gw);
+      // a smoke hound behind a cracked bone mask; torn ribbon ears stream back into a whirlwind tail
+      const B = '#6d60a6', Bd = '#463b7a', Sm = '#8b80c4', Bn = '#f4efe2', Wd = '#5fd0c8', Gw = '#9afff2', Kk = '#150f20';
+      const tw = [...Array(8)].map((_, i) => { const t = i / 7; return [37 + 6.5 * t + Math.sin(t * 6) * 1.2, 28.5 - 21.5 * t, 1.4 + 4.3 * t, 1.3 + 0.8 * t]; });
+      p.f(U(...tw.map(([x, y, rx, ry]) => E(x, y, rx, ry + 1.6))), '#cfc8ee', { k: 2 });                  // the tornado tail
+      for (const [x, y, rx] of tw.filter((_, i) => i % 2)) p.f(K(x - rx + 0.6, y + 0.8, x + rx - 0.6, y - 0.6, 0.6), Wd, { flat: true });
+      p.f(chain([[29, 30], [31, 36], [29, 41], [32, 45]], 3, 0.4), Bd);                                 // no hind legs, only smoke
+      p.f(chain([[34, 29], [37, 35], [36, 40], [39, 44]], 2.6, 0.4), Sm);
+      p.f(K(16, 30, 15.5, 44, 2.1, 1.7), Bd); p.f(Pg([[12.5, 45.5], [15, 43.5], [18, 45.5]]), Bn);
+      p.f(U(E(27, 25.5, 11.5, 7, -0.05), Pg([[18, 28], [22, 35], [25, 30], [28, 36], [31, 30], [35, 34], [37, 27]])), B);
+      p.f(K(21.5, 30, 21.5, 44, 2.4, 2), B); p.f(Pg([[18.5, 45.5], [21.5, 43.2], [24.5, 45.5]]), Bn);
+      // torn ribbon ears streaming far behind
+      p.f(chain([[16, 13], [23, 8.5], [29, 8.5], [34, 6], [38.5, 6.5]], 2.4, 0.6), Bd, { k: 1.5 });
+      p.f(chain([[17, 15], [24, 12.5], [30, 13.5], [35, 11.5], [38.5, 12.5]], 2, 0.5), B, { k: 1.5 });
+      p.f(K(18, 22, 23, 26, 4.2, 4.4), B);                                                               // neck
+      p.f(E(14, 19.5, 7.6, 6.6), B);
+      // the skull mask over its face and muzzle
+      p.f(U(Df(E(12, 20, 7.2, 6.4), E(19.5, 19.5, 3.6, 8)), K(8.5, 23.5, 2.6, 24.5, 3.4, 2.5)), Bn, { k: 2 });
+      p.f(E(10.6, 19.3, 2.9, 2.5, -0.3), Kk, { flat: true }); p.dot(10.3, 19.4, Gw, 1); p.dot(10.3, 19.4, '#ffffff');
+      p.f(Pg([[13.5, 15.5], [17, 17], [14.5, 18]]), '#c9c2b0', { flat: true, line: false });                // a crack in the mask
+      p.dot(3.2, 23.5, Kk); p.mouth(5.5, 27, 'fang');
+      p.f(chain([[19, 26], [26, 23.5], [33, 24.5], [38, 22]], 1, 0.5), Wd, { flat: true });
+      for (const [x, y] of [[7, 41], [25, 46], [40, 46]]) { p.dot(x, y, Gw); p.dot(x + 1.2, y - 0.6, Wd); }
     } },
   dimwick: { n: 'Dimwick', t: 'ghost', t2: 'ember', b: [50, 58, 52, 50], cr: 160, xp: 60, evo: [31, 'shadewick'],
     learn: [[1, 'cinder'], [1, 'spook'], [6, 'glare'], [12, 'wail'], [18, 'soulsip'], [24, 'haunt'], [29, 'flamelash']],
