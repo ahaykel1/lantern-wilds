@@ -339,15 +339,31 @@ class Bag {
 }
 
 /* ================= journal ================= */
+// The Journal's pages: a page counts as filled once it's caught, or once a one-time legendary has gone for good.
+// MYTH.id is the hidden last page, which only appears once every other page is filled (see lastpage.js).
+const GONE_FLAG = { veilux: 'veilux_gone', aeonyx: 'aeonyx_gone', orrerix: 'orrerix_gone', aspyre: 'aspyre_gone' };
+const MYTH = { id: null };
+const isGone = sp => !S.caught[sp] && !!GONE_FLAG[sp] && fl(GONE_FLAG[sp]);
+const jrMain = () => DEX.filter(sp => sp !== MYTH.id && SPECIES[sp]);
+const jrFilled = () => jrMain().filter(sp => S.caught[sp] || isGone(sp)).length;
+const jrFull = () => jrFilled() === jrMain().length;
+const mythShown = () => !!MYTH.id && !!SPECIES[MYTH.id] && (S.seen[MYTH.id] || jrFull());
+const dexList = () => DEX.filter(sp => sp !== MYTH.id || mythShown());
+const jrOpen = sp => S.seen[sp] || (sp === MYTH.id && mythShown());
+// a little gold star: the Journal's last page is caught
+function goldStar(x, y) {
+  const A = ['....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'];
+  for (const [dx, col] of [[1, '#7a4a10'], [0, '#ffd23a']]) A.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === 'y') { ctx.fillStyle = j < 2 && dx === 0 ? '#fff2a0' : col; ctx.fillRect(x + i + dx, y + j + dx, 1, 1); } });
+}
 class Dex {
-  constructor(res) { this.res = res; this.sel = 0; this.detail = false; this.top = 0; }
+  constructor(res) { this.res = res; this.sel = 0; this.detail = false; this.top = 0; this.L = dexList(); }
   get opaque() { return true; }
-  row(d) { const n = DEX.length, r = this.sel + d * 5; if (r >= 0 && r < n) this.sel = r; else if (d > 0 && Math.floor(this.sel / 5) < Math.floor((n - 1) / 5)) this.sel = n - 1; else return; Snd.sfx('sel'); }
+  row(d) { const n = this.L.length, r = this.sel + d * 5; if (r >= 0 && r < n) this.sel = r; else if (d > 0 && Math.floor(this.sel / 5) < Math.floor((n - 1) / 5)) this.sel = n - 1; else return; Snd.sfx('sel'); }
   update() {
-    const tp = tapped(this), n = DEX.length;
+    const tp = tapped(this), n = this.L.length;
     if (this.detail) {
       // flip through the pages you've actually filled in, never onto an unknown one
-      const flip = d => { for (let k = 1; k < n; k++) { const j = (this.sel + d * k + n * k) % n; if (S.seen[DEX[j]]) { this.sel = j; Snd.sfx('sel'); return; } } };
+      const flip = d => { for (let k = 1; k < n; k++) { const j = (this.sel + d * k + n * k) % n; if (jrOpen(this.L[j])) { this.sel = j; Snd.sfx('sel'); return; } } };
       if (N('left') || tp === 'prev') flip(-1); else if (N('right') || tp === 'next') flip(1);
       else if (P('a') || P('b') || tp !== undefined) { Snd.sfx('back'); this.detail = false; }
       return;
@@ -358,28 +374,32 @@ class Dex {
     if (N('down') || tp === 'down') this.row(1);
     if (tp === 'back' || P('b')) { Snd.sfx('back'); pop(this); this.res(); return; }
     let go = P('a'); if (typeof tp === 'number') { this.sel = tp; go = true; }
-    if (go) { if (S.seen[DEX[this.sel]]) { Snd.sfx('ok'); this.detail = true; } else Snd.sfx('bump'); }
+    if (go) { if (jrOpen(this.L[this.sel])) { Snd.sfx('ok'); this.detail = true; } else Snd.sfx('bump'); }
   }
   draw() {
     ctx.fillStyle = '#3d6a5a'; ctx.fillRect(0, 0, W, H);
-    const nc = DEX.filter(s => S.caught[s]).length, ns = DEX.filter(s => S.seen[s]).length;
+    const nc = this.L.filter(s => S.caught[s]).length, ns = this.L.filter(s => S.seen[s]).length;
     if (this.detail) return this.drawDetail();
-    card(3, 3, W - 6, 15, '#efe2c6'); text('JOURNAL', 8, 7); textR(`${nc}/${DEX.length}`, W - 8, 7, '#3f7a3a');
-    const r = Math.floor(this.sel / 5), rows = Math.ceil(DEX.length / 5);
+    card(3, 3, W - 6, 15, '#efe2c6'); text('JOURNAL', 8, 7); if (fl('myth_caught')) goldStar(66, 6);
+    textR(`${jrFilled()}/${jrMain().length}`, W - 8, 7, jrFull() ? '#c8901a' : '#3f7a3a');
+    const r = Math.floor(this.sel / 5), rows = Math.ceil(this.L.length / 5);
     if (r < this.top) this.top = r; if (r > this.top + 2) this.top = r - 2;
-    DEX.forEach((sp, i) => {
+    this.L.forEach((sp, i) => {
       if (Math.floor(i / 5) < this.top || Math.floor(i / 5) > this.top + 2) return;
       const x = 4 + (i % 5) * 34, y = 22 + (Math.floor(i / 5) - this.top) * 34, sel = i === this.sel;
-      card(x, y, 32, 32, sel ? '#ffe7b0' : S.caught[sp] ? '#fffaf0' : '#d8d0c4');
-      if (S.seen[sp]) ctx.drawImage(monSprite(sp, 24), x + 4, y + 4 + (sel && Math.floor(G.time * 4) % 2 ? -1 : 0));
+      const gone = isGone(sp), last = sp === MYTH.id && !S.seen[sp];
+      card(x, y, 32, 32, sel ? '#ffe7b0' : S.caught[sp] ? '#fffaf0' : last ? '#f4e2b0' : '#d8d0c4');
+      if (S.seen[sp]) { if (gone) ctx.globalAlpha = 0.45; ctx.drawImage(monSprite(sp, 24), x + 4, y + 4 + (sel && Math.floor(G.time * 4) % 2 ? -1 : 0)); ctx.globalAlpha = 1; }
+      else if (last) lanternIcon(ctx, x + 12, y + 9, `hsl(${Math.floor(G.time * 90) % 360},85%,68%)`);
       else textC('?', x + 16, y + 12, '#9a90a8');
       if (S.caught[sp]) { ctx.fillStyle = '#e8693a'; ctx.fillRect(x + 25, y + 3, 4, 4); }
+      if (gone) { ctx.fillStyle = '#7a7088'; for (let q = 0; q < 5; q++) { ctx.fillRect(x + 24 + q, y + 2 + q, 1, 1); ctx.fillRect(x + 28 - q, y + 2 + q, 1, 1); } }
       hit(x, y, 32, 32, i);
     });
-    const sp = DEX[this.sel];
+    const sp = this.L[this.sel];
     box(0, H - 48, W, 48);
     text(`No.${String(this.sel + 1).padStart(2, '0')} ${S.seen[sp] ? SPECIES[sp].n : '?????'}`, 8, H - 39);
-    text(S.caught[sp] ? 'Caught' : S.seen[sp] ? 'Seen' : 'Unknown', 8, H - 27, S.caught[sp] ? '#3f7a3a' : '#8a7a9a');
+    text(S.caught[sp] ? 'Caught' : isGone(sp) ? 'Gone' : S.seen[sp] ? 'Seen' : sp === MYTH.id ? 'A new page' : 'Unknown', 8, H - 27, S.caught[sp] ? '#3f7a3a' : sp === MYTH.id && !S.seen[sp] ? '#c8901a' : '#8a7a9a');
     text(`Seen ${ns}`, 8, H - 15, '#8a7a9a');
     card(W - 48, H - 25, 44, 21, '#efe2c6'); text('BACK', W - 42, H - 18); hit(W - 50, H - 28, 50, 28, 'back');
     const up = this.top > 0, dn = this.top + 3 < rows;
@@ -387,15 +407,19 @@ class Dex {
     card(W - 72, H - 14, 20, 10, dn ? '#efe2c6' : '#e6ddd0'); text('↓', W - 66, H - 13, dn ? INK : '#c4b8c8'); hit(W - 74, H - 15, 24, 13, 'down');
   }
   drawDetail() {
-    const sp = DEX[this.sel], s = SPECIES[sp], t = TYPES[s.t], c = S.caught[sp];
+    const sp = this.L[this.sel], s = SPECIES[sp], t = TYPES[s.t], c = S.caught[sp] || isGone(sp);
+    if (sp === MYTH.id && !S.seen[sp] && typeof drawLastPage === 'function') { drawLastPage(this.sel + 1); return this.drawArrows(); }
     box(0, 0, W, 72, '#fff3da');
     ctx.fillStyle = lerpHex(t[1], '#ffffff', 0.65); ctx.fillRect(8, 8, 56, 56);
     ctx.drawImage(monSprite(sp, 48), 12, 12 + Math.round(Math.sin(G.time * 4)));
-    text('No.' + String(this.sel + 1).padStart(2, '0'), 72, 10, '#8a7a9a'); textR(c ? 'Caught' : 'Seen', 172, 10, c ? '#3f7a3a' : '#8a7a9a'); text(s.n, 72, 22);
+    text('No.' + String(this.sel + 1).padStart(2, '0'), 72, 10, '#8a7a9a'); textR(S.caught[sp] ? 'Caught' : c ? 'Gone' : 'Seen', 172, 10, S.caught[sp] ? '#3f7a3a' : '#8a7a9a'); text(s.n, 72, 22);
     typeBadges(sp, 72, 34, 172);
     box(0, 72, W, 104);
     const dl = c ? wrap(s.d, 20) : ['', 'You have only seen', 'this one so far.', '', 'Catch one to fill', 'in its page!'], dg = dl.length > 6 ? 12 : 13;
     dl.slice(0, 7).forEach((l, i) => text(l, 8, (dg === 12 ? 79 : 82) + i * dg, c ? INK : '#8a7a9a'));
+    this.drawArrows();
+  }
+  drawArrows() {
     // page arrows (tap or ←/→)
     card(W - 46, 158, 20, 14, '#efe2c6'); ctx.fillStyle = '#6a5f84'; for (let i = 0; i < 4; i++) ctx.fillRect(W - 39 + i, 165 - i, 1, 1 + i * 2); hit(W - 48, 154, 24, 22, 'prev');
     card(W - 24, 158, 20, 14, '#efe2c6'); ctx.fillStyle = '#6a5f84'; for (let i = 0; i < 4; i++) ctx.fillRect(W - 11 - i, 165 - i, 1, 1 + i * 2); hit(W - 26, 154, 26, 22, 'next');
@@ -420,6 +444,7 @@ class Card {
     card(12, 31, 42, 50, '#cfe8f2', '#8fb4c4'); ctx.fillStyle = '#b8dcea'; ctx.fillRect(13, 64, 40, 16);
     ctx.drawImage(charImg('player', 'down', 0), 17, 34, 32, CH_H * 2);
     text('NAME', 60, 32, lab); text(S.name.slice(0, 13), 60, 42);
+    if (fl('myth_caught')) goldStar(W - 24, 33);
     text('COINS', 60, 58, lab); text('¢' + S.coins, 60, 68);
     // journal and time
     const nc = DEX.filter(s => S.caught[s]).length, ns = DEX.filter(s => S.seen[s]).length, t = Math.floor(S.time / 60);
