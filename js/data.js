@@ -201,8 +201,8 @@ const SPECIES = {
       p.eye(9.5, 25, { w: 3.6, h: 3.6, c: '#2a1410', glow: '#ffd27a', look: 'angry' }); p.eye(17, 25, { w: 3.6, h: 3.6, c: '#2a1410', glow: '#ffd27a', look: 'angry', flip: true });
       p.mouth(9, 38, 'grr');
     } },
-  mossnail: { n: 'Mossnail', t: 'leaf', b: [52, 38, 82, 22], cr: 150, xp: 50, evo: [20, 'bloomshell'],
-    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [10, 'sapsip'], [15, 'vinelash']],
+  mossnail: { n: 'Mossnail', t: 'swarm', t2: 'leaf', b: [52, 38, 82, 22], cr: 150, xp: 50, evo: [20, 'bloomshell'],
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [8, 'nip'], [10, 'sapsip'], [15, 'vinelash']],
     d: 'A garden friend that naps for days. Tiny flowers bloom in the moss on its shell.',
     draw(p) {
       const Bd = '#e3cfa2', Sh = '#a06e48', M = '#62b84a';
@@ -217,8 +217,8 @@ const SPECIES = {
       p.eye(6, 13, { w: 3, h: 3.6, iris: '#3a2a1a' }); p.eye(14, 13, { w: 3, h: 3.6, iris: '#3a2a1a' });
       p.mouth(10, 32, 'smile'); p.blush(6, 30); p.blush(14, 30);
     } },
-  glimmoth: { n: 'Glimmoth', t: 'spark', b: [46, 54, 40, 74], cr: 150, xp: 60, evo: [22, 'stormoth'],
-    learn: [[1, 'static'], [1, 'dazzle'], [8, 'dash'], [12, 'zapbolt'], [20, 'thunder']],
+  glimmoth: { n: 'Glimmoth', t: 'spark', t2: 'swarm', b: [46, 54, 40, 74], cr: 150, xp: 60, evo: [22, 'stormoth'],
+    learn: [[1, 'static'], [1, 'dazzle'], [5, 'nip'], [8, 'dash'], [12, 'zapbolt'], [16, 'swarmrush'], [20, 'thunder']],
     d: 'Its antennae glow on summer nights. Static builds up in its wing dust as it flutters.',
     draw(p) {
       const Bd = '#f5d14a', Wg = '#a593ee', Wd = '#7c69c9', Gl = '#fff59a';
@@ -245,8 +245,8 @@ const SPECIES = {
       p.eye(19, 30, { w: 4, h: 5, iris: '#1c4a7a' }); p.eye(29, 30, { w: 4, h: 5, iris: '#1c4a7a' });
       p.mouth(24, 35, 'open'); p.blush(14, 34); p.blush(34, 34);
     } },
-  coalbug: { n: 'Coalbug', t: 'ember', b: [48, 58, 62, 44], cr: 160, xp: 58, evo: [22, 'kilnhorn'],
-    learn: [[1, 'bump'], [4, 'cinder'], [8, 'stoneskin'], [12, 'flamelash'], [20, 'inferno']],
+  coalbug: { n: 'Coalbug', t: 'ember', t2: 'stone', b: [48, 58, 62, 44], cr: 160, xp: 58, evo: [22, 'kilnhorn'],
+    learn: [[1, 'bump'], [4, 'cinder'], [8, 'stoneskin'], [10, 'rocktoss'], [12, 'flamelash'], [20, 'inferno']],
     d: 'Embers glow in the cracks of its shell. On cold nights it curls up beside campfires.',
     draw(p) {
       const Sh = '#4a3c4c', Hd = '#5c4a5c', Em = '#ff8a30', Y = '#ffd04a', Lg = '#3a2e3a';
@@ -311,8 +311,8 @@ Object.assign(SPECIES, {
       p.f(Pg([[9, 16], [1, 18.5], [3, 21], [9, 21]]), O);
       p.eye(12.5, 16.5, { w: 3.8, h: 4.2, iris: '#24386a', look: 'angry' });
     } },
-  bloomshell: { n: 'Bloomshell', t: 'leaf', t2: 'stone', b: [86, 62, 118, 34], cr: 75, xp: 150,
-    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [22, 'rockslam'], [26, 'bloombeam']],
+  bloomshell: { n: 'Bloomshell', t: 'swarm', t2: 'leaf', b: [86, 62, 118, 34], cr: 75, xp: 150,
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [8, 'nip'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [22, 'rockslam'], [24, 'swarmrush'], [26, 'bloombeam'], [36, 'hivestorm']],
     d: 'A whole garden grows on its shell. Bees and birds follow it, and it is happy to share its flowers.',
     draw(p) {
       const Bd = '#e0c896', Sh = '#8a5a3a', M = '#5fb24a', Pk = '#ff8fb0', Y = '#ffd84a';

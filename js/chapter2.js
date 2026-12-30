@@ -119,8 +119,8 @@ Object.assign(SPECIES, {
       p.eye(11, 13.5, { w: 3, h: 3.6, iris: '#24386a', look: 'angry' }); p.eye(18.5, 12.5, { w: 3, h: 3.6, iris: '#24386a', look: 'angry' });
       p.mouth(15, 25, 'fang');
     } },
-  kitefin: { n: 'Kitefin', t: 'gust', b: [42, 50, 40, 74], cr: 190, xp: 54, evo: [22, 'skyray'],
-    learn: [[1, 'peck'], [1, 'tailwag'], [4, 'bubble'], [8, 'dash'], [12, 'gale'], [16, 'aircut'], [20, 'windwall']],
+  kitefin: { n: 'Kitefin', t: 'gust', t2: 'tide', b: [42, 50, 40, 74], cr: 190, xp: 54, evo: [22, 'skyray'],
+    learn: [[1, 'peck'], [1, 'tailwag'], [4, 'bubble'], [8, 'dash'], [12, 'gale'], [16, 'aircut'], [18, 'ripple'], [20, 'windwall']],
     d: 'It leaps from the waves and glides on sea breezes, sometimes for hours. Kids fly them like living kites.',
     draw(p) {
       const B = '#6cc0ee', Wh = '#f4fbff', F = '#f2865a', Fd = '#ffb48a';

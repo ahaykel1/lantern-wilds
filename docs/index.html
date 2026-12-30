@@ -1635,8 +1635,8 @@ const SPECIES = {
       p.eye(9.5, 25, { w: 3.6, h: 3.6, c: '#2a1410', glow: '#ffd27a', look: 'angry' }); p.eye(17, 25, { w: 3.6, h: 3.6, c: '#2a1410', glow: '#ffd27a', look: 'angry', flip: true });
       p.mouth(9, 38, 'grr');
     } },
-  mossnail: { n: 'Mossnail', t: 'leaf', b: [52, 38, 82, 22], cr: 150, xp: 50, evo: [20, 'bloomshell'],
-    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [10, 'sapsip'], [15, 'vinelash']],
+  mossnail: { n: 'Mossnail', t: 'swarm', t2: 'leaf', b: [52, 38, 82, 22], cr: 150, xp: 50, evo: [20, 'bloomshell'],
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [8, 'nip'], [10, 'sapsip'], [15, 'vinelash']],
     d: 'A garden friend that naps for days. Tiny flowers bloom in the moss on its shell.',
     draw(p) {
       const Bd = '#e3cfa2', Sh = '#a06e48', M = '#62b84a';
@@ -1651,8 +1651,8 @@ const SPECIES = {
       p.eye(6, 13, { w: 3, h: 3.6, iris: '#3a2a1a' }); p.eye(14, 13, { w: 3, h: 3.6, iris: '#3a2a1a' });
       p.mouth(10, 32, 'smile'); p.blush(6, 30); p.blush(14, 30);
     } },
-  glimmoth: { n: 'Glimmoth', t: 'spark', b: [46, 54, 40, 74], cr: 150, xp: 60, evo: [22, 'stormoth'],
-    learn: [[1, 'static'], [1, 'dazzle'], [8, 'dash'], [12, 'zapbolt'], [20, 'thunder']],
+  glimmoth: { n: 'Glimmoth', t: 'spark', t2: 'swarm', b: [46, 54, 40, 74], cr: 150, xp: 60, evo: [22, 'stormoth'],
+    learn: [[1, 'static'], [1, 'dazzle'], [5, 'nip'], [8, 'dash'], [12, 'zapbolt'], [16, 'swarmrush'], [20, 'thunder']],
     d: 'Its antennae glow on summer nights. Static builds up in its wing dust as it flutters.',
     draw(p) {
       const Bd = '#f5d14a', Wg = '#a593ee', Wd = '#7c69c9', Gl = '#fff59a';
@@ -1679,8 +1679,8 @@ const SPECIES = {
       p.eye(19, 30, { w: 4, h: 5, iris: '#1c4a7a' }); p.eye(29, 30, { w: 4, h: 5, iris: '#1c4a7a' });
       p.mouth(24, 35, 'open'); p.blush(14, 34); p.blush(34, 34);
     } },
-  coalbug: { n: 'Coalbug', t: 'ember', b: [48, 58, 62, 44], cr: 160, xp: 58, evo: [22, 'kilnhorn'],
-    learn: [[1, 'bump'], [4, 'cinder'], [8, 'stoneskin'], [12, 'flamelash'], [20, 'inferno']],
+  coalbug: { n: 'Coalbug', t: 'ember', t2: 'stone', b: [48, 58, 62, 44], cr: 160, xp: 58, evo: [22, 'kilnhorn'],
+    learn: [[1, 'bump'], [4, 'cinder'], [8, 'stoneskin'], [10, 'rocktoss'], [12, 'flamelash'], [20, 'inferno']],
     d: 'Embers glow in the cracks of its shell. On cold nights it curls up beside campfires.',
     draw(p) {
       const Sh = '#4a3c4c', Hd = '#5c4a5c', Em = '#ff8a30', Y = '#ffd04a', Lg = '#3a2e3a';
@@ -1745,8 +1745,8 @@ Object.assign(SPECIES, {
       p.f(Pg([[9, 16], [1, 18.5], [3, 21], [9, 21]]), O);
       p.eye(12.5, 16.5, { w: 3.8, h: 4.2, iris: '#24386a', look: 'angry' });
     } },
-  bloomshell: { n: 'Bloomshell', t: 'leaf', t2: 'stone', b: [86, 62, 118, 34], cr: 75, xp: 150,
-    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [22, 'rockslam'], [26, 'bloombeam']],
+  bloomshell: { n: 'Bloomshell', t: 'swarm', t2: 'leaf', b: [86, 62, 118, 34], cr: 75, xp: 150,
+    learn: [[1, 'bump'], [1, 'shellup'], [6, 'leafflick'], [8, 'nip'], [10, 'sapsip'], [15, 'vinelash'], [20, 'stoneskin'], [22, 'rockslam'], [24, 'swarmrush'], [26, 'bloombeam'], [36, 'hivestorm']],
     d: 'A whole garden grows on its shell. Bees and birds follow it, and it is happy to share its flowers.',
     draw(p) {
       const Bd = '#e0c896', Sh = '#8a5a3a', M = '#5fb24a', Pk = '#ff8fb0', Y = '#ffd84a';
@@ -4107,8 +4107,8 @@ Object.assign(SPECIES, {
       p.eye(11, 13.5, { w: 3, h: 3.6, iris: '#24386a', look: 'angry' }); p.eye(18.5, 12.5, { w: 3, h: 3.6, iris: '#24386a', look: 'angry' });
       p.mouth(15, 25, 'fang');
     } },
-  kitefin: { n: 'Kitefin', t: 'gust', b: [42, 50, 40, 74], cr: 190, xp: 54, evo: [22, 'skyray'],
-    learn: [[1, 'peck'], [1, 'tailwag'], [4, 'bubble'], [8, 'dash'], [12, 'gale'], [16, 'aircut'], [20, 'windwall']],
+  kitefin: { n: 'Kitefin', t: 'gust', t2: 'tide', b: [42, 50, 40, 74], cr: 190, xp: 54, evo: [22, 'skyray'],
+    learn: [[1, 'peck'], [1, 'tailwag'], [4, 'bubble'], [8, 'dash'], [12, 'gale'], [16, 'aircut'], [18, 'ripple'], [20, 'windwall']],
     d: 'It leaps from the waves and glides on sea breezes, sometimes for hours. Kids fly them like living kites.',
     draw(p) {
       const B = '#6cc0ee', Wh = '#f4fbff', F = '#f2865a', Fd = '#ffb48a';
@@ -4768,19 +4768,27 @@ Object.assign(SPECIES, {
     } },
   armadune: { n: 'Armadune', t: 'ground', t2: 'iron', b: [80, 88, 118, 48], cr: 60, xp: 158,
     learn: [[1, 'bump'], [1, 'shellup'], [6, 'sandtoss'], [11, 'mudshot'], [17, 'rocktoss'], [23, 'tunnel'], [28, 'stoneskin'], [30, 'groundswell'], [32, 'ironbash'], [36, 'rockslam']],
-    d: 'Its shell is ridged like wind-blown dunes. When it curls up and rolls, it leaves canyons in its wake.',
+    d: 'It eats iron sand until its shell hardens into riveted plates. When it curls up and rolls, it leaves canyons in its wake.',
     draw(p) {
-      const Sh = '#c88a4a', Rd = '#f0c880', Sp = '#8a5a2a', Sk = '#e8c89a', Hn = '#f4ead8';
+      const Sh = '#c88a4a', Sp = '#66707e', Sk = '#e8c89a', St = '#c9d1da', Ir = '#8d97a4', Rv = '#f2f5f8';
       p.f(K(40, 34, 47, 42, 3, 1.4), Sh);
+      p.f(E(46.2, 41.6, 2.4, 2.2), Ir);                                   // an iron cap on the tail
       p.f(K(36, 38, 38, 46, 3, 2.6), Sk); p.f(K(26, 40, 26, 46, 3, 2.6), Sk);
-      p.f(Pg([[16, 20], [18, 10], [22, 17], [26, 7], [30, 15], [35, 8], [37, 17], [42, 13], [42, 24]]), Sp, { k: 2 });
+      p.f(Rc(34.6, 45, 5, 1.8), St, { k: 1 }); p.f(Rc(23.6, 45, 5, 1.8), St, { k: 1 }); // steel claws
+      p.f(Pg([[16, 20], [18, 10], [22, 17], [26, 7], [30, 15], [35, 8], [37, 17], [42, 13], [42, 24]]), Sp, { k: 2 }); // iron spikes
       p.f(Df(E(29, 29, 16, 13), Rc(0, 41, 48, 8)), Sh, { k: 3 });
-      p.f((x, y) => E(29, 29, 16, 13)(x, y) && y < 41 && y > 18 && [21, 28, 35].some(c => Math.abs(x - c - (y - 29) * 0.12) < 1), Rd, { flat: true, line: false });
+      // riveted steel bands over the dune ridges
+      const band = c => (x, y) => E(29, 29, 16, 13)(x, y) && y < 38 && y > 17.5 && Math.abs(x - c - (y - 29) * 0.12) < 1.25;
+      for (const c of [21, 28, 35]) p.f(band(c), St, { k: 1 });
+      // a steel rim along the bottom of the shell
+      p.f((x, y) => E(29, 29, 16, 13)(x, y) && y >= 37.6 && y < 41, Ir, { k: 1.2 });
+      for (const x of [16.5, 21.5, 26.5, 31.5, 36.5, 41.5]) p.dot(x, 39.2, Rv);
+      for (const c of [21, 28, 35]) for (const y of [23, 31]) p.dot(c + (y - 29) * 0.12, y, Rv);
       p.f(E(12, 33, 8, 6.5), Sk);
       p.f(E(5, 36, 5, 3.2, 0.2), Sk);
-      p.f(Pg([[2.5, 33.5], [5.5, 25], [8.5, 33.5]]), Hn);
+      p.f(Pg([[2.5, 33.5], [5.5, 25], [8.5, 33.5]]), '#d8e0e8');          // a polished steel horn
       p.f(E(15, 25.5, 2.4, 4.5, -0.4), Sh);
-      p.f(K(12, 39, 11, 46, 3, 2.6), Sk);
+      p.f(K(12, 39, 11, 46, 3, 2.6), Sk); p.f(Rc(8.6, 45, 5, 1.8), St, { k: 1 });
       p.eye(11, 31, { w: 3.6, h: 3.8, iris: '#5a3a24', look: 'angry' });
       p.dot(1.5, 36.5, '#5a3a24'); p.mouth(6.5, 40, 'flat');
     } },
@@ -4823,9 +4831,9 @@ Object.assign(SPECIES, {
       p.eye(11, 12, { w: 3.6, h: 4, iris: '#e8a020', look: 'angry' });
       p.dot(2.5, 15, '#1d1626'); p.mouth(6, 18.5, 'fang');
     } },
-  lumidrake: { n: 'Lumidrake', t: 'dragon', t2: 'astral', b: [100, 134, 100, 98], cr: 5, xp: 270,
+  lumidrake: { n: 'Lumidrake', t: 'dragon', t2: 'gust', b: [100, 134, 100, 98], cr: 5, xp: 270,
     learn: [[1, 'scaleswipe'], [1, 'drakefang'], [26, 'drakedance'], [32, 'wyrmflame'], [38, 'skydive'], [44, 'starbreath'], [48, 'nova']],
-    d: 'Ancient songs say the first lantern was lit from its breath. When it spreads its wings, the night sky shows through them.',
+    d: 'Ancient songs say the first lantern was lit from its breath. A single beat of its great wings raises a gale that roars across the mountains for days.',
     draw(p) {
       const B = '#3a46b8', Bd = '#262e86', Wm = '#6ad8d0', Bl = '#ffd27a', Hn = '#f4f0ff', Cr = '#fff4c0';
       p.f(Pg([[27, 22], [34, 3], [39, 8], [46, 1], [47, 15], [42, 22]]), Bd, { k: 2 });
@@ -7139,7 +7147,7 @@ function drawHarbor(c, cx, cy) {
 /* ================= fishing-only wildlings ================= */
 const Isect = (a, b) => (x, y) => a(x, y) && b(x, y);
 Object.assign(SPECIES, {
-  glimfin: { n: 'Glimfin', t: 'tide', b: [42, 54, 40, 58], cr: 190, xp: 58, evo: [24, 'lumangler'],
+  glimfin: { n: 'Glimfin', t: 'tide', t2: 'spark', b: [42, 54, 40, 58], cr: 190, xp: 58, evo: [24, 'lumangler'],
     learn: [[1, 'bump'], [1, 'dazzle'], [5, 'bubble'], [9, 'static'], [13, 'clamp'], [18, 'ripple'], [23, 'zapbolt']],
     d: 'Its little lure glows to light the way home. Only ever seen by anglers - it never leaves the water.',
     draw(p) {
@@ -8010,13 +8018,13 @@ Object.assign(SPECIES, {
   conifur: { n: 'Conifur', t: 'leaf', b: [104, 110, 92, 56], cr: 45, xp: 178,
     learn: L([1, 'bump'], [1, 'glare'], [5, 'leafflick'], [9, 'sapsip'], [14, 'rocktoss'], [20, 'vinelash'], [27, 'howl'], [34, 'pinevolley'], [41, 'rockslam'], [47, 'bloombeam'], [48, 'timberfall'], [55, 'quake']),
     d: 'Little pine trees take root in its fur and grow as it does. An old Conifur carries a small forest on its back.', draw: ART.conifur.draw },
-  wickfly: { n: 'Wickfly', t: 'swarm', b: [46, 50, 44, 82], cr: 180, xp: 56, evo: [46, 'lampyra'],
+  wickfly: { n: 'Wickfly', t: 'spark', t2: 'swarm', b: [46, 50, 44, 82], cr: 180, xp: 56, evo: [46, 'lampyra'],
     learn: L([1, 'nip'], [1, 'dazzle'], [5, 'peck'], [9, 'static'], [14, 'swarmrush'], [20, 'aircut'], [27, 'lanternlure'], [34, 'zapbolt'], [40, 'lightswarm']),
     d: 'On summer nights, swarms of Wickfly drift over the meadows. Children catch them in jars to light their way home.', draw: ART.wickfly.draw },
   lampyra: { n: 'Lampyra', t: 'swarm', t2: 'spark', b: [76, 92, 70, 118], cr: 60, xp: 168,
     learn: L([1, 'nip'], [1, 'dazzle'], [5, 'peck'], [9, 'static'], [14, 'swarmrush'], [20, 'aircut'], [27, 'lanternlure'], [34, 'zapbolt'], [40, 'lightswarm'], [46, 'gale'], [50, 'hivestorm'], [56, 'thunder']),
     d: 'Its tail glows like a paper lantern. Old stories say the first Lamplighters learned their craft by watching it.', draw: ART.lampyra.draw },
-  craglet: { n: 'Craglet', t: 'dragon', b: [62, 80, 76, 48], cr: 20, xp: 84, evo: [50, 'basalisk'],
+  craglet: { n: 'Craglet', t: 'dragon', t2: 'ember', b: [62, 80, 76, 48], cr: 20, xp: 84, evo: [50, 'basalisk'],
     learn: L([1, 'scaleswipe'], [1, 'glare'], [6, 'cinder'], [12, 'rocktoss'], [18, 'drakefang'], [26, 'rockslam'], [34, 'drakedance'], [42, 'flamelash'], [48, 'wyrmflame']),
     d: 'It hatches from eggs left in cooling lava, deep under Mount Kindle. It is found nowhere else in the valley.', draw: ART.craglet.draw },
   basalisk: { n: 'Basalisk', t: 'dragon', t2: 'ember', b: [104, 126, 120, 74], cr: 8, xp: 280,

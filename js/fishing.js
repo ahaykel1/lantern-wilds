@@ -24,7 +24,7 @@ function drawHarbor(c, cx, cy) {
 /* ================= fishing-only wildlings ================= */
 const Isect = (a, b) => (x, y) => a(x, y) && b(x, y);
 Object.assign(SPECIES, {
-  glimfin: { n: 'Glimfin', t: 'tide', b: [42, 54, 40, 58], cr: 190, xp: 58, evo: [24, 'lumangler'],
+  glimfin: { n: 'Glimfin', t: 'tide', t2: 'spark', b: [42, 54, 40, 58], cr: 190, xp: 58, evo: [24, 'lumangler'],
     learn: [[1, 'bump'], [1, 'dazzle'], [5, 'bubble'], [9, 'static'], [13, 'clamp'], [18, 'ripple'], [23, 'zapbolt']],
     d: 'Its little lure glows to light the way home. Only ever seen by anglers - it never leaves the water.',
     draw(p) {

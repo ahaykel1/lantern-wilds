@@ -189,19 +189,27 @@ Object.assign(SPECIES, {
     } },
   armadune: { n: 'Armadune', t: 'ground', t2: 'iron', b: [80, 88, 118, 48], cr: 60, xp: 158,
     learn: [[1, 'bump'], [1, 'shellup'], [6, 'sandtoss'], [11, 'mudshot'], [17, 'rocktoss'], [23, 'tunnel'], [28, 'stoneskin'], [30, 'groundswell'], [32, 'ironbash'], [36, 'rockslam']],
-    d: 'Its shell is ridged like wind-blown dunes. When it curls up and rolls, it leaves canyons in its wake.',
+    d: 'It eats iron sand until its shell hardens into riveted plates. When it curls up and rolls, it leaves canyons in its wake.',
     draw(p) {
-      const Sh = '#c88a4a', Rd = '#f0c880', Sp = '#8a5a2a', Sk = '#e8c89a', Hn = '#f4ead8';
+      const Sh = '#c88a4a', Sp = '#66707e', Sk = '#e8c89a', St = '#c9d1da', Ir = '#8d97a4', Rv = '#f2f5f8';
       p.f(K(40, 34, 47, 42, 3, 1.4), Sh);
+      p.f(E(46.2, 41.6, 2.4, 2.2), Ir);                                   // an iron cap on the tail
       p.f(K(36, 38, 38, 46, 3, 2.6), Sk); p.f(K(26, 40, 26, 46, 3, 2.6), Sk);
-      p.f(Pg([[16, 20], [18, 10], [22, 17], [26, 7], [30, 15], [35, 8], [37, 17], [42, 13], [42, 24]]), Sp, { k: 2 });
+      p.f(Rc(34.6, 45, 5, 1.8), St, { k: 1 }); p.f(Rc(23.6, 45, 5, 1.8), St, { k: 1 }); // steel claws
+      p.f(Pg([[16, 20], [18, 10], [22, 17], [26, 7], [30, 15], [35, 8], [37, 17], [42, 13], [42, 24]]), Sp, { k: 2 }); // iron spikes
       p.f(Df(E(29, 29, 16, 13), Rc(0, 41, 48, 8)), Sh, { k: 3 });
-      p.f((x, y) => E(29, 29, 16, 13)(x, y) && y < 41 && y > 18 && [21, 28, 35].some(c => Math.abs(x - c - (y - 29) * 0.12) < 1), Rd, { flat: true, line: false });
+      // riveted steel bands over the dune ridges
+      const band = c => (x, y) => E(29, 29, 16, 13)(x, y) && y < 38 && y > 17.5 && Math.abs(x - c - (y - 29) * 0.12) < 1.25;
+      for (const c of [21, 28, 35]) p.f(band(c), St, { k: 1 });
+      // a steel rim along the bottom of the shell
+      p.f((x, y) => E(29, 29, 16, 13)(x, y) && y >= 37.6 && y < 41, Ir, { k: 1.2 });
+      for (const x of [16.5, 21.5, 26.5, 31.5, 36.5, 41.5]) p.dot(x, 39.2, Rv);
+      for (const c of [21, 28, 35]) for (const y of [23, 31]) p.dot(c + (y - 29) * 0.12, y, Rv);
       p.f(E(12, 33, 8, 6.5), Sk);
       p.f(E(5, 36, 5, 3.2, 0.2), Sk);
-      p.f(Pg([[2.5, 33.5], [5.5, 25], [8.5, 33.5]]), Hn);
+      p.f(Pg([[2.5, 33.5], [5.5, 25], [8.5, 33.5]]), '#d8e0e8');          // a polished steel horn
       p.f(E(15, 25.5, 2.4, 4.5, -0.4), Sh);
-      p.f(K(12, 39, 11, 46, 3, 2.6), Sk);
+      p.f(K(12, 39, 11, 46, 3, 2.6), Sk); p.f(Rc(8.6, 45, 5, 1.8), St, { k: 1 });
       p.eye(11, 31, { w: 3.6, h: 3.8, iris: '#5a3a24', look: 'angry' });
       p.dot(1.5, 36.5, '#5a3a24'); p.mouth(6.5, 40, 'flat');
     } },
@@ -244,9 +252,9 @@ Object.assign(SPECIES, {
       p.eye(11, 12, { w: 3.6, h: 4, iris: '#e8a020', look: 'angry' });
       p.dot(2.5, 15, '#1d1626'); p.mouth(6, 18.5, 'fang');
     } },
-  lumidrake: { n: 'Lumidrake', t: 'dragon', t2: 'astral', b: [100, 134, 100, 98], cr: 5, xp: 270,
+  lumidrake: { n: 'Lumidrake', t: 'dragon', t2: 'gust', b: [100, 134, 100, 98], cr: 5, xp: 270,
     learn: [[1, 'scaleswipe'], [1, 'drakefang'], [26, 'drakedance'], [32, 'wyrmflame'], [38, 'skydive'], [44, 'starbreath'], [48, 'nova']],
-    d: 'Ancient songs say the first lantern was lit from its breath. When it spreads its wings, the night sky shows through them.',
+    d: 'Ancient songs say the first lantern was lit from its breath. A single beat of its great wings raises a gale that roars across the mountains for days.',
     draw(p) {
       const B = '#3a46b8', Bd = '#262e86', Wm = '#6ad8d0', Bl = '#ffd27a', Hn = '#f4f0ff', Cr = '#fff4c0';
       p.f(Pg([[27, 22], [34, 3], [39, 8], [46, 1], [47, 15], [42, 22]]), Bd, { k: 2 });
