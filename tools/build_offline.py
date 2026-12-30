@@ -60,12 +60,24 @@ if a.pwa:
             '<meta name="apple-mobile-web-app-title" content="Lantern Wilds">\n'
             '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n')
     html = html.replace('<style>\n', head + '<style>\n', 1)
-    reg = "<script>if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>\n"
+    # register the offline helper; when a new version takes over while you are still on the title screen,
+    # reload straight into it (mid-game it waits for the next launch, so no unsaved progress is lost)
+    reg = ("<script>if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {"
+           " addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));"
+           " let had = !!navigator.serviceWorker.controller;"
+           " navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; }"
+           " try { if (G.scenes.length === 1 && G.scenes[0] instanceof Title) location.reload(); } catch (e) {} }); }</script>\n")
     html = html.replace('</body>', reg + '</body>', 1)
 else:
     html = html.replace('<title>Lantern Wilds</title>', '<title>Lantern Wilds (offline)</title>', 1)
 
 assert 'https://' not in html and 'http://' not in html, 'external link left in page'
+if a.pwa:
+    # the build's own stamp: the offline helper checks the page it downloads carries it, so a stale copy
+    # from a cache along the way can never be stored as the new version
+    ver = hashlib.sha256(html.encode()).hexdigest()[:12]
+    html = html.replace('<meta name="theme-color"', '<meta name="lw-build" content="%s">\n<meta name="theme-color"' % ver, 1)
+    assert ver in html
 out.write_text(html)
 
 if a.pwa:
@@ -77,12 +89,19 @@ if a.pwa:
         'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
                   {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}]}, indent=2) + '\n')
     files = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png']
-    ver = hashlib.sha256(html.encode()).hexdigest()[:12]
     (d / 'sw.js').write_text(f"""// Keeps Lantern Wilds on the device so it plays with no connection.
-// Cache first: the game opens instantly offline; a new version arrives the launch after it is published.
-const CACHE = 'lantern-wilds-{ver}';
+// Cache first: the game opens instantly offline; a new version is fetched in the background and
+// takes over from the next launch (or at once, if you are still on the title screen).
+const VER = '{ver}', CACHE = 'lantern-wilds-' + VER;
 const FILES = {json.dumps(files)};
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+// every file is fetched fresh, past the phone's own cache and the servers' (the ?v= makes it a new address
+// to them), and the page must carry this build's stamp, or the update is abandoned and tried again next launch
+const fresh = f => fetch(new Request(f + '?v=' + VER, {{ cache: 'reload' }})).then(async r => {{
+  if (!r.ok) throw new Error(f + ' ' + r.status);
+  if ((f === './' || f === './index.html') && !(await r.clone().text()).includes(VER)) throw new Error('stale ' + f);
+  return r;
+}});
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fresh(f).then(r => c.put(f, r))))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
