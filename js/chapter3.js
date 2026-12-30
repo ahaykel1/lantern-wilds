@@ -486,7 +486,7 @@ Object.assign(MAPS, {
       { id: 'sg1', look: 'guard', x: 11, y: 1, dir: 'down', cond: () => !fl('ocher'), talk: async () => say("GUARD: The road to Veilmere Shrine is closed. Keeper Ocher's orders.|There's been a strange light up there for two nights now.") },
       { id: 'sg2', look: 'guard', x: 12, y: 1, dir: 'down', cond: () => !fl('ocher'), talk: async () => say("GUARD: Only a tamer with the Dune Crest may pass. Sorry, kid.") },
       { id: 'well', look: 'ranger', x: 16, y: 15, dir: 'down', wander: true, talk: async () => say("This oasis never dries up, not even in the worst summer. Folks say a wildling sleeps under the sand and keeps it full.") },
-      { id: 'gran', look: 'elder', x: 8, y: 16, dir: 'right', talk: async () => say("Veilmere is a lake so still it mirrors the stars. My granny used to say: don't stare too long, or the reflection stares back.") },
+      { id: 'gran', look: 'elder', x: 8, y: 16, dir: 'right', talk: async () => say("The pool at Veilmere is so still it mirrors the stars. My granny used to say: don't stare too long, or the reflection stares back.") },
       { id: 'kid', look: 'kid', x: 19, y: 9, dir: 'left', wander: true, talk: async () => say(fl('ocher') ? "Did you see the pillar of purple light over the shrine? It's giving me goosebumps!" : "Keeper Ocher can lift a boulder with one hand! Well, her Armadune can.") }]
   },
   sand_inn: innOf('Sandmere', 'sandmere', 5, 14, [{ id: 'trav', look: 'hiker', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I hiked all the way through Dustway Canyon. I'm never taking off these boots again. My feet would escape.") }], 'Guest book: "Swam in the oasis at midnight. Swear the stars in the water were moving."'),
@@ -497,12 +497,30 @@ Object.assign(MAPS, {
     { id: 'mae', look: 'ranger', x: 8, y: 6, dir: 'left', tamer: { name: 'Ranger Mae', team: [['sandillo', 33], ['armadune', 34]], sight: 4, flag: 't_mae', intro: "MAE: Hold it! The Keeper's busy. Battle me first!", lose: "MAE: Tough as a sandstorm, you are.", after: "MAE: The Keeper's Armadune has the hardest shell in the desert." } },
     { id: 'ocher', look: 'ocher', x: 5, y: 2, dir: 'down', talk: () => talkOcher() }]),
   veilmere: {
-    name: 'Veilmere Shrine', music: 'gloam', border: '~', ground: ':', bg: 'shrine', dark: () => fl('dream_solved') ? 0.4 : 0.6, darkCol: '#0c0626', lightR: 52,
-    rows: paint(16, 18, '~', [
-      ['F', 2, 1, 12, 7], ['X', 2, 1], ['X', 13, 1], ['X', 2, 5], ['X', 13, 5], ['P', 7, 3, 2, 1],
-      ['+', 7, 8, 2, 4], [':', 0, 12, 16, 6], ['T', 0, 13, 3, 5], ['T', 13, 13, 3, 5], ['=', 7, 12, 2, 6], ['"', 3, 14, 3, 2], ['"', 10, 14, 3, 2], ['u', 4, 16], ['u', 11, 16], ['S', 9, 15], ['Y', 0, 17, 7, 1], ['Y', 9, 17, 7, 1]]),
+    name: 'Veilmere Shrine', music: 'gloam', border: 'd', ground: ':', bg: 'shrine', dark: () => fl('dream_solved') ? 0.4 : 0.6, darkCol: '#0c0626', lightR: 52,
+    // the Mirror Court: a walled temple around a still pool that mirrors the stars (art in mirrorcourt.js)
+    rows: [
+      'ΩΩΩΩΩΩΩΩΩΩΩΩΩΩΩΩ',
+      'ΩzXFFFFFFFFFFXzΩ',
+      'ΩzFFFFFFFFFFFFzΩ',
+      'ΩΞFFFFFPPFFFFFΞΩ',
+      'ΩzFFFFFFFFFFFFzΩ',
+      'ΩzXFFFFFFFFFFXzΩ',
+      'ΩzFFFFFFFFFFFFzΩ',
+      'ΩzΠΠΠΠΠΠΠΠΠΠΠΠzΩ',
+      'ΩΓΨΨΨΨΨzzΨΨΨΨΨΓΩ',
+      'ΩzΨΨΨΨΨzzΨΨΨΨΨzΩ',
+      'ΩΓΨΨΨΨΨzzΨΨΨΨΨΓΩ',
+      'ΩzΨΨΨΨΨzzΨΨΨΨΨzΩ',
+      'ΩJzzzzzzzzzzzzJΩ',
+      'ΩzΣzzzzzzzzzzΣzΩ',
+      'ΩΞzzzΩΩzzΩΩzzzΞΩ',
+      'ΩΩΩΩΩΩΩzzΩΩΩΩΩΩΩ',
+      'dd:Y::Θ==Θ::Y:dd',
+      'ddd:::d==:::dddd'],
+    paint: c => drawMirrorCourt(c),
     warps: [{ x: 7, y: 17, to: 'sandmere', tx: 11, ty: 1, dir: 'down' }, { x: 8, y: 17, to: 'sandmere', tx: 12, ty: 1, dir: 'down' }],
-    signs: { '9,15': 'VEILMERE SHRINE|"What you see may not be what is."' },
+    signs: Object.fromEntries(['6,15', '9,15', '6,16', '9,16'].map(k => [k, 'Carved beneath a great eye:|VEILMERE SHRINE|"What you see may not be what is."'])),
     use: { '7,3': () => lookAltar(), '8,3': () => lookAltar() },
     triggers: rowTriggers([7, 8], 7, () => shrineClimax()),
     enter: () => shrineEnter(),
@@ -836,7 +854,7 @@ async function shrineClimax() {
   await say("The streams of light snap like threads. Veilux's mirror-mask turns slowly toward you.|In it you see yourself... and behind you, the village of Hollowbrook.");
   await say("VESPER: Get back! It's waking up! Everyone, RUN!");
   World.wave = 3; await vanish('vesper', 'mott', 'vg1', 'vg2');
-  await say("Veilux lets out a soundless cry. The shrine, the lake, the stars... everything folds in on itself.");
+  await say("Veilux lets out a soundless cry. The shrine, the pool, the stars... everything folds in on itself.");
   await enterDream();
 }
 async function wakeScene() {
