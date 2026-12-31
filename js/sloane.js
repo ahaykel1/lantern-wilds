@@ -98,7 +98,7 @@ MAPS.skyreach.triggers = (MAPS.skyreach.triggers || []).concat([13, 14, 15, 16, 
 
 /* ---------- 3. Sandmere: a grunt in a corner ---------- */
 // right after the Dune Crest. The grunt she has cornered gives up where the jars are filled, and the password.
-const slThreeOn = () => fl('ocher') && !fl('sl3') && !fl('den') && !fl('sh_in');
+const slThreeOn = () => fl('ocher') && !fl('sl3') && !fl('den') && !fl('den_sl') && !fl('sh_in');
 async function slThree() {
   if (!slThreeOn()) return;
   const s = npc('sloane'), g = npc('slg'); if (!s) return;
@@ -126,7 +126,8 @@ async function slThree() {
     await walkTo(g, g.x, 8); await walkTo(g, 22, 8); hide('slg');
   }
   await say("SLOANE: You let him go. He'll just snuff out another town.|...Whatever. Maybe I wasn't actually going to throw it.");
-  await say("SLOANE: Coppervale. Right under the Spark Keeper's nose.|Go knock on their front door, errand kid. I've got my own way in.");
+  await say("SLOANE: Coppervale. Right under the Spark Keeper's nose.|...I've been watching that smelter for days. There are too many of them in there for one person.");
+  await say("SLOANE: So here's the deal, errand kid. I'll wait for you on Foundry Row, by the old smelter door.|We go in together. Don't keep me waiting.");
   await walkTo(s, s.x, 8); await walkTo(s, 3, 8); hide('sloane');
   Snd.play(World.map.music);
 }

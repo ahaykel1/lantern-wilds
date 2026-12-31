@@ -169,10 +169,188 @@ mirage = function (c, cx, cy, mx, my) {
       n.x = x; n.y = y; n.dir = 'left';
     }
   }
+  // and everywhere: wanderers keep off doorways, the step in front of a door, doormats and the step inside one,
+  // and the mouths of caves and stairs, so nobody strolls into a wall or parks in your way
+  function doorways(M) {
+    if (M.doorKeep) return M.doorKeep;
+    const K = new Set(M.keepClear || []);
+    for (const b of M.buildings || []) if (b.door) { const [x, y] = b.door; K.add(x + ',' + y); K.add(x + ',' + (y + 1)); }
+    for (const w of M.warps || []) if (!w.seam) K.add(w.x + ',' + w.y);
+    for (const k in M.doors || {}) K.add(k);
+    if (M.indoor && M.rows && typeof M.rows !== 'function') M.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'm') { K.add(x + ',' + y); K.add(x + ',' + (y - 1)); } });
+    return (M.doorKeep = K);
+  }
   const cw0 = canWalk;
   canWalk = function (x, y, e) {
     const M = World.map;
-    if (e && e.wander && M && M.keepClear && M.keepClear.has(x + ',' + y)) return false;
+    if (e && e.wander && M && doorways(M).has(x + ',' + y)) return false;
     return cw0(x, y, e);
   };
+}
+
+/* ---------- nobody in an area has a twin ---------- */
+// After the everyday looks are shared out, two people in one area can still end up looking the same. The second one
+// gets a free look of the same age and kind (one from their own line of work first), or else a recoloured copy of
+// their own look: new hair, new shirt. Uniforms stay uniforms (Gloam grunts, guards, the echoes in the ruins), and
+// one person written in twice for different points in the story keeps one look.
+{
+  const UNIFORM = new Set(['grunt', 'guard', 'echo', 'player']);
+  const FAMS = [
+    ['wmn1', 'wmn2', 'wmn3', 'wmn4', 'wmn5', 'wmn6', 'lass', 'mom', 'girl', 'girl3', 'clerkf', 'hikerf'],
+    ['man', 'man2', 'man3', 'man4', 'man5', 'hiker', 'worker', 'fisher', 'sailor', 'miner', 'nomad', 'clerk'],
+    ['gran', 'gran2'], ['elder', 'gramps', 'gramps2'], ['girl2', 'little'], ['kid', 'kid2', 'kid3', 'kid4']];
+  const ROLE = { hiker: ['man5', 'hikerf'], explorer: ['hikerf'], stargazer: ['wmn2'], nomad: ['wmn6'], miner: ['man2'], worker: ['man2', 'wmn5'],
+    fisher: ['man2'], sailor: ['wmn2'], clerk: ['clerkf'], lass: ['wmn1', 'wmn3', 'wmn6'], mom: ['wmn1', 'wmn3', 'wmn6'] };
+  const HAIR = [['#3a2a1a', '#24180e'], ['#e8cf7a', '#b89a4a'], ['#c8483a', '#8a2a22'], ['#2b2430', '#17121b'], ['#7a4a2c', '#52301c'], ['#9a9aa8', '#6a6a7a'], ['#5a3a7a', '#3a2454']];
+  const SHIRT = [['#4f9ae0', '#2f6aa8'], ['#5fae46', '#3a7a2a'], ['#e8693a', '#a8402a'], ['#9a6ac0', '#6a4890'], ['#f2c443', '#c0901f'], ['#3fa89a', '#2a7a70'], ['#d0506a', '#9a3048']];
+  const fem = l => !!(LOOKS[l] && LOOKS[l].fem);
+  const famOf = l => FAMS.find(f => f.includes(l));
+  const hashId = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const base = id => id.replace(/\d+$/, '');
+  // a recoloured copy of a look (each one made once and shared)
+  function variant(l, used) {
+    for (let k = 1; k < 12; k++) {
+      const id = l + '_v' + k; if (used.has(id)) continue;
+      if (!LOOKS[id]) {
+        const lum = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11; };
+        const L = LOOKS[l], h = HAIR.filter(c => Math.abs(lum(c[0]) - lum(L.h || '#000000')) > 40), s = SHIRT.filter(c => c[0] !== L.c);
+        const q = hashId(l), [hh, HH] = h[(q + k) % h.length], [cc, CC] = s[(Math.floor(q / 7) + k * 3) % s.length];
+        LOOKS[id] = Object.assign({}, L, { h: hh, H: HH, c: cc, C: CC, fit: L.fit ? Object.assign({}, L.fit) : L.fit });
+      }
+      return id;
+    }
+    return l;
+  }
+  let changed = 0; const TW = window.TWINS_LOG = [];
+  for (const mid in MAPS) {
+    const M = MAPS[mid], people = (M.npcs || []).filter(n => n.look && !n.spr && !n.paintE && LOOKS[n.look]);
+    const used = new Map(); // look -> the person wearing it
+    for (const n of people) {
+      if (UNIFORM.has(n.look)) continue;
+      const other = used.get(n.look);
+      // the same person at another point in the story (ned / ned2, juno / juno2): never on screen together
+      if (!other || (base(other.id) === base(n.id) && String(other.cond) !== String(n.cond))) { if (!other) used.set(n.look, n); continue; }
+      const taken = new Set(used.keys()), f = fem(n.look);
+      // a tamer keeps the outfit of their line of work: a colleague's look, or their own in new colours
+      const opts = [...(ROLE[n.look] || []), ...(n.tamer ? [] : famOf(n.look) || [])].filter(l => LOOKS[l] && l !== n.look && !taken.has(l) && fem(l) === f);
+      const pick = opts.length ? opts[hashId(mid + ':' + n.id) % Math.min(opts.length, (ROLE[n.look] || []).filter(l => opts.includes(l)).length || opts.length)] : variant(n.look, taken);
+      TW.push(mid + ':' + n.id + ' ' + n.look + '>' + pick); n.look = pick; used.set(pick, n); changed++;
+    }
+    // a pair of tamers shows both of them in battle: keep each one's picture of the other up to date
+    for (const n of people) if (n.tamer && n.tamer.look2) {
+      const mate = people.find(o => o !== n && o.tamer && o.tamer.flag && o.tamer.flag === n.tamer.flag);
+      if (mate) n.tamer.look2 = mate.look;
+    }
+  }
+  window.TWINS_FIXED = changed;
+}
+
+/* ---------- 'r' is coral only out at sea ---------- */
+// The islands made 'r' (their coral shoals) solid everywhere, which also walled off the rippled glass sand that
+// Glassdune Road is paved with. Now it's solid only on the Gale Sea, where it really is coral.
+SOLID_OUT.delete('r');
+{
+  const M = MAPS.galesea, b0 = M && M.blockAt;
+  if (M) M.blockAt = (x, y) => (M.rows[y] && M.rows[y][x] === 'r') || (b0 ? b0(x, y) : false);
+}
+
+/* ---------- Palmcrest: a mouse in the house ---------- */
+// The Water-Keeper stands on the table because an Excavole has dug up through the floorboards. It dives into the floor
+// and pops up elsewhere the first two times you go for it; the third time it's cornered and fights. Win or catch it,
+// and the Water-Keeper climbs down and gives you a reward.
+{
+  const M = MAPS.oasis_house, wk = M && M.npcs.find(n => n.id === 'wkeep');
+  if (wk) {
+    const HOLES = [[8, 5], [2, 6], [8, 2]], idle = wk.talk;
+    let dodges = 0;
+    async function keeperTalk() {
+      if (!npc('okmouse')) return idle();
+      if (!fl('ok_mouse')) {
+        setf('ok_mouse');
+        await say("WATER-KEEPER: Eek! Don't come any closer! Well, YOU can come closer. IT can't!|There's a mouse in the house! It popped right up through the floorboards!");
+        return say("WATER-KEEPER: I keep the whole oasis clean, you know. Forty-one Sunkoi in that pool, and not one of them has ever dug a hole in my floor.|Please, tamer, get it out of here! I'll make it worth your while, I promise!");
+      }
+      return say(dodges ? "WATER-KEEPER: Corner it! It can't dig forever!" : "WATER-KEEPER: It's still in here! I can hear it scratching! I am NOT coming down until it's gone!");
+    }
+    async function mouseTalk() {
+      const m = npc('okmouse'), p = World.p; if (!m) return;
+      p.moving = false; faceTo(m, p);
+      if (dodges < 2) {
+        dodges++; Snd.cry && Snd.cry('excavole'); await emote(m, '!');
+        await say(dodges === 1 ? "The Excavole squeaks and dives into a hole in the floorboards!|...It pops right back up on the other side of the room, sand all over its whiskers."
+          : "The Excavole squeaks and dives into the floor again!|...It pops up somewhere else. It seems to think this is a game.");
+        const d = ([x, y]) => Math.abs(x - p.x) + Math.abs(y - p.y);
+        const [x, y] = HOLES.filter(([x, y]) => !(x === m.x && y === m.y) && !World.npcs.some(n => n.x === x && n.y === y)).sort((a, b) => d(b) - d(a))[0] || [m.x, m.y];
+        Snd.sfx('crack'); Object.assign(m, { x, y, ox: x, oy: y, mv: null });
+        if (npc('wkeep')) await say(dodges === 1 ? 'WATER-KEEPER: THERE! It went THERE!' : "WATER-KEEPER: Oh, it's so FAST! Corner it, tamer!");
+        return;
+      }
+      await say('The Excavole has dug itself into a corner. It puffs up its cheeks and squares up to you!');
+      const r = await fight({ wild: mkMon('excavole', 36), bg: 'canyon', intro: 'The mouse in the house is a wild EXCAVOLE!' });
+      if (r === 'run') { dodges = 1; return say('The Excavole scurries back under the rug...'); }
+      if (r !== 'win' && r !== 'caught') return;
+      setf('ok_mouse_done'); hide('okmouse');
+      const w = npc('wkeep');
+      if (w) {
+        const spot = [[7, 3], [4, 3], [6, 2], [7, 4]].find(([x, y]) => !(World.p.x === x && World.p.y === y) && !World.npcs.some(n => n !== w && n.x === x && n.y === y)) || [7, 3];
+        Snd.sfx('bump'); Object.assign(w, { x: spot[0], y: spot[1], mv: null }); faceTo(w, World.p);
+      }
+      await say(r === 'caught' ? "WATER-KEEPER: You... caught it? So now it's YOUR mouse?|Well! As long as it lives in your house and not mine." : "WATER-KEEPER: Is it gone? Really, truly gone?|...Phew. Thank you, thank you!");
+      await say("WATER-KEEPER: Here, these are for you. A traveling candy-maker left them as thanks for a cold drink.|I was saving them for something special. This counts!");
+      await give('wickcandy', 2);
+      await say("WATER-KEEPER: Now if you'll excuse me, I have a floor to fix. And forty-one Sunkoi to count.");
+    }
+    Object.assign(wk, { cond: () => !fl('ok_mouse_done'), talk: () => keeperTalk() });
+    M.npcs.push(
+      { id: 'wkeep2', look: wk.look, x: 7, y: 3, dir: 'left', keepLook: 1, cond: () => fl('ok_mouse_done'), talk: () => idle() },
+      { id: 'okmouse', spr: 'excavole', big: 20, x: 8, y: 5, dir: 'left', wander: true, cond: () => !fl('ok_mouse_done'), talk: () => mouseTalk() });
+  }
+}
+
+/* ---------- Dustway Canyon: the jars, before anyone explains them ---------- */
+// A cart lost a crate on the canyon road. Its jars spilled across the sand, all dark except one, and you walk right
+// past it on the way to Sandmere. The grunt guarding the road now sees you whichever lane you take.
+{
+  const M = MAPS.dustway, X = 17 * 16, Y = 12 * 16, K = '#2a1f2a';
+  const jar = (c, x, y, side, lit) => {
+    if (side) { R(c, x, y + 1, 8, 5, K); R(c, x + 1, y + 2, 6, 3, lit ? '#ffe9a0' : '#8fb0c4'); R(c, x + 7, y + 2, 2, 3, '#8a5a3a'); R(c, x + 2, y + 2, 3, 1, '#e8f4ff'); return; }
+    R(c, x, y, 6, 8, K); R(c, x + 1, y + 2, 4, 5, lit ? '#ffe9a0' : '#8fb0c4'); R(c, x + 1, y, 4, 2, '#8a5a3a'); R(c, x + 1, y + 2, 1, 3, '#e8f4ff');
+  };
+  const p0 = M.paint;
+  M.paint = c => {
+    p0 && p0(c);
+    // the crate, split along one side, its lid flung off into the sand
+    R(c, X + 1, Y + 3, 14, 11, K); R(c, X + 2, Y + 4, 12, 9, '#b07a44');
+    for (const yy of [6, 9, 12]) R(c, X + 2, Y + yy, 12, 1, '#7a4e2a');
+    R(c, X + 10, Y + 3, 5, 11, '#d9b27a'); R(c, X + 10, Y + 3, 1, 11, K); R(c, X + 3, Y + 1, 1, 3, K);
+    R(c, X + 3, Y + 15, 12, 1, 'rgba(60,30,10,.25)');
+    R(c, X + 18, Y + 1, 12, 3, K); R(c, X + 19, Y + 1, 10, 2, '#c99660');
+    jar(c, X + 14, Y + 8, true); jar(c, X + 23, Y + 6, false); jar(c, X + 27, Y + 9, true);
+    R(c, X + 20, Y + 13, 2, 1, '#cfe6f2'); R(c, X + 24, Y + 14, 1, 1, '#cfe6f2'); R(c, X + 29, Y + 4, 1, 1, '#cfe6f2'); // shards of glass
+  };
+  const b0 = M.blockAt;
+  M.blockAt = (x, y) => (y === 12 && (x === 17 || x === 18)) || (b0 ? b0(x, y) : false);
+  // the last jar still glows, until you've watched its light slip away
+  const d0 = M.draw;
+  M.draw = (c, cx, cy) => {
+    d0 && d0(c, cx, cy);
+    if (fl('dw_jar')) return;
+    const x = X + 19 - cx, y = Y + 9 - cy, a = 0.55 + Math.sin(G.time * 3) * 0.2;
+    c.fillStyle = `rgba(255,214,110,${(a * 0.22).toFixed(2)})`; c.fillRect(x - 6, y - 6, 18, 16);
+    c.fillStyle = `rgba(255,224,130,${(a * 0.5).toFixed(2)})`; c.fillRect(x - 2, y - 3, 10, 11);
+    jar(c, x, y - 1, false, true);
+  };
+  M.use = Object.assign({}, M.use, { '17,12': () => say(fl('dw_jar') ? 'A split crate of glass jars, every one of them dark. The lids are stamped in purple ink: PROPERTY OF THE GLOAM.' : 'Glass jars spill out of a split crate. One of them still glows.'), '18,12': () => say('A split crate of glass jars. The lids are stamped in purple ink: PROPERTY OF THE GLOAM.') });
+  async function spilled() {
+    if (fl('dw_jar')) return; setf('dw_jar');
+    World.p.moving = false;
+    await say("A broken crate lies by the side of the road. Glass jars have spilled out of it across the sand.|They're all dark... except one. Inside it, a wisp of lantern light swirls around and around.");
+    Snd.sfx('crack');
+    await say("Its lid is cracked. The little light finds the crack, slips out, and drifts away on the wind...|...then fades. Who would bottle up lantern light?");
+  }
+  const dcg = M.npcs.find(n => n.id === 'dcg');
+  M.triggers = (M.triggers || []).concat(
+    [13, 14].flatMap(y => [17, 18, 19].map(x => ({ x, y, run: () => spilled() }))),
+    // the grunt watches both lanes of the road
+    [21, 22, 23, 24].map(x => ({ x, y: 14, run: () => { const n = World.npcs.find(e => e.id === 'dcg'); if (n && dcg && !fl(dcg.tamer.flag)) return tamerSpot(n); } })));
 }

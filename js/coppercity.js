@@ -95,22 +95,50 @@ async function clockTower() {
 async function smelterDoor() {
   if (fl('den_open') || fl('den')) { Snd.sfx('door'); return warp('den1', 7, 12, 'up'); }
   if (!fl('ocher')) return say("THE OLD SMELTER|It poured the copper for every lantern in the valley, once.|Its iron doors are chained shut. A sign: CLOSED.");
+  if (!fl('den_sl')) { await slDen(); if (!fl('den_sl')) return; }
   Snd.sfx('bump'); await say("{P} knocks on the iron door. Knock. Knock. Knock.|...A slot slides open. A pair of eyes glares out of the dark.");
   await say("VOICE: ...Password.");
   const pw = fl('den_pw'), r = await ask('What do you say?', pw ? ['"The dark remembers."', '"Please?"'] : ['"Please?"', '"I\'m new here!"']);
   if (pw && r === 0) {
-    await say("VOICE: ...Right. Get in, quick. And keep your hood up.|The bolts slide back with a heavy CLUNK.");
+    await say("VOICE: ...Right. Hey, who's that with you?|SLOANE: New hire. Open up, it's cold out here.");
+    await say("VOICE: ...Fine. Get in, quick. And keep your hoods up.|The bolts slide back with a heavy CLUNK.");
   } else {
-    await say("VOICE: Nice try. Hey... wait. You're that lantern kid!");
-    const g = spawn({ id: 'doorg', look: 'grunt', x: World.p.x, y: 19, dir: 'down' });
-    Snd.sfx('door'); await emote(g, '!');
-    const res = await fight({ trainer: { name: 'Gloam Doorman', look: 'grunt', team: [['stormoth', 34], ['kilnhorn', 34]], lose: "GRUNT: Okay, okay! You can come in! Just stop!" }, music: 'gloam', bg: 'works', reward: 1400 });
-    if (res !== 'win') { hide('doorg'); return; }
-    await say("GRUNT: The Foreman's gonna have my hood for this...|I'm out! Good luck with the belts, kid!");
-    await vanish('doorg');
+    await say("VOICE: Nice try. Hey... wait. You're that lantern kid! HOBB! Get out here!");
+    const g = spawn({ id: 'doorg', look: 'grunt', x: 3, y: 19, dir: 'down' }), g2 = spawn({ id: 'doorg2', look: 'grunt', x: 4, y: 19, dir: 'down' });
+    Snd.sfx('door'); await emote(g, '!'); await emote(g2, '!');
+    await say("SLOANE: Two of them. Good. One each.");
+    const res = await fight({ trainer: { name: 'Doormen Hobb & Tull', look: 'grunt', look2: 'grunt', team: [['stormoth', 34], ['kilnhorn', 34], ['shadewick', 33], ['excavole', 33]], lose: "HOBB: Okay, okay! You can come in! Just stop!|TULL: Stop hitting us with your wildlings!" }, double: true, ally: slAlly(), music: 'gloam', bg: 'works', reward: 1400 });
+    if (res !== 'win') { hide('doorg'); hide('doorg2'); return; }
+    await say("HOBB: The Foreman's gonna have our hoods for this...|TULL: We're out! Good luck with the belts!");
+    await vanish('doorg', 'doorg2');
   }
   setf('den_open'); Snd.sfx('door'); await warp('den1', 7, 12, 'up');
 }
+
+/* ---------- Sloane, waiting at the smelter ---------- */
+// She's been waiting for you on Foundry Row. From here to the vault she walks with you, and every fight inside is a
+// tag battle: you and Sloane against two of the Gloam.
+const slAlly = () => ({ name: 'Sloane', look: 'sloane', team: [[slLine()[2], 36], ['skyray', 35], ['shadewick', 35]],
+  win: pick(["SLOANE: Not bad, errand kid. Keep up.", "SLOANE: That's two less. Come on.", "SLOANE: ...Okay. We make a decent team. Don't tell anyone.", "SLOANE: You saw that, right? That was mostly me."]) });
+async function slDen() {
+  const s = npc('sloane'); if (!s) return;
+  World.p.moving = false;
+  if (fl('den_sl')) { faceTo(s, World.p); return say(pick(["SLOANE: Back already? Come on. The jars aren't going to open themselves.", "SLOANE: Rest up if you need to. Then we go back in. Together."])); }
+  Snd.play('sloane'); await emote(s, '!'); await approach(s);
+  await slMeet();
+  await say(fl('sl3') ? "SLOANE: There you are. I've been waiting for you, errand kid.|What took you so long? Did you stop for cocoa?" : "SLOANE: Finally. I've been waiting for you, errand kid.|Yeah, I know what's under this smelter. Jars. Full of stolen light.");
+  await say("SLOANE: I checked the back hatch already. There's more Gloam down there than I can take on my own.|...So we go in together. Through the front door. Two of us, against two of them, every single fight.");
+  await say("SLOANE: Don't make it weird. You knock. I've got your back.");
+  setf('den_sl'); saveGame();
+  Snd.play(World.map.music);
+}
+MAPS.cvwest.npcs.push({ id: 'sloane', look: 'sloane', x: 2, y: 20, dir: 'right', cond: () => fl('ocher') && !fl('den'), talk: () => slDen() });
+MAPS.cvwest.triggers = (MAPS.cvwest.triggers || []).concat([[3, 20], [4, 20], [5, 20], [6, 20], [1, 21], [3, 21], [4, 21], [5, 21]].map(([x, y]) => ({ x, y, run: () => fl('ocher') && !fl('den_sl') && !fl('den') ? slDen() : null })));
+PARTNERS.push({
+  id: 'sloane', look: 'sloane', ally: slAlly,
+  where: id => (id === 'den1' || id === 'den2') && fl('den_sl') && !fl('den'),
+  talk: () => say(pick(["SLOANE: What? Keep moving. I'm right behind you.", "SLOANE: These belts give me a headache. Let's find the jars and get out.", "SLOANE: If you need a rest, the café on Foundry Row does cocoa. I'll wait. Grumpily."]))
+});
 
 /* ---------- the den, floor one: the belt hall ----------
    Three conveyor lines run across the hall. Line 2 runs east until the red lever turns it west, and its middle
@@ -157,14 +185,19 @@ MAPS.den1 = {
   enter: () => denEnter(),
   signs: { '2,1': "A shift log: 'Line 2 reversed AGAIN. Whoever keeps playing with the red lever, I WILL find you.'", '12,1': "A notice: 'Diverter jammed? Blue lever. Maintenance pit, under Line 2. Do NOT ride the belts for fun.'" },
   items: [{ x: 8, y: 8, item: 'dusklantern', n: 2, flag: 'i_den1' }],
-  npcs: [{ id: 'dg3', look: 'grunt', x: 8, y: 2, dir: 'left', cond: () => !fl('den'), tamer: { name: 'Gloam Snuffer', team: [['anvilord', 35], ['shadewick', 35]], sight: 1, flag: 't_dg3', music: 'gloam', reward: 1500, intro: "GRUNT: How'd you get past the belts?! NOBODY gets past the belts!", lose: "GRUNT: Snuffed out...", after: "GRUNT: The Foreman's through that door. He's gonna flatten you." } }]
+  npcs: []
 };
+tamerPair('den1', { id: 'dg3', look: 'grunt', x: 8, y: 2, dir: 'left' }, { id: 'dg4', look: 'grunt', x: 6, y: 2, dir: 'right' }, {
+  name: 'Snuffers Pell & Brack', team: [['anvilord', 35], ['shadewick', 35], ['kilnhorn', 34], ['stormoth', 34]], sight: 1, flag: 't_dg3', music: 'gloam', reward: 1500,
+  intro: "PELL: How'd you get past the belts?! NOBODY gets past the belts!|BRACK: There's TWO of them, Pell!", intro2: "BRACK: Hey! Sloane?! You're supposed to be banned from this whole city!|SLOANE: Funny. I banned YOU from my town.",
+  lose: "PELL: Snuffed out...|BRACK: ...Both of us.", after: "PELL: The Foreman's through that door. He's gonna flatten you.", after2: "BRACK: Grist hates surprises. You two are a really big surprise."
+});
 tamerPair('den1', { id: 'dg1', look: 'grunt', x: 14, y: 11, dir: 'left' }, { id: 'dg2', look: 'grunt', x: 14, y: 12, dir: 'left' }, {
   name: 'Snuffers Dax & Rook', team: [['colonarch', 34], ['wraithound', 34], ['anvilord', 34], ['excavole', 34]], sight: 4, flag: 't_dg12', music: 'gloam', reward: 1500,
-  intro: "DAX: Intruder on the floor!|ROOK: Two of us, kid. Let's see you juggle!", intro2: "ROOK: Hey! You're not on the shift list!|DAX: Get 'em, Rook!",
+  intro: "DAX: Intruders on the floor!|ROOK: Two of them, two of us. Fair's fair!", intro2: "ROOK: Hey! You're not on the shift list! Neither of you!|DAX: Get 'em, Rook!",
   lose: "DAX: We got juggled.|ROOK: ...Badly.", after: "DAX: The belts only go one way. Unless somebody pulls a lever. Which you won't.", after2: "ROOK: Don't ride the belts for fun. It's in the rules. We ride them for fun."
 });
-MAPS.den1.npcs.forEach(n => { if (n.id === 'dg1' || n.id === 'dg2') n.cond = () => !fl('den'); });
+MAPS.den1.npcs.forEach(n => { if (/^dg\d$/.test(n.id)) n.cond = () => !fl('den'); });
 
 /* ---------- the den, floor two: the jar vault ---------- */
 const DEN2 = ['WWWWWWWWWWWWWW', 'VVkVVVVVVVVkVV', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxmmxx'];
@@ -188,9 +221,12 @@ async function gristScene() {
   const g = npc('grist'); if (!g) return;
   World.p.moving = false; Snd.stop();
   await emote(g, '!'); await approach(g);
+  const s = npc('sloane');
   await say("FOREMAN GRIST: Well, well. The lantern kid.|The one who wrecked the Works, and Beacon Peak. You're a long way from home.");
-  await say(fl('den_pw') ? "GRUNT: Boss! They knew the password!|FOREMAN GRIST: Then somebody's been talking. I'll deal with them later." : "GRUNT: Boss! They flattened the doorman!|FOREMAN GRIST: Then I'll flatten them myself.");
+  if (s) { faceTo(g, s); await say("FOREMAN GRIST: And the Cinderwick girl. You've been sniffing round my back hatch for a week.|SLOANE: Ten days. You keep the key under a brick."); faceTo(g, World.p); }
+  await say(fl('den_pw') ? "GRUNT: Boss! They knew the password!|FOREMAN GRIST: Then somebody's been talking. I'll deal with them later." : "GRUNT: Boss! They flattened the doormen!|FOREMAN GRIST: Then I'll flatten them myself.");
   await say("FOREMAN GRIST: Every jar on these racks holds a whole town's worth of lantern light.|And every one of them goes up the road to Veilmere. You want them? Come and take them!");
+  if (s) await say("SLOANE: Gladly.");
   const r = await fight({ trainer: { name: 'Foreman Grist', look: 'grist', look2: 'grunt', team: [['anvilord', 37], ['shadewick', 36], ['kilnhorn', 37], ['stormoth', 36]], lose: 'FOREMAN GRIST: Bah! Clumsy, CLUMSY!' }, double: true, music: 'boss', bg: 'works', reward: 3600 });
   if (r !== 'win') return;
   await say("FOREMAN GRIST: Hah... hah... Fine. Keep the vault.|It's too late anyway. Two hundred jars are already up at the shrine. The Veil drinks, and it's nearly awake.");
@@ -198,25 +234,23 @@ async function gristScene() {
   await vanish('grist', 'gru');
   Snd.sfx('pop'); await say("Something flutters to the floor where the Foreman stood.|{P} picked up the FOREMAN'S LEDGER.");
   await say("LEDGER: 'VEILMERE. 212 jars delivered. Feed the Veil until the sleeper wakes. Once it is bound, it will fold the whole valley into one long night.'|'Keep the jars coming. -V.'");
-  // Sloane comes up through the back hatch
-  Snd.sfx('door'); await wait(300);
-  const s = spawn({ id: 'sloane', look: 'sloane', x: 10, y: 11, dir: 'up' });
-  Snd.play('sloane');
-  await walkTo(s, 10, 7); await approach(s);
-  await slMeet();
-  await say(fl('sl3') ? "SLOANE: Told you I had my own way in. The guards on the back door are taking a nap.|...You got the Foreman? Huh. Not bad, errand kid." : "SLOANE: Oh. It's you. I came in the back. The guards back there are taking a nap.|...You got the Foreman? Huh. Not bad, errand kid.");
+  // Sloane reads it over your shoulder
+  const sl = s || spawn({ id: 'sloane', look: 'sloane', x: World.p.x + 1, y: World.p.y, dir: 'left' });
+  Snd.play('sloane'); faceTo(sl, World.p); faceTo(World.p, sl);
+  await say("SLOANE: We got the Foreman. Huh.|...We actually make a pretty good team, errand kid.");
   await say("SLOANE: 'V.' That's Vesper.|...These jars aren't just light, are they. They're towns. Every one of them is somebody's town.");
-  await walkTo(s, 4, s.y); await walkTo(s, 4, 6); s.dir = 'left'; await wait(600);
+  await walkTo(sl, 4, sl.y); await walkTo(sl, 4, 6); sl.dir = 'left'; await wait(600);
   await say("SLOANE: ...'CINDERWICK. LOT ONE.'|They labeled it. Like a souvenir.");
-  await wait(400); faceTo(s, World.p);
+  await wait(400); faceTo(sl, World.p);
   await say('SLOANE: Help me open them, {P}. Light knows its way home.');
   await releaseJars();
   await say("One by one, the jars crack open. Ribbons of light spill out and swirl around the vault...|...then stream up through the cracks in the ceiling, scattering out over Coppervale and far beyond.");
-  faceTo(s, World.p);
+  faceTo(sl, World.p);
   await say("SLOANE: ...Not this one, though. I'm carrying Cinderwick's home myself.");
-  await say("SLOANE: Go tell your sand Keeper what they're doing at Veilmere.|And... thanks, errand kid. I mean it. Don't make it weird.");
+  await say("SLOANE: Go tell your sand Keeper what they're doing at Veilmere.|I'm going out the back. Somebody has to make sure these lights get home.");
+  await say("SLOANE: ...And thanks, errand kid. For having my back in there. I mean it.|Don't make it weird.");
   setf('den');
-  await walkTo(s, 10, s.y); await walkTo(s, 10, 11); Snd.sfx('door'); hide('sloane');
+  await walkTo(sl, 10, sl.y); await walkTo(sl, 10, 11); Snd.sfx('door'); hide('sloane');
   Snd.play(World.map.music);
   await say("The back hatch is open now. It leads up to the canal docks.|Keeper Ocher will want to hear about this. Back to Sandmere!");
   saveGame();
@@ -318,7 +352,7 @@ function drawDen1(c, cx, cy) {
     const d = beltAt(x, y), X = x * 16 - cx, Y = y * 16 - cy; if (X < -16 || Y < -16 || X > W || Y > H) continue;
     const div = y === 6 && x === 8;
     R(c, X, Y + 1, 16, 14, k); R(c, X, Y + 2, 16, 12, div ? '#6a4a2a' : '#3a3448');
-    const horiz = d === 'left' || d === 'right', s = d === 'right' || d === 'down' ? 1 : -1, off = ((t * 28 * s) % 8 + 8) % 8;
+    const horiz = d === 'left' || d === 'right', off = (t * 28) % 8; // left and up belts draw their chevrons mirrored, so one offset moves every belt its own way
     if (horiz) { R(c, X, Y + 2, 16, 1, '#8a8296'); R(c, X, Y + 13, 16, 1, '#8a8296'); } else { R(c, X + 1, Y, 1, 16, '#8a8296'); R(c, X + 14, Y, 1, 16, '#8a8296'); }
     // moving chevrons point the way the belt runs
     const col = div ? '#ffc24a' : '#c8783a';

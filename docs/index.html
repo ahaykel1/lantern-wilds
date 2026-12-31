@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="lw-build" content="9f89c1d8388a">
+<meta name="lw-build" content="385eadf96bf4">
 <meta name="theme-color" content="#14302b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3514,7 +3514,7 @@ async function fight(o) {
   try {
     Snd.play(o.music || 'battle');
     await battleIntroFx();
-    const b = push(o.double && o.trainer && o.trainer.team.length > 1 && S.party.filter(m => m.hp > 0).length > 1 && typeof Duo !== 'undefined' ? new Duo(o) : new Battle(o));
+    const b = push(o.double && o.trainer && (o.ally || o.trainer.team.length > 1 && S.party.filter(m => m.hp > 0).length > 1) && typeof Duo !== 'undefined' ? new Duo(o) : new Battle(o));
     await fade(0, 220);
     let r = 'lose';
     try { r = await b.run(); } catch (e) { console.error(e); r = 'run'; }
@@ -4438,7 +4438,7 @@ Object.assign(MAPS, {
       { id: 'w2', look: 'miner', x: 12, y: 1, dir: 'down', cond: () => !fl('tessa'), talk: async () => say("WORKER: Keeper Tessa's orders. Earn her crest and we'll let you through.") },
       { id: 'smith', look: 'worker', x: 18, y: 8, dir: 'left', wander: true, talk: async () => say(fl('works') ? "Look at those lamps shine! Coppervale feels like home again." : "The Gloam marched into the Works and switched off every lantern core. Without the Works, no new lanterns!") },
       { id: 'fan', look: 'shop2', x: 25, y: 9, dir: 'down', wander: true, talk: async () => say("The Outfitters sells every color you can think of. But the little boutiques in other towns have clothes you can't get here!") },
-      { id: 'kidc', look: 'kid', x: 31, y: 13, dir: 'left', talk: async () => say("I made a wish at the fountain. I wished for Works Goggles!") },
+      { id: 'kidc', look: 'kid', x: 33, y: 13, dir: 'left', talk: async () => say("I made a wish at the fountain. I wished for Works Goggles!") },
       { id: 'girl', look: 'girl', x: 7, y: 15, dir: 'down', talk: async () => say(fl('works') ? "Keeper Tessa's back at her hall! Her SPARK wildlings are faster than lightning." : "It's so dark... My Fizzlet's static is the only light we have left.") }]
   },
   works: {
@@ -4644,6 +4644,7 @@ async function worksMott() {
     await emote(t, '!'); Snd.sfx('pop'); await say('With the siphon dead, Tessa wriggled out of her ropes!');
     await walkUpTo(t);
     await say("TESSA: Phew! Thanks, kid. Those creeps tied me up when I tried to pull the plug on their siphon.|I'm Tessa, the Keeper of the Coppervale Trial Hall.");
+    await say("TESSA: They were bottling the light from my cores. Glass jars, crate after crate of them, all glowing like little lanterns.|They wheeled a cartload out the back right before you showed up. Who steals a jar of light?");
     await say("TESSA: Let me reset these cores. Come see me at the hall afterward. I owe you a proper battle!");
   }
   const j = npc('juno');
@@ -4652,7 +4653,7 @@ async function worksMott() {
   saveGame();
 }
 async function talkTessa() {
-  if (fl('tessa')) return say("TESSA: Skyreach Trail is open to you now. Galeholm sits at the top, and Keeper Soren with it.|Hey... the Gloam took a lot of light from my Works. Wherever they're carrying it, it can't be for anything good.");
+  if (fl('tessa')) return say("TESSA: Skyreach Trail is open to you now. Galeholm sits at the top, and Keeper Soren with it.|Hey... the Gloam carted a lot of light out of my Works, jar after jar of it. Wherever they're taking it, it can't be for anything good.");
   await say("TESSA: There's my hero! The cores are humming again, and the whole town's lit up.|Now, as promised, a proper trial. My SPARK wildlings are faster than lightning. Keep up!");
   const r = await fight({ trainer: { name: 'Keeper Tessa', look: 'tessa', team: [['fizzlet', 20], ['stormoth', 21], ['stormstoat', 23]], lose: 'TESSA: Ha! You totally out-sparked me!' }, bg: 'works', music: 'boss', reward: 1800 });
   if (r !== 'win') return;
@@ -4705,7 +4706,7 @@ async function beaconEvent() {
   const r = await fight({ trainer: { name: 'Vesper', look: 'vesper', team: [['granitusk', 27], ['stormoth', 27], ['kilnhorn', 29]], lose: 'VESPER: ...Interesting. Your light does not flicker.' }, bg: 'peak', music: 'boss', reward: 3000 });
   if (r !== 'win') return;
   Snd.play('peak');
-  await say("VESPER: Your light burns brighter than I expected.|No matter. We have gathered enough.");
+  await say("VESPER: Your light burns brighter than I expected.|No matter. Those tanks will fill a great many jars. We have gathered enough.");
   const jx = p.x === 6 ? 7 : 6, j = spawn({ id: 'juno', look: 'juno', x: jx, y: 11, dir: 'up' });
   await walk(j, 'up', 1, 0.14);
   await say("JUNO: {P}! I came as fast as I could!");
@@ -4718,7 +4719,8 @@ async function beaconEvent() {
   await fade(1, 160, '#fff8e0'); await wait(150); await fade(0, 700); G.fade.c = '#000';
   Snd.jingle('crest'); await say('With the siphons gone, the Great Lantern roars back to life!');
   await pan(); faceTo(j, p);
-  await say("JUNO: Whoa... it's so bright! You can probably see it from Hollowbrook!|Whatever the Gloam is planning with all that stolen light, we'll stop them. Together, okay?");
+  await say("JUNO: Whoa... it's so bright! You can probably see it from Hollowbrook!|...Did you see what was stacked behind those tanks? Crates of glass jars. They're bottling up the light!");
+  await say("JUNO: Whatever the Gloam is planning with all those jars, we'll stop them. Together, okay?");
   await say("JUNO: I'm going to tell Warden Ivy everything. Keep training, {P}. Something tells me this is just the beginning.");
   await walk(j, 'down', 2, 0.16); hide('juno');
   setf('ch2'); saveGame();
@@ -5213,7 +5215,7 @@ Object.assign(MAPS, {
     npcs: [
       { id: 'sg1', look: 'guard', x: 11, y: 1, dir: 'down', cond: () => !fl('ocher'), talk: async () => say("GUARD: The road to Veilmere Shrine is closed. Keeper Ocher's orders.|There's been a strange light up there for two nights now.") },
       { id: 'sg2', look: 'guard', x: 12, y: 1, dir: 'down', cond: () => !fl('ocher'), talk: async () => say("GUARD: Only a tamer with the Dune Crest may pass. Sorry, kid.") },
-      { id: 'well', look: 'ranger', x: 16, y: 15, dir: 'down', wander: true, talk: async () => say("This oasis never dries up, not even in the worst summer. Folks say a wildling sleeps under the sand and keeps it full.") },
+      { id: 'well', look: 'ranger', x: 19, y: 15, dir: 'down', wander: true, talk: async () => say("This oasis never dries up, not even in the worst summer. Folks say a wildling sleeps under the sand and keeps it full.") },
       { id: 'gran', look: 'elder', x: 8, y: 16, dir: 'right', talk: async () => say("The pool at Veilmere is so still it mirrors the stars. My granny used to say: don't stare too long, or the reflection stares back.") },
       { id: 'kid', look: 'kid', x: 19, y: 9, dir: 'left', wander: true, talk: async () => say(fl('ocher') ? "Did you see the pillar of purple light over the shrine? It's giving me goosebumps!" : "Keeper Ocher can lift a boulder with one hand! Well, her Armadune can.") }]
   },
@@ -5653,7 +5655,7 @@ async function talkMorrow() {
   if (r !== 'win') return;
   setf('morrow'); Snd.jingle('crest'); await say('{P} received the SHADE CREST!');
   await give('dusklantern', 5);
-  await say("MORROW: Dusk Lanterns burn with a violet flame that GHOST wildlings can't resist. The shop will sell them to you now.|The watchman will let you onto the canyon road. The Gloam went that way, carrying their stolen light.|Beyond Sandmere lies Veilmere Shrine. Legend says a wildling there can fold the world itself... Be careful, {P}.");
+  await say("MORROW: Dusk Lanterns burn with a violet flame that GHOST wildlings can't resist. The shop will sell them to you now.|The watchman will let you onto the canyon road. The Gloam went that way, carrying their stolen light sealed up in glass jars.|Beyond Sandmere lies Veilmere Shrine. Legend says a wildling there can fold the world itself... Be careful, {P}.");
   saveGame();
 }
 async function rivalFive(talked) {
@@ -5666,7 +5668,8 @@ async function rivalFive(talked) {
   const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 32], ['skyray', 33], ['wraithound', 33], [fin, 35]], lose: "JUNO: Nooo! My partner evolved and everything!" }, bg: 'dusk', reward: 1800 });
   if (r !== 'win') return;
   setf('rival5');
-  await say("JUNO: You're amazing, you know that? Okay, I'm heading east. The Gloam came this way, I'm sure of it.|See you on the other side of the canyon!");
+  await say("JUNO: You're amazing, you know that?|Wick the candle-maker saw hooded people wheel a cart of glowing jars out of town last night. Heading east.");
+  await say("JUNO: That's the Gloam, I'm sure of it. I'm going after them!|See you on the other side of the canyon!");
   await walkTo(j, 22, 15); hide('juno'); saveGame();
 }
 async function talkOcher() {
@@ -5675,7 +5678,8 @@ async function talkOcher() {
     if (!fl('den') && !fl('sh_in')) return say("OCHER: Coppervale, kid! The old smelter on Foundry Row, on the west side of the city.|Find out what the Gloam are filling those jars with. Fly there from any inn!");
     return say("OCHER: Go on, kid! Veilmere Shrine is straight north. Whatever the Gloam is doing up there, put a stop to it!");
   }
-  await say("OCHER: Ha! A challenger! I'm Ocher, Keeper of Sandmere. Solid ground, solid team, solid heart!|My GROUND wildlings have weathered a hundred sandstorms. Let's see if you can shake 'em!");
+  await say("OCHER: Ha! A challenger! I'm Ocher, Keeper of Sandmere. Solid ground, solid team, solid heart!|Good timing, too. Hooded folks keep rolling carts of glowing jars past my town at night. I could use a fight to clear my head.");
+  await say("OCHER: My GROUND wildlings have weathered a hundred sandstorms. Let's see if you can shake 'em!");
   const r = await fight({ trainer: { name: 'Keeper Ocher', look: 'ocher', team: [['sandillo', 34], ['excavole', 35], ['armadune', 37]], lose: 'OCHER: Ha ha! You knocked the sand right out of my boots!' }, bg: 'canyon', music: 'boss', reward: 2900 });
   if (r !== 'win') return;
   setf('ocher'); Snd.jingle('crest'); await say('{P} received the DUNE CREST!');
@@ -6389,7 +6393,7 @@ Object.assign(MAPS, {
       { id: 'gdg', look: 'grunt', x: 21, y: 10, dir: 'up', cond: () => !fl('t_gdg'), tamer: { name: ch4g, team: [['shadewick', 39], ['excavole', 39], ['kilnhorn', 40]], sight: 3, flag: 't_gdg', music: 'gloam', reward: 1300, intro: "GRUNT: Hey! Admin Quill said no tourists on the road to Hourwell!", lose: "GRUNT: Quill's gonna lecture me for an HOUR...", then: async () => { await say("GRUNT: You'll never stop him anyway. He's going to read the dials in the old ruins and wake the Keeper of Time!"); hide('gdg'); } } },
       { id: 'tove', look: 'ranger', x: 34, y: 13, dir: 'left', tamer: { name: 'Ranger Tove', team: [['armadune', 39], ['solarisk', 40]], sight: 3, flag: 't_tove', intro: "TOVE: The sun's high and so is my spirit. Let's go!", lose: "TOVE: Sunstroke. Had to be.", after: "TOVE: Hourwell's Keeper Sunniva battles with the heat of high noon. Bring TIDE or GROUND." } },
       { id: 'ossian', look: 'nomad', x: 25, y: 11, dir: 'down', tamer: { name: 'Wanderer Ossian', team: [['sandillo', 39], ['basklet', 39], ['armadune', 40]], sight: 1, flag: 't_ossian', intro: "OSSIAN: Rest by the water if you like. But first, a battle! The desert taught me to never waste a chance.", lose: "OSSIAN: Hah! Like a sandstorm, you are.", after: "OSSIAN: Out here, a waterhole is worth more than gold. Drink up before the storm stretch to the east." } },
-      { id: 'parch', look: 'hiker', x: 33, y: 11, dir: 'right', talk: async () => say(fl('gd_mirage') ? "TRAVELER: The water's gone again... It keeps moving away from me.|The waterhole by the two palms is real, you say? Then that's where I'm going!" : "TRAVELER: Water! Look, a lake with palm trees, just over there!|...Every time I walk toward it, it slides further away. Is the desert playing tricks on me?").then(() => setf('gd_mirage')) },
+      { id: 'parch', look: 'hiker', x: 34, y: 11, dir: 'right', talk: async () => say(fl('gd_mirage') ? "TRAVELER: The water's gone again... It keeps moving away from me.|The waterhole by the two palms is real, you say? Then that's where I'm going!" : "TRAVELER: Water! Look, a lake with palm trees, just over there!|...Every time I walk toward it, it slides further away. Is the desert playing tricks on me?").then(() => setf('gd_mirage')) },
       { id: 'juno', look: 'juno', x: 40, y: 6, dir: 'left', cond: () => fl('ch3') && !fl('rival6'), talk: () => rivalSix(true) }],
     triggers: range(1, 18).map(y => ({ x: 37, y, run: () => rivalSix() }))
   },
@@ -6794,7 +6798,7 @@ async function rivalSix(talked) {
   if (r !== 'win') return;
   setf('rival6');
   await say("JUNO: I caught a Dialtle on the way here. It has a little sundial on its shell. Isn't that the cutest thing?|I'm heading up to Starwatch. The astronomers there know every old legend about the sky. See you there!");
-  await walkTo(j, j.x + 4, j.y); hide('juno'); saveGame();
+  j.exitDir = 'left'; j.dir = 'left'; hide('juno'); saveGame(); // back west toward Sandmere and the road north to Starwatch
 }
 async function hourIntro() {
   if (fl('hw_in')) return; setf('hw_in');
@@ -9691,7 +9695,7 @@ MAPS.hour_then = {
     { id: 'ttrade', look: 'nomad', x: 18, y: 8, dir: 'down', talk: async () => say("TRADER: Fresh dates! Spun glass! Lantern oil! Today's the market, so everything's half the price it'll be tomorrow.|What's that? Your coins look funny. Where did you say you were from?") },
     { id: 'tcarav', look: 'elder', x: 5, y: 15, dir: 'right', talk: async () => say("CARAVAN ELDER: We crossed three deserts to reach this oasis. Grass, water, shade... and the strange, kind wildling in the temple.|My grandchildren will grow up here. And theirs, and theirs.") },
     { id: 'ttamsin', look: 'girl', x: 19, y: 11, dir: 'left', talk: () => talkTamsin() },
-    { id: 'tdial', spr: 'dialtle', x: 17, y: 17, dir: 'left', talk: async () => { Snd.sfx('tick'); await say('A Dialtle is dozing in the reeds by the water. Its shell ticks softly, like a little clock.|It peeks at you, yawns, and goes back to sleep.'); } }]
+    { id: 'tdial', spr: 'dialtle', x: 2, y: 17, dir: 'right', talk: async () => { Snd.sfx('tick'); await say('A Dialtle is dozing in the reeds by the water. Its shell ticks softly, like a little clock.|It peeks at you, yawns, and goes back to sleep.'); } }]
 };
 MAPS.hour_then_shop = houseOf("Oren's Workshop", 'hour_then', 18, 16, [{ id: 'oren', look: 'man', x: 7, y: 3, dir: 'left', talk: () => talkOren() }], { '1,1': 'Shelves of chisels, plumb lines and half-carved dial faces.', '2,1': 'Shelves of chisels, plumb lines and half-carved dial faces.' });
 // walking out of the ruins in the past leads here
@@ -10589,6 +10593,8 @@ for (const [id, fade] of [['dustway', p => clamp01(p.x / 6)], ['sandmere', p => 
 // Two of yours against two of theirs. A Duo reuses everything a normal battle does: before each action it points
 // `me`, `foe` (and their stats, sprites and health bars) at the two wildlings involved, so the same attack, damage,
 // animation and XP code runs unchanged.
+// With o.ally ({ name, look, team }) it's a tag battle: a partner fights in slot 1 with a team of their own and picks
+// their own moves, while you command slot 0.
 const D_FOE = [[86, 26], [128, 14]], D_ME = [[0, 76], [42, 70]];      // sprite corners: slot 0 is the front one
 const D_FSZ = 40, D_MSZ = 48;
 const blankVis = () => ({ x: 0, y: 0, vis: false, white: false, scale: 1, clip: 0, blink: false });
@@ -10597,11 +10603,13 @@ const blankSt = () => ({ atk: 0, def: 0, spd: 0 });
 class Duo extends Battle {
   constructor(o) {
     super(o);
+    this.ally = o.ally || null;
+    if (this.ally) this.allyTeam = this.ally.team.map(([sp, l, mv]) => tamerMon(sp, l, mv));
     const up = S.party.map((m, i) => i).filter(i => S.party[i].hp > 0);
-    this.M = [up[0], up[1] ?? -1]; this.F = [0, this.foeTeam.length > 1 ? 1 : -1];
+    this.M = [up[0], this.ally ? 0 : up[1] ?? -1]; this.F = [0, this.foeTeam.length > 1 ? 1 : -1];
     this.MS = [blankSt(), blankSt()]; this.FS = [blankSt(), blankSt()];
     this.MV2 = [blankVis(), blankVis()]; this.FV2 = [blankVis(), blankVis()];
-    this.MH = this.M.map(i => i >= 0 ? S.party[i].hp : 0); this.FH = this.F.map(i => i >= 0 ? this.foeTeam[i].hp : 0);
+    this.MH = [0, 1].map(k => this.M[k] >= 0 ? this.monAt(k).hp : 0); this.FH = this.F.map(i => i >= 0 ? this.foeTeam[i].hp : 0);
     this.MHud = [false, false]; this.FHud = [false, false];
     this.am = 0; this.af = 0; this.frozen = new Set(); this.out = [];
     // the single-battle names now mean "the pair acting right now"
@@ -10610,7 +10618,7 @@ class Duo extends Battle {
     Object.defineProperties(st, { me: { get: () => self.MS[self.am], set: v => self.MS[self.am] = v }, foe: { get: () => self.FS[self.af], set: v => self.FS[self.af] = v } });
     Object.defineProperties(hpv, { me: { get: () => self.MH[self.am], set: v => self.MH[self.am] = v }, foe: { get: () => self.FH[self.af], set: v => self.FH[self.af] = v } });
     Object.defineProperties(this, {
-      me: { get: () => S.party[this.M[this.am]], set: v => { const i = S.party.indexOf(v); if (i >= 0) this.M[this.am] = i; } },
+      me: { get: () => this.monAt(this.am), set: v => { const i = (this.isAlly(this.am) ? this.allyTeam : S.party).indexOf(v); if (i >= 0) this.M[this.am] = i; } },
       mi: { get: () => this.M[this.am], set: v => this.M[this.am] = v },
       foe: { get: () => this.foeTeam[this.F[this.af]], set: v => { const i = this.foeTeam.indexOf(v); if (i >= 0) this.F[this.af] = i; } },
       mv: { get: () => this.MV2[this.am], set: v => this.MV2[this.am] = v },
@@ -10619,9 +10627,12 @@ class Duo extends Battle {
       meHud: { get: () => this.MHud[this.am], set: v => this.MHud[this.am] = v },
       foeHud: { get: () => this.FHud[this.af], set: v => this.FHud[this.af] = v }
     });
-    this.part = new Set(this.M.filter(i => i >= 0));
+    this.part = new Set(this.mine());
   }
-  mAlive(k) { const i = this.M[k]; return i >= 0 && !!S.party[i] && S.party[i].hp > 0; }
+  isAlly(k) { return !!this.ally && k === 1; }
+  monAt(k) { const i = this.M[k]; return i >= 0 ? (this.isAlly(k) ? this.allyTeam : S.party)[i] : undefined; }
+  mine() { return (this.ally ? [this.M[0]] : this.M).filter(i => i >= 0); }   // your wildlings that are out now
+  mAlive(k) { const m = this.monAt(k); return !!m && m.hp > 0; }
   fAlive(j) { const i = this.F[j]; return i >= 0 && this.foeTeam[i].hp > 0; }
   liveM() { return [0, 1].filter(k => this.mAlive(k)); }
   liveF() { return [0, 1].filter(j => this.fAlive(j)); }
@@ -10631,7 +10642,7 @@ class Duo extends Battle {
   async run() {
     this.ft.vis = true;
     await tween(650, t => { const e = 1 - (1 - t) ** 2; this.ft.x = Math.round(-150 * (1 - e)); this.pt.x = Math.round(150 * (1 - e)); });
-    await this.say(`${this.trainer.name} wants to battle!|It's a double battle!`);
+    await this.say(this.ally ? `${this.trainer.name} wants to battle!|It's a tag battle! ${this.ally.name} is fighting beside you!` : `${this.trainer.name} wants to battle!|It's a double battle!`);
     for (const j of [0, 1]) if (this.F[j] >= 0) { this.af = j; await this.sendFoe(j === 0); }
     await tween(300, t => this.pt.x = Math.round(-110 * t)); this.pt.vis = false;
     for (const k of [0, 1]) if (this.M[k] >= 0) { this.am = k; await this.sendMe(); }
@@ -10645,8 +10656,9 @@ class Duo extends Battle {
   async choose() {
     const acts = [];
     for (const k of this.liveM()) {
+      if (this.isAlly(k)) continue;
       while (true) {
-        this.am = k; this.out = [...this.M.filter(i => i >= 0), ...acts.filter(x => x.kind === 'switch').map(x => x.idx)];
+        this.am = k; this.out = [...this.mine(), ...acts.filter(x => x.kind === 'switch').map(x => x.idx)];
         const a = await new Promise(r => { this.pend = r; this.ui = 'main'; this.msg = null; });
         if (a.kind === 'run') { await this.say("No! There's no running from a tamer battle!"); continue; }
         if (a.kind === 'switch' && this.out.includes(a.idx)) { await this.say(`${mname(S.party[a.idx])} is already battling!`); continue; }
@@ -10660,6 +10672,33 @@ class Duo extends Battle {
     this.out = [];
     return acts;
   }
+  // the partner goes for whatever hits hardest, and finishes off anything that's nearly down
+  allyMove() {
+    const me = this.monAt(1); let best = { i: -1, tgt: this.liveF()[0], s: -1 };
+    for (const j of this.liveF()) {
+      const f = this.foeTeam[this.F[j]];
+      me.moves.forEach((x, i) => {
+        if (x.pp <= 0) return;
+        const mv = MV[x.id]; let s;
+        if (mv.p) s = mv.p * effOn(mv.t, f.sp) * (hasType(me.sp, mv.t) ? 1.5 : 1) * (mv.a || 100) / 100 * (f.hp < f.mhp * 0.35 ? 1.25 : 1);
+        else s = mv.heal ? (me.hp < me.mhp * 0.5 ? 70 : 0) : mv.me ? (this.MS[1][mv.me[0]] < 2 ? 28 : 0) : mv.foe ? (this.FS[j][mv.foe[0]] > -2 ? 26 : 0) : 0;
+        if ((mv.p || mv.foe) && effOn(mv.t, f.sp) === 0) s = 0;
+        s *= 0.75 + Math.random() * 0.5;
+        if (s > best.s) best = { i, tgt: j, s };
+      });
+    }
+    return best;
+  }
+  async sendMe() {
+    if (!this.isAlly(this.am)) return super.sendMe();
+    this.hpv.me = this.me.hp;
+    await this.say(`${this.ally.name} sent out ${mname(this.me)}!`, { auto: 700 });
+    this.mv = { x: 0, y: 0, vis: true, white: true, scale: 0.2, clip: 0 }; Snd.sfx('pop');
+    await tween(260, t => this.mv.scale = 0.2 + 0.8 * t); this.mv.white = false; this.mv.scale = 1;
+    this.meHud = true;
+  }
+  label(side) { const l = super.label(side); return side === 'me' && this.isAlly(this.am) ? `${this.ally.name}'s ${l}` : l; }
+  async victory() { const r = await super.victory(); if (this.ally && this.ally.win) await this.say(this.ally.win); return r; }
   pickTarget(foes) { this.tsel = foes[0]; this.ui = 'target'; return new Promise(r => { this.tpend = r; }); }
   update() {
     if (this.ui !== 'target') return super.update();
@@ -10679,9 +10718,10 @@ class Duo extends Battle {
     // swaps and items happen before any attacks
     for (const a of acts) {
       if (a.kind === 'switch') await this.switchSlot(a.slot, a.idx);
-      else if (a.kind === 'item') { const sk = this.M.indexOf(a.target); this.am = sk >= 0 ? sk : a.slot; await this.useItem(a); }
+      else if (a.kind === 'item') { const sk = this.ally ? (this.M[0] === a.target ? 0 : -1) : this.M.indexOf(a.target); this.am = sk >= 0 ? sk : a.slot; await this.useItem(a); }
       else all.push({ side: 'me', slot: a.slot, i: a.i, tgt: a.tgt });
     }
+    if (this.ally && this.mAlive(1)) { this.am = 1; const b = this.allyMove(); all.push({ side: 'me', slot: 1, i: b.i, tgt: b.tgt }); }
     // priority moves first, then the fastest
     for (const a of all) {
       if (a.side === 'me') { this.am = a.slot; a.mon = this.me; } else { this.af = a.slot; a.mon = this.foe; }
@@ -10701,7 +10741,7 @@ class Duo extends Battle {
       this.first = done.has((a.side === 'me' ? 'foe' : 'me') + tgt) ? null : a.side;
       const fell = await this.attack(a.side, a.i);
       if (this.halted) { this.frozen.add(this.halted === 'me' ? 'me' + this.am : 'foe' + this.af); this.halted = null; }
-      if (fell && a.side === 'me') { await this.awardXp(); this.part = new Set(this.liveM().map(k => this.M[k])); }
+      if (fell && a.side === 'me') { await this.awardXp(); this.part = new Set(this.liveM().filter(k => !this.isAlly(k)).map(k => this.M[k])); }
       if (!this.foeTeam.some(m => m.hp > 0)) return this.victory();
       if (!S.party.some(m => m.hp > 0)) { if (this.trainer.win) await this.say(this.trainer.win); return 'lose'; }
     }
@@ -10720,7 +10760,12 @@ class Duo extends Battle {
     for (const k of [0, 1]) {
       if (this.mAlive(k)) continue;
       this.am = k; this.MS[k] = blankSt(); this.MHud[k] = false; this.MV2[k].vis = false;
-      const act = this.M.filter((i, kk) => kk !== k && i >= 0);
+      if (this.isAlly(k)) {
+        const next = this.allyTeam.findIndex(m => m.hp > 0);
+        if (next < 0) { if (this.M[1] >= 0) { this.M[1] = -1; await this.say(`${this.ally.name} has no wildlings left to battle! It's up to you now!`); } continue; }
+        this.M[1] = next; await this.sendMe(); continue;
+      }
+      const act = this.ally ? [] : this.M.filter((i, kk) => kk !== k && i >= 0);
       const bench = S.party.findIndex((m, i) => m.hp > 0 && !act.includes(i));
       if (bench < 0) { this.M[k] = -1; continue; }
       const idx = await scene(Team, { mode: 'battle', forced: true, cur: this.M[k], out: act, sel: bench, msg: 'Who will battle next?' });
@@ -10743,8 +10788,11 @@ class Duo extends Battle {
       ctx.drawImage(charImg(this.trainer.look, 'down', 0), FOE_AT[0] - (L2 ? 14 : 0) + this.ft.x, FOE_AT[1] + 50 - h, w, h);
     }
     for (const j of [1, 0]) if (this.F[j] >= 0) this.drawMon(this.foeTeam[this.F[j]], this.FV2[j], D_FOE[j][0], D_FOE[j][1], D_FSZ, false);
-    if (this.pt.vis) ctx.drawImage(charImg('player', 'up', 0), ME_AT[0] + this.pt.x, ME_AT[1] + 64 - CH_H * 4, 64, CH_H * 4);
-    for (const k of [1, 0]) if (this.M[k] >= 0) this.drawMon(S.party[this.M[k]], this.MV2[k], D_ME[k][0], D_ME[k][1], D_MSZ, true);
+    if (this.pt.vis) {
+      if (this.ally) ctx.drawImage(charImg(this.ally.look, 'up', 0), ME_AT[0] + 40 + this.pt.x, ME_AT[1] + 64 - CH_H * 4, 64, CH_H * 4);
+      ctx.drawImage(charImg('player', 'up', 0), ME_AT[0] + (this.ally ? -6 : 0) + this.pt.x, ME_AT[1] + 64 - CH_H * 4, 64, CH_H * 4);
+    }
+    for (const k of [1, 0]) if (this.M[k] >= 0) this.drawMon(this.monAt(k), this.MV2[k], D_ME[k][0], D_ME[k][1], D_MSZ, true);
     for (const p of this.fx) {
       if (p.delay > 0) continue;
       if (p.bolt) { ctx.fillStyle = Math.floor(G.time * 20) % 2 ? '#fff59a' : '#ffffff'; let x = p.x + 4, y = p.y - 46; while (y < p.y + 6) { const nx = x + (Math.random() - 0.5) * 14; for (let q = 0; q < 6; q++) ctx.fillRect(Math.round(lerp(x, nx, q / 6)), Math.round(y + q), 3, 1); x = nx; y += 6; } continue; }
@@ -10762,7 +10810,7 @@ class Duo extends Battle {
     if (this.flash && G.time - this.flash.t < 0.15) { ctx.fillStyle = this.flash.c; ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     const picking = this.ui === 'main' || this.ui === 'moves';
     for (const j of [0, 1]) if (this.FHud[j] && this.F[j] >= 0) this.hudD(this.foeTeam[this.F[j]], this.FH[j], 2, 2 + j * 24, false, this.ui === 'target' && this.tsel === j);
-    for (const k of [0, 1]) if (this.MHud[k] && this.M[k] >= 0) this.hudD(S.party[this.M[k]], this.MH[k], W - 88, 74 + k * 27, true, picking && k === this.am);
+    for (const k of [0, 1]) if (this.MHud[k] && this.M[k] >= 0) this.hudD(this.monAt(k), this.MH[k], W - 88, 74 + k * 27, true, picking && k === this.am);
     this.drawTeam(this.foeTeam, 4, this.FHud[0] || this.FHud[1] ? 51 : 6, false); this.drawTeam(S.party, W - 4, 62, true);
   }
   // a slimmer health box, so four fit on screen; a lit box marks who you're choosing for (or aiming at)
@@ -10820,6 +10868,57 @@ tamerPair('crestway', { id: 'lux', look: 'ace', x: 9, y: 14, dir: 'left' }, { id
   after: "LUX: Up top, the Summit Hall waits. You've got what it takes.",
   after2: "NYX: Lux and I have trained together for ten years. You beat that in ten minutes."
 });
+
+/* ---------- a partner at your side ---------- */
+// Someone in PARTNERS walks one step behind you in every area where their where(mapId) is true. You can walk
+// straight through them (you swap places), so they never box you in, and every tamer battle there turns into a tag
+// battle with them fighting beside you.
+const PARTNERS = [];
+const PTRAIL = { last: null };
+const partnerOf = () => World.npcs && World.npcs.find(n => n.partner);
+{
+  const ld0 = World.load;
+  World.load = function (id) {
+    const r = ld0.apply(this, arguments);
+    const P = PARTNERS.find(q => q.where(id));
+    if (P) {
+      this.npcs = this.npcs.filter(n => n.id !== P.id);
+      const p = this.p, back = { up: 'down', down: 'up', left: 'right', right: 'left' }[p.dir] || 'down';
+      const spots = [back, ...['down', 'left', 'right', 'up'].filter(d => d !== back)].map(d => [p.x + DIRS[d][0], p.y + DIRS[d][1]]);
+      const [x, y] = spots.find(([sx, sy]) => canWalk(sx, sy, null)) || spots[0];
+      const def = { id: P.id, look: P.look, x, y, dir: p.dir, talk: P.talk };
+      this.npcs.push(ent(Object.assign({}, def, { def, ox: x, oy: y, partner: P })));
+    }
+    PTRAIL.last = [this.p.x, this.p.y];
+    return r;
+  };
+  // each step you take, they take the step onto the tile you just left
+  const up0 = World.update;
+  World.update = function (dt) {
+    up0.call(this, dt);
+    const p = this.p, e = partnerOf(), L = PTRAIL.last;
+    if (e && L && (L[0] !== p.x || L[1] !== p.y) && !(e.mv && e.mv.cb) && (e.x !== L[0] || e.y !== L[1])) {
+      const [lx, ly] = L;
+      if (Math.abs(e.x - lx) + Math.abs(e.y - ly) === 1) {
+        e.dir = lx > e.x ? 'right' : lx < e.x ? 'left' : ly > e.y ? 'down' : 'up';
+        e.mv = { fx: e.x, fy: e.y, t: 0, d: p.mv ? p.mv.d : 0.2 }; e.x = lx; e.y = ly; e.par ^= 1;
+      } else { e.x = lx; e.y = ly; e.mv = null; }        // fell behind (a ledge, a shove): catch right up
+    }
+    PTRAIL.last = [p.x, p.y];
+  };
+  const cw0 = canWalk;
+  canWalk = function (x, y, e) {
+    const q = e === World.p && partnerOf();
+    if (q && q.x === x && q.y === y) { q.x = -99; try { return canWalk(x, y, e); } finally { q.x = x; } }
+    return cw0(x, y, e);
+  };
+  const f0 = fight;
+  fight = function (o) {
+    const e = partnerOf(), P = e && e.partner;
+    if (P && P.ally && o.trainer && !o.ally && !o.solo) o = Object.assign({}, o, { double: true, ally: P.ally() });
+    return f0(o);
+  };
+}
 
 </script>
 <script>
@@ -11323,7 +11422,7 @@ MAPS.skyreach.triggers = (MAPS.skyreach.triggers || []).concat([13, 14, 15, 16, 
 
 /* ---------- 3. Sandmere: a grunt in a corner ---------- */
 // right after the Dune Crest. The grunt she has cornered gives up where the jars are filled, and the password.
-const slThreeOn = () => fl('ocher') && !fl('sl3') && !fl('den') && !fl('sh_in');
+const slThreeOn = () => fl('ocher') && !fl('sl3') && !fl('den') && !fl('den_sl') && !fl('sh_in');
 async function slThree() {
   if (!slThreeOn()) return;
   const s = npc('sloane'), g = npc('slg'); if (!s) return;
@@ -11351,7 +11450,8 @@ async function slThree() {
     await walkTo(g, g.x, 8); await walkTo(g, 22, 8); hide('slg');
   }
   await say("SLOANE: You let him go. He'll just snuff out another town.|...Whatever. Maybe I wasn't actually going to throw it.");
-  await say("SLOANE: Coppervale. Right under the Spark Keeper's nose.|Go knock on their front door, errand kid. I've got my own way in.");
+  await say("SLOANE: Coppervale. Right under the Spark Keeper's nose.|...I've been watching that smelter for days. There are too many of them in there for one person.");
+  await say("SLOANE: So here's the deal, errand kid. I'll wait for you on Foundry Row, by the old smelter door.|We go in together. Don't keep me waiting.");
   await walkTo(s, s.x, 8); await walkTo(s, 3, 8); hide('sloane');
   Snd.play(World.map.music);
 }
@@ -11507,22 +11607,50 @@ async function clockTower() {
 async function smelterDoor() {
   if (fl('den_open') || fl('den')) { Snd.sfx('door'); return warp('den1', 7, 12, 'up'); }
   if (!fl('ocher')) return say("THE OLD SMELTER|It poured the copper for every lantern in the valley, once.|Its iron doors are chained shut. A sign: CLOSED.");
+  if (!fl('den_sl')) { await slDen(); if (!fl('den_sl')) return; }
   Snd.sfx('bump'); await say("{P} knocks on the iron door. Knock. Knock. Knock.|...A slot slides open. A pair of eyes glares out of the dark.");
   await say("VOICE: ...Password.");
   const pw = fl('den_pw'), r = await ask('What do you say?', pw ? ['"The dark remembers."', '"Please?"'] : ['"Please?"', '"I\'m new here!"']);
   if (pw && r === 0) {
-    await say("VOICE: ...Right. Get in, quick. And keep your hood up.|The bolts slide back with a heavy CLUNK.");
+    await say("VOICE: ...Right. Hey, who's that with you?|SLOANE: New hire. Open up, it's cold out here.");
+    await say("VOICE: ...Fine. Get in, quick. And keep your hoods up.|The bolts slide back with a heavy CLUNK.");
   } else {
-    await say("VOICE: Nice try. Hey... wait. You're that lantern kid!");
-    const g = spawn({ id: 'doorg', look: 'grunt', x: World.p.x, y: 19, dir: 'down' });
-    Snd.sfx('door'); await emote(g, '!');
-    const res = await fight({ trainer: { name: 'Gloam Doorman', look: 'grunt', team: [['stormoth', 34], ['kilnhorn', 34]], lose: "GRUNT: Okay, okay! You can come in! Just stop!" }, music: 'gloam', bg: 'works', reward: 1400 });
-    if (res !== 'win') { hide('doorg'); return; }
-    await say("GRUNT: The Foreman's gonna have my hood for this...|I'm out! Good luck with the belts, kid!");
-    await vanish('doorg');
+    await say("VOICE: Nice try. Hey... wait. You're that lantern kid! HOBB! Get out here!");
+    const g = spawn({ id: 'doorg', look: 'grunt', x: 3, y: 19, dir: 'down' }), g2 = spawn({ id: 'doorg2', look: 'grunt', x: 4, y: 19, dir: 'down' });
+    Snd.sfx('door'); await emote(g, '!'); await emote(g2, '!');
+    await say("SLOANE: Two of them. Good. One each.");
+    const res = await fight({ trainer: { name: 'Doormen Hobb & Tull', look: 'grunt', look2: 'grunt', team: [['stormoth', 34], ['kilnhorn', 34], ['shadewick', 33], ['excavole', 33]], lose: "HOBB: Okay, okay! You can come in! Just stop!|TULL: Stop hitting us with your wildlings!" }, double: true, ally: slAlly(), music: 'gloam', bg: 'works', reward: 1400 });
+    if (res !== 'win') { hide('doorg'); hide('doorg2'); return; }
+    await say("HOBB: The Foreman's gonna have our hoods for this...|TULL: We're out! Good luck with the belts!");
+    await vanish('doorg', 'doorg2');
   }
   setf('den_open'); Snd.sfx('door'); await warp('den1', 7, 12, 'up');
 }
+
+/* ---------- Sloane, waiting at the smelter ---------- */
+// She's been waiting for you on Foundry Row. From here to the vault she walks with you, and every fight inside is a
+// tag battle: you and Sloane against two of the Gloam.
+const slAlly = () => ({ name: 'Sloane', look: 'sloane', team: [[slLine()[2], 36], ['skyray', 35], ['shadewick', 35]],
+  win: pick(["SLOANE: Not bad, errand kid. Keep up.", "SLOANE: That's two less. Come on.", "SLOANE: ...Okay. We make a decent team. Don't tell anyone.", "SLOANE: You saw that, right? That was mostly me."]) });
+async function slDen() {
+  const s = npc('sloane'); if (!s) return;
+  World.p.moving = false;
+  if (fl('den_sl')) { faceTo(s, World.p); return say(pick(["SLOANE: Back already? Come on. The jars aren't going to open themselves.", "SLOANE: Rest up if you need to. Then we go back in. Together."])); }
+  Snd.play('sloane'); await emote(s, '!'); await approach(s);
+  await slMeet();
+  await say(fl('sl3') ? "SLOANE: There you are. I've been waiting for you, errand kid.|What took you so long? Did you stop for cocoa?" : "SLOANE: Finally. I've been waiting for you, errand kid.|Yeah, I know what's under this smelter. Jars. Full of stolen light.");
+  await say("SLOANE: I checked the back hatch already. There's more Gloam down there than I can take on my own.|...So we go in together. Through the front door. Two of us, against two of them, every single fight.");
+  await say("SLOANE: Don't make it weird. You knock. I've got your back.");
+  setf('den_sl'); saveGame();
+  Snd.play(World.map.music);
+}
+MAPS.cvwest.npcs.push({ id: 'sloane', look: 'sloane', x: 2, y: 20, dir: 'right', cond: () => fl('ocher') && !fl('den'), talk: () => slDen() });
+MAPS.cvwest.triggers = (MAPS.cvwest.triggers || []).concat([[3, 20], [4, 20], [5, 20], [6, 20], [1, 21], [3, 21], [4, 21], [5, 21]].map(([x, y]) => ({ x, y, run: () => fl('ocher') && !fl('den_sl') && !fl('den') ? slDen() : null })));
+PARTNERS.push({
+  id: 'sloane', look: 'sloane', ally: slAlly,
+  where: id => (id === 'den1' || id === 'den2') && fl('den_sl') && !fl('den'),
+  talk: () => say(pick(["SLOANE: What? Keep moving. I'm right behind you.", "SLOANE: These belts give me a headache. Let's find the jars and get out.", "SLOANE: If you need a rest, the café on Foundry Row does cocoa. I'll wait. Grumpily."]))
+});
 
 /* ---------- the den, floor one: the belt hall ----------
    Three conveyor lines run across the hall. Line 2 runs east until the red lever turns it west, and its middle
@@ -11569,14 +11697,19 @@ MAPS.den1 = {
   enter: () => denEnter(),
   signs: { '2,1': "A shift log: 'Line 2 reversed AGAIN. Whoever keeps playing with the red lever, I WILL find you.'", '12,1': "A notice: 'Diverter jammed? Blue lever. Maintenance pit, under Line 2. Do NOT ride the belts for fun.'" },
   items: [{ x: 8, y: 8, item: 'dusklantern', n: 2, flag: 'i_den1' }],
-  npcs: [{ id: 'dg3', look: 'grunt', x: 8, y: 2, dir: 'left', cond: () => !fl('den'), tamer: { name: 'Gloam Snuffer', team: [['anvilord', 35], ['shadewick', 35]], sight: 1, flag: 't_dg3', music: 'gloam', reward: 1500, intro: "GRUNT: How'd you get past the belts?! NOBODY gets past the belts!", lose: "GRUNT: Snuffed out...", after: "GRUNT: The Foreman's through that door. He's gonna flatten you." } }]
+  npcs: []
 };
+tamerPair('den1', { id: 'dg3', look: 'grunt', x: 8, y: 2, dir: 'left' }, { id: 'dg4', look: 'grunt', x: 6, y: 2, dir: 'right' }, {
+  name: 'Snuffers Pell & Brack', team: [['anvilord', 35], ['shadewick', 35], ['kilnhorn', 34], ['stormoth', 34]], sight: 1, flag: 't_dg3', music: 'gloam', reward: 1500,
+  intro: "PELL: How'd you get past the belts?! NOBODY gets past the belts!|BRACK: There's TWO of them, Pell!", intro2: "BRACK: Hey! Sloane?! You're supposed to be banned from this whole city!|SLOANE: Funny. I banned YOU from my town.",
+  lose: "PELL: Snuffed out...|BRACK: ...Both of us.", after: "PELL: The Foreman's through that door. He's gonna flatten you.", after2: "BRACK: Grist hates surprises. You two are a really big surprise."
+});
 tamerPair('den1', { id: 'dg1', look: 'grunt', x: 14, y: 11, dir: 'left' }, { id: 'dg2', look: 'grunt', x: 14, y: 12, dir: 'left' }, {
   name: 'Snuffers Dax & Rook', team: [['colonarch', 34], ['wraithound', 34], ['anvilord', 34], ['excavole', 34]], sight: 4, flag: 't_dg12', music: 'gloam', reward: 1500,
-  intro: "DAX: Intruder on the floor!|ROOK: Two of us, kid. Let's see you juggle!", intro2: "ROOK: Hey! You're not on the shift list!|DAX: Get 'em, Rook!",
+  intro: "DAX: Intruders on the floor!|ROOK: Two of them, two of us. Fair's fair!", intro2: "ROOK: Hey! You're not on the shift list! Neither of you!|DAX: Get 'em, Rook!",
   lose: "DAX: We got juggled.|ROOK: ...Badly.", after: "DAX: The belts only go one way. Unless somebody pulls a lever. Which you won't.", after2: "ROOK: Don't ride the belts for fun. It's in the rules. We ride them for fun."
 });
-MAPS.den1.npcs.forEach(n => { if (n.id === 'dg1' || n.id === 'dg2') n.cond = () => !fl('den'); });
+MAPS.den1.npcs.forEach(n => { if (/^dg\d$/.test(n.id)) n.cond = () => !fl('den'); });
 
 /* ---------- the den, floor two: the jar vault ---------- */
 const DEN2 = ['WWWWWWWWWWWWWW', 'VVkVVVVVVVVkVV', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xqqqxxxxxxqqqx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxxxxx', 'xxxxxxxxxxmmxx'];
@@ -11600,9 +11733,12 @@ async function gristScene() {
   const g = npc('grist'); if (!g) return;
   World.p.moving = false; Snd.stop();
   await emote(g, '!'); await approach(g);
+  const s = npc('sloane');
   await say("FOREMAN GRIST: Well, well. The lantern kid.|The one who wrecked the Works, and Beacon Peak. You're a long way from home.");
-  await say(fl('den_pw') ? "GRUNT: Boss! They knew the password!|FOREMAN GRIST: Then somebody's been talking. I'll deal with them later." : "GRUNT: Boss! They flattened the doorman!|FOREMAN GRIST: Then I'll flatten them myself.");
+  if (s) { faceTo(g, s); await say("FOREMAN GRIST: And the Cinderwick girl. You've been sniffing round my back hatch for a week.|SLOANE: Ten days. You keep the key under a brick."); faceTo(g, World.p); }
+  await say(fl('den_pw') ? "GRUNT: Boss! They knew the password!|FOREMAN GRIST: Then somebody's been talking. I'll deal with them later." : "GRUNT: Boss! They flattened the doormen!|FOREMAN GRIST: Then I'll flatten them myself.");
   await say("FOREMAN GRIST: Every jar on these racks holds a whole town's worth of lantern light.|And every one of them goes up the road to Veilmere. You want them? Come and take them!");
+  if (s) await say("SLOANE: Gladly.");
   const r = await fight({ trainer: { name: 'Foreman Grist', look: 'grist', look2: 'grunt', team: [['anvilord', 37], ['shadewick', 36], ['kilnhorn', 37], ['stormoth', 36]], lose: 'FOREMAN GRIST: Bah! Clumsy, CLUMSY!' }, double: true, music: 'boss', bg: 'works', reward: 3600 });
   if (r !== 'win') return;
   await say("FOREMAN GRIST: Hah... hah... Fine. Keep the vault.|It's too late anyway. Two hundred jars are already up at the shrine. The Veil drinks, and it's nearly awake.");
@@ -11610,25 +11746,23 @@ async function gristScene() {
   await vanish('grist', 'gru');
   Snd.sfx('pop'); await say("Something flutters to the floor where the Foreman stood.|{P} picked up the FOREMAN'S LEDGER.");
   await say("LEDGER: 'VEILMERE. 212 jars delivered. Feed the Veil until the sleeper wakes. Once it is bound, it will fold the whole valley into one long night.'|'Keep the jars coming. -V.'");
-  // Sloane comes up through the back hatch
-  Snd.sfx('door'); await wait(300);
-  const s = spawn({ id: 'sloane', look: 'sloane', x: 10, y: 11, dir: 'up' });
-  Snd.play('sloane');
-  await walkTo(s, 10, 7); await approach(s);
-  await slMeet();
-  await say(fl('sl3') ? "SLOANE: Told you I had my own way in. The guards on the back door are taking a nap.|...You got the Foreman? Huh. Not bad, errand kid." : "SLOANE: Oh. It's you. I came in the back. The guards back there are taking a nap.|...You got the Foreman? Huh. Not bad, errand kid.");
+  // Sloane reads it over your shoulder
+  const sl = s || spawn({ id: 'sloane', look: 'sloane', x: World.p.x + 1, y: World.p.y, dir: 'left' });
+  Snd.play('sloane'); faceTo(sl, World.p); faceTo(World.p, sl);
+  await say("SLOANE: We got the Foreman. Huh.|...We actually make a pretty good team, errand kid.");
   await say("SLOANE: 'V.' That's Vesper.|...These jars aren't just light, are they. They're towns. Every one of them is somebody's town.");
-  await walkTo(s, 4, s.y); await walkTo(s, 4, 6); s.dir = 'left'; await wait(600);
+  await walkTo(sl, 4, sl.y); await walkTo(sl, 4, 6); sl.dir = 'left'; await wait(600);
   await say("SLOANE: ...'CINDERWICK. LOT ONE.'|They labeled it. Like a souvenir.");
-  await wait(400); faceTo(s, World.p);
+  await wait(400); faceTo(sl, World.p);
   await say('SLOANE: Help me open them, {P}. Light knows its way home.');
   await releaseJars();
   await say("One by one, the jars crack open. Ribbons of light spill out and swirl around the vault...|...then stream up through the cracks in the ceiling, scattering out over Coppervale and far beyond.");
-  faceTo(s, World.p);
+  faceTo(sl, World.p);
   await say("SLOANE: ...Not this one, though. I'm carrying Cinderwick's home myself.");
-  await say("SLOANE: Go tell your sand Keeper what they're doing at Veilmere.|And... thanks, errand kid. I mean it. Don't make it weird.");
+  await say("SLOANE: Go tell your sand Keeper what they're doing at Veilmere.|I'm going out the back. Somebody has to make sure these lights get home.");
+  await say("SLOANE: ...And thanks, errand kid. For having my back in there. I mean it.|Don't make it weird.");
   setf('den');
-  await walkTo(s, 10, s.y); await walkTo(s, 10, 11); Snd.sfx('door'); hide('sloane');
+  await walkTo(sl, 10, sl.y); await walkTo(sl, 10, 11); Snd.sfx('door'); hide('sloane');
   Snd.play(World.map.music);
   await say("The back hatch is open now. It leads up to the canal docks.|Keeper Ocher will want to hear about this. Back to Sandmere!");
   saveGame();
@@ -11730,7 +11864,7 @@ function drawDen1(c, cx, cy) {
     const d = beltAt(x, y), X = x * 16 - cx, Y = y * 16 - cy; if (X < -16 || Y < -16 || X > W || Y > H) continue;
     const div = y === 6 && x === 8;
     R(c, X, Y + 1, 16, 14, k); R(c, X, Y + 2, 16, 12, div ? '#6a4a2a' : '#3a3448');
-    const horiz = d === 'left' || d === 'right', s = d === 'right' || d === 'down' ? 1 : -1, off = ((t * 28 * s) % 8 + 8) % 8;
+    const horiz = d === 'left' || d === 'right', off = (t * 28) % 8; // left and up belts draw their chevrons mirrored, so one offset moves every belt its own way
     if (horiz) { R(c, X, Y + 2, 16, 1, '#8a8296'); R(c, X, Y + 13, 16, 1, '#8a8296'); } else { R(c, X + 1, Y, 1, 16, '#8a8296'); R(c, X + 14, Y, 1, 16, '#8a8296'); }
     // moving chevrons point the way the belt runs
     const col = div ? '#ffc24a' : '#c8783a';
@@ -12070,7 +12204,7 @@ MAPS.stemple = {
     '13,19': "A plaque of star-glass:|'THE GREAT RING, that holds every world in its place. Every star once. The crown star last.'|'Those who cannot find the way should look at where they cannot go.'" },
   items: [{ x: 15, y: 32, item: 'cometlantern', n: 3, flag: 'i_ot1' }, { x: 6, y: 20, item: 'grandtonic', n: 2, flag: 'i_ot2' }],
   triggers: OT.flatMap(b => b.cells.map(([x, y]) => ({ x, y, run: () => otStep(b, x, y) })).concat([{ x: b.pad[0], y: b.pad[1], run: () => otPad(b) }])),
-  paint: c => paintTemple(c),
+  paint: c => paintOrrery(c),
   draw: (c, cx, cy) => drawTemple(c, cx, cy),
   hud: () => shootingStars(),
   enter: () => templeEnter(),
@@ -12118,7 +12252,7 @@ async function otSolve(b) {
   if (OT.every(o => fl(o.id))) await say('Far above, the singing swells. The way to the Keeper of Space is open.');
 }
 // the temple's pillars, the dais and the inlaid orrery stay put, so they're painted once
-function paintTemple(c) {
+function paintOrrery(c) {
   const k = '#1a1238';
   for (const [x, y] of OT_PILLARS) {
     const X = x * 16, Y = y * 16;
@@ -12176,6 +12310,203 @@ function drawTemple(c, cx, cy) {
   // the way home: a small swirl of starlight
   { const X = 10 * 16 - cx, Y = 45 * 16 - cy;
     if (Y > -20 && Y < H + 4) for (let i = 0; i < 16; i++) { const a = t * 1.3 + i * 0.8, r = 2 + (i % 6); R(c, Math.round(X + 16 + Math.cos(a) * r * 1.8), Math.round(Y + 8 + Math.sin(a) * r * 0.8), 1, 1, i % 2 ? '#c8c0ff' : '#ffffff'); } }
+}
+
+</script>
+<script>
+'use strict';
+/* ================= the temple that was never finished =================
+   Hourwell reaches further south now, down a path from the square to an old foundation. Long ago (through the
+   Hourglass Ruins) its builders are hard at work on a temple for the Keeper of Space, with a starglass orb waiting in
+   its cradle for the roof-raising day. Back in the present the same stones lie half-buried in sand: the columns stop
+   where the work stopped, the cradle is splinters, and the orb's socket is empty. Nobody remembers why. */
+{
+  const k = '#2a1f2a';
+  const COLS = [[7, 21], [16, 21], [7, 23], [16, 23], [7, 25], [16, 25]];
+  const H_THEN = [44, 22, 6, 44, 24, 24], H_NOW = [44, 17, 5, 44, 19, 3]; // how tall each column got, in pixels of shaft
+  const SOLID = new Set([...COLS, [8, 25], [9, 25], [10, 25], [11, 25], [12, 25], [13, 25], [14, 25], [15, 25],
+    [19, 22], [20, 22], [19, 23], [19, 25], [20, 25], [3, 23], [4, 23], [14, 22]].map(p => p.join(',')));
+  for (let x = 6; x <= 17; x++) SOLID.add(x + ',26');                     // the front face of the raised floor
+  const ON_SLAB = []; for (let y = 21; y <= 24; y++) for (let x = 6; x <= 17; x++) if (!SOLID.has(x + ',' + y)) ON_SLAB.push([x, y]);
+
+  /* ---------- art ---------- */
+  function drift(c, x, y, w, h) { // a soft heap of blown sand
+    for (let j = 0; j < h; j++) { const t = 1 - Math.abs((j - h * 0.6) / (h * 0.7)), ww = Math.round(w * Math.max(0.25, t)); R(c, x + Math.round((w - ww) / 2), y + j, ww, 1, j < 2 ? '#f8e8c0' : '#f0d8a0'); }
+  }
+  function block(c, x, y, now, w = 14, h = 9) {
+    R(c, x, y, w, h, k); R(c, x + 1, y + 1, w - 2, h - 2, now ? '#d8b47a' : '#ecca92'); R(c, x + 1, y + 1, w - 2, 1, now ? '#eed29c' : '#fff0c8'); R(c, x + w - 2, y + 2, 1, h - 3, now ? '#b8925e' : '#c8a06a');
+    if (now) R(c, x + 3, y + 3, 3, 1, '#b8925e');
+  }
+  function slab(c, now) {
+    const X = 96, Y = 336, w = 192, h = 80;                                // tiles 6..17 across, 21..25 down
+    R(c, X - 1, Y - 1, w + 2, h + 13, k);
+    for (let r = 0; r < 5; r++) for (let i = -1; i < 7; i++) {
+      const fx = X + i * 32 + (r % 2) * 16, fy = Y + r * 16, x0 = Math.max(X, fx), x1 = Math.min(X + w, fx + 32); if (x1 <= x0) continue;
+      const v = hash(i + 9, r + 3, 61), base = now ? (v > 0.8 ? '#d4ae74' : v > 0.4 ? '#e0bc84' : '#dab67e') : (v > 0.5 ? '#ecca92' : '#e8c48a');
+      R(c, x0, fy, x1 - x0, 16, base); R(c, x0, fy, x1 - x0, 1, now ? '#eccf98' : '#fbe4b4'); R(c, x0, fy + 15, x1 - x0, 1, '#b8925e'); if (fx >= X) R(c, fx, fy, 1, 16, '#b8925e');
+      if (now && v > 0.62) { const cx = x0 + 4 + Math.floor(hash(i, r, 62) * 18); for (let q = 0; q < 6; q++) R(c, cx + q + (q % 2), fy + 3 + q * 2, 1, 2, '#9a7046'); } // cracks
+    }
+    // the front face of the raised floor, and a little shadow under it
+    R(c, X, Y + h, w, 11, now ? '#b88a52' : '#c8985e'); R(c, X, Y + h, w, 1, '#8a6438'); for (let i = 12; i < w; i += 24) R(c, X + i, Y + h + 1, 1, 10, '#8a6438');
+    R(c, X - 1, Y + h + 12, w + 2, 3, 'rgba(60,30,20,.22)');
+    // two shallow steps up from the town side
+    R(c, 158, Y - 9, 50, 10, k); R(c, 159, Y - 8, 48, 4, now ? '#d2aa70' : '#e2be86'); R(c, 159, Y - 4, 48, 4, now ? '#dcb67e' : '#ecca92'); R(c, 159, Y - 8, 48, 1, '#f6dca8'); R(c, 159, Y - 4, 48, 1, '#f6dca8');
+    // the orrery that was to be inlaid in gold: the west half done, the east half only chalked out
+    const cx = 192, cy = 360;
+    for (const [rx, ry, n] of [[64, 20, 170], [40, 12, 110]]) for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy + Math.sin(a) * ry);
+      if (Math.cos(a) < 0.08) R(c, x, y, 2, 1, now ? '#b8903a' : '#e8b84a');
+      else if (!now) { if (i % 3 === 0) R(c, x, y, 1, 1, '#fff6e0'); }
+      else if (i % 5 === 0) R(c, x, y, 1, 1, '#b8925e');
+    }
+    if (!now) for (const a of [-0.9, -0.3, 0.3, 0.9]) { const x = Math.round(cx + Math.cos(a) * 64), y = Math.round(cy + Math.sin(a) * 20); R(c, x - 1, y - 3, 2, 4, '#8a6438'); } // pegs and a string
+    // the socket for the starglass orb
+    disc(c, cx, cy, 12, '#8a6438'); disc(c, cx, cy, 10, '#3a2a20'); disc(c, cx, cy - 1, 8, '#2a1c16');
+    if (now) { disc(c, cx + 1, cy + 3, 7, '#e8cc90'); R(c, cx - 4, cy + 1, 9, 1, '#f6e2b0'); }
+    else R(c, cx - 9, cy - 1, 18, 1, '#b8925e');
+    // loose gold tiles, now scattered and dull
+    if (now) for (const [x, y] of [[238, 352], [246, 368], [228, 374], [252, 358]]) { R(c, x, y, 3, 2, '#9a7a3a'); R(c, x, y, 3, 1, '#c8a04a'); }
+    if (now) { drift(c, 98, 337, 40, 9); drift(c, 246, 338, 38, 7); drift(c, 98, 380, 22, 12); drift(c, 132, 389, 112, 11); drift(c, 186, 357, 14, 6); }
+  }
+  // one column: a plinth, and a shaft as tall as the builders got it (broken off, now)
+  function column(c, i, now) {
+    const [tx, ty] = COLS[i], X = tx * 16 + 2, base = ty * 16 + 14, ht = (now ? H_NOW : H_THEN)[i];
+    R(c, X - 2, base - 4, 16, 6, k); R(c, X - 1, base - 3, 14, 4, now ? '#c8a06a' : '#d8b47a'); R(c, X - 1, base - 3, 14, 1, '#f0d4a0');
+    if (ht <= 0) return;
+    const cols = ['#f6dca8', '#eed09a', '#e8c48a', '#d8b47a', '#e8c48a', '#b8925e'];
+    for (let s = 0; s < 6; s++) {
+      const hs = ht - (now && ht < 40 ? Math.floor(hash(i, s, 77) * 5) : 0), top = base - 4 - hs;
+      R(c, X + s * 2, top - 1, 2, hs + 1, k); R(c, X + s * 2 + (s === 0 ? 1 : 0), top, s === 0 ? 1 : 2, hs, cols[s]);
+    }
+    R(c, X - 1, base - 4 - ht, 1, ht, k); R(c, X + 12, base - 4 - ht, 1, ht, k);
+    if (ht >= 40) { const top = base - 4 - ht; R(c, X - 3, top - 5, 18, 6, k); R(c, X - 2, top - 4, 16, 4, now ? '#e2be86' : '#f0d09a'); R(c, X - 2, top - 4, 16, 1, '#fff0c8'); }
+    else if (!now) R(c, X, base - 4 - ht, 12, 1, '#c8a06a');                // a fresh course of mortar
+  }
+  function backWall(c, now) {
+    for (let r = 0; r < (now ? 2 : 3); r++) for (let i = 0; i < 6; i++) {
+      if (now && ((r === 1 && (i === 1 || i === 4)) || (i === 3))) continue;  // gaps where blocks fell
+      if (!now && r === 2 && i > 2) continue;                                   // the top course, half laid
+      block(c, 128 + i * 16 + (r % 2 ? 4 : 0), 406 - r * 9, now, 14, 10);
+    }
+    if (now) { block(c, 176, 409, true, 10, 7); block(c, 186, 411, true, 8, 5); drift(c, 126, 398, 100, 10); }
+    // past the wall: the column that toppled (now), or blocks waiting their turn (then)
+    if (now) {
+      R(c, 225, 402, 30, 13, k); R(c, 226, 403, 28, 11, '#e2be86'); R(c, 226, 403, 28, 3, '#f6dca8'); R(c, 226, 411, 28, 2, '#b8925e');
+      for (const x of [232, 240, 248]) R(c, x, 404, 1, 9, '#c8a06a');
+      disc(c, 225, 408, 6, k); disc(c, 225, 408, 5, '#d8b47a'); disc(c, 225, 408, 2, '#b8925e'); drift(c, 236, 409, 22, 6);
+    } else { block(c, 226, 406, false); block(c, 240, 406, false); block(c, 232, 397, false); }
+  }
+  function scaffold(c, now) {
+    if (now) { // one grey pole still leans on the tall column, and planks lie where they fell
+      for (let q = 0; q < 40; q++) R(c, 272 - Math.round(q * 0.35), 380 - q, 2, 1, q % 9 ? '#8a7e72' : k);
+      R(c, 224, 391, 26, 3, k); R(c, 225, 392, 24, 1, '#9a8a78'); R(c, 230, 386, 18, 3, k); R(c, 231, 387, 16, 1, '#8a7e72');
+      return;
+    }
+    for (const x of [251, 274]) { R(c, x, 322, 3, 62, k); R(c, x + 1, 323, 1, 60, '#a8743f'); }
+    for (const y of [338, 358]) { R(c, 249, y, 30, 4, k); R(c, 250, y + 1, 28, 2, '#c9915a'); }
+    R(c, 248, 320, 32, 3, k); R(c, 249, 321, 30, 1, '#c9915a');
+    R(c, 276, 323, 1, 22, '#e8dcc8'); block(c, 270, 345, false, 12, 8);    // a block on the pulley rope
+    // a ladder against the first finished column
+    for (const x of [124, 131]) for (let q = 0; q < 36; q++) R(c, x + Math.round(q * 0.1), 348 - q, 1, 1, '#8a5a2c');
+    for (let q = 2; q < 34; q += 6) R(c, 124 + Math.round(q * 0.1), 348 - q, 8, 1, '#a8743f');
+  }
+  function cradle(c, now) {
+    const X = 14 * 16, Y = 22 * 16;
+    if (now) { // splinters, bleached by the sun
+      R(c, X + 1, Y + 9, 14, 5, k); R(c, X + 2, Y + 10, 12, 3, '#9a8a78'); R(c, X + 3, Y + 6, 3, 5, k); R(c, X + 4, Y + 7, 1, 3, '#b8aa98'); R(c, X + 11, Y + 7, 3, 4, k); R(c, X + 12, Y + 8, 1, 2, '#b8aa98');
+      drift(c, X - 2, Y + 11, 20, 5); return;
+    }
+    R(c, X + 1, Y + 6, 14, 9, k); R(c, X + 2, Y + 7, 12, 7, '#a8743f'); R(c, X + 2, Y + 7, 12, 1, '#c9915a'); R(c, X + 3, Y + 13, 2, 2, k); R(c, X + 11, Y + 13, 2, 2, k);
+    disc(c, X + 8, Y + 2, 7, k); disc(c, X + 8, Y + 2, 6, '#5a4ab8'); disc(c, X + 8, Y + 2, 4, '#8a7ae8'); R(c, X + 5, Y - 1, 2, 2, '#e8e0ff'); R(c, X + 9, Y + 3, 1, 1, '#ffe8a0'); R(c, X + 7, Y, 1, 1, '#ffe8a0');
+  }
+  function outside(c, now) {
+    // a pile of cut blocks to the east
+    block(c, 305, 357, now); block(c, 319, 357, now); block(c, 311, 348, now); block(c, 306, 371, now);
+    if (now) { drift(c, 300, 362, 40, 9); }
+    else { R(c, 304, 352, 1, 14, '#e8dcc8'); }
+    // a cart: loaded then, broken now
+    const X = 19 * 16, Y = 25 * 16;
+    if (now) { R(c, X + 2, Y + 8, 26, 6, k); R(c, X + 3, Y + 9, 24, 4, '#8a7e72'); disc(c, X + 26, Y + 12, 5, k); disc(c, X + 26, Y + 12, 3, '#9a8a78'); R(c, X - 2, Y + 4, 10, 2, '#8a7e72'); drift(c, X, Y + 10, 30, 6); }
+    else { R(c, X + 2, Y + 4, 28, 9, k); R(c, X + 3, Y + 5, 26, 7, '#a8743f'); R(c, X + 3, Y + 5, 26, 1, '#c9915a'); for (const wx of [X + 7, X + 25]) { disc(c, wx, Y + 13, 4, k); disc(c, wx, Y + 13, 2, '#8a5a2c'); } block(c, X + 5, Y - 4, false, 10, 8); block(c, X + 16, Y - 4, false, 10, 8); R(c, X - 6, Y + 7, 9, 2, '#8a5a2c'); }
+    // to the west: blocks half swallowed by a dune (now), a stack of timber (then)
+    if (now) { block(c, 50, 372, true); block(c, 62, 366, true, 10, 8); drift(c, 44, 372, 40, 12); }
+    else for (let q = 0; q < 4; q++) { R(c, 50, 380 - q * 4, 28, 4, k); R(c, 51, 381 - q * 4, 26, 2, q % 2 ? '#c9915a' : '#a8743f'); }
+  }
+  function paintSite(c, now) { slab(c, now); for (let i = 0; i < COLS.length; i++) column(c, i, now); backWall(c, now); scaffold(c, now); cradle(c, now); outside(c, now); }
+  // whatever stands taller than its own tile is drawn again over the people walking behind it
+  function overOf(now) {
+    const ox = 32, oy = 272, cv = mk(320, 160), c = cv.getContext('2d'); c.translate(-ox, -oy);
+    const clip = (x, w, y, fn, y0 = 0) => { c.save(); c.beginPath(); c.rect(x, y0, w, y - y0); c.clip(); fn(); c.restore(); };
+    COLS.forEach(([tx, ty], i) => clip(tx * 16 - 4, 24, ty * 16, () => column(c, i, now)));
+    clip(120, 140, 400, () => backWall(c, now));
+    clip(236, 50, 368, () => scaffold(c, now));
+    clip(120, 20, 336, () => scaffold(c, now));
+    clip(220, 24, 352, () => cradle(c, now));
+    clip(296, 40, 352, () => outside(c, now)); clip(290, 50, 400, () => outside(c, now), 384); // the block pile; the cart's load
+    return (c2, cx, cy) => { const X = ox - cx, Y = oy - cy; if (X < W && Y < H && X + 320 > 0 && Y + 160 > 0) c2.drawImage(cv, X, Y); };
+  }
+
+  /* ---------- both Hourwells reach further south ---------- */
+  function extend(M, grass) {
+    const edge = grass ? 'T' : 'Y', g = grass ? '.' : ':', rows = M.rows.slice(0, grass ? 18 : 19);
+    while (rows.length < 28) rows.push(edge + edge + g.repeat(20) + edge + edge);
+    rows.push(edge.repeat(24));
+    const set = (x, y, ch) => { rows[y] = rows[y].slice(0, x) + ch + rows[y].slice(x + 1); };
+    const px = grass ? 10 : 11;                                             // the path down from the square
+    for (let y = 13; y <= 20; y++) { set(px, y, '='); set(px + 1, y, '='); }
+    set(13, 20, 'S');
+    if (grass) { set(3, 20, 'J'); set(20, 19, 'J'); set(4, 26, '*'); set(5, 26, '*'); set(20, 26, '*'); set(21, 26, '*'); set(5, 19, '*'); }
+    else { set(3, 20, 'K'); set(4, 26, 'K'); set(21, 26, 'o'); set(20, 19, 'K'); }
+    M.rows = rows;
+    const b0 = M.blockAt; M.blockAt = (x, y) => SOLID.has(x + ',' + y) || (b0 ? b0(x, y) : false);
+    const p0 = M.paint; M.paint = c => { if (p0) p0(c); paintSite(c, !grass); };
+    const o0 = M.over, ov = { f: null }; M.over = (c, cx, cy) => { if (o0) o0(c, cx, cy); (ov.f || (ov.f = overOf(!grass)))(c, cx, cy); };
+  }
+
+  /* ---------- the present: an old foundation nobody remembers ---------- */
+  const N = MAPS.hourwell; extend(N, false);
+  Object.assign(N.signs, { '13,20': "AN OLD FOUNDATION|Nobody in Hourwell remembers who laid these stones, or what they were meant to become.|Please don't climb the columns." });
+  async function socketNow() {
+    await say(fl('hw_unfinished') ? "The socket where the starglass orb was meant to sit. It's half full of sand.|Wherever the orb ended up, it never came here."
+      : "A round socket, as wide as a cartwheel, is cut into the middle of the floor. It's half full of sand.|Something was meant to sit here.");
+  }
+  const columnNow = h => () => say(h >= 40 ? 'A tall sandstone column with a finished capital on top... holding up nothing at all.' : h > 8 ? 'A sandstone column, snapped off at shoulder height. Its broken top is worn smooth by the wind.' : 'All that is left of this column is its base, poking out of the sand.');
+  N.use = Object.assign(N.use || {}, {
+    '11,22': socketNow, '12,22': socketNow,
+    '14,22': () => say(fl('hw_unfinished') ? "The splintered remains of the starglass orb's cradle, bleached grey by the sun.|The orb itself is long gone." : 'The splintered remains of a wooden cradle, bleached grey by the sun.'),
+    '14,25': () => say('A column drum lies on its side, half buried in sand. It must have toppled a long, long time ago.'),
+    '15,25': () => say('A column drum lies on its side, half buried in sand. It must have toppled a long, long time ago.')
+  });
+  COLS.forEach(([x, y], i) => { if (!N.use[x + ',' + y]) N.use[x + ',' + y] = columnNow(H_NOW[i]); });
+  async function unfinished() {
+    if (!fl('ht_space') || fl('hw_unfinished')) return;
+    setf('hw_unfinished'); World.p.moving = false;
+    await say("{P} stops at the edge of the old foundation.|These are the very stones the builders were laying, long ago. The temple for the Keeper of Space.");
+    await say("Sand has swallowed half the floor. The columns stop at different heights, as if the work ended in the middle of a day.|And the socket for the starglass orb is still empty.");
+    await say('...They never finished it.');
+    if (fl('ot_in')) await say('It looks a little like the Orrery Temple, far away behind the Starwatch observatory.|Maybe someone remembered this place, and finished the job up there instead.');
+  }
+  N.triggers = (N.triggers || []).concat([[11, 20], [12, 20], [10, 20], [13, 20], ...ON_SLAB].map(([x, y]) => ({ x, y, run: () => unfinished() })));
+  N.npcs.push({ id: 'hruin', look: 'kid', x: 9, y: 22, dir: 'down', wander: true, talk: async () => say("I play hide-and-seek up here! Nobody ever finds me behind the big column.|Grandpa says these stones are as old as the sundial. That's REALLY old.") });
+
+  /* ---------- long ago: the builders at work ---------- */
+  const T = MAPS.hour_then; extend(T, true);
+  Object.assign(T.signs, { '13,20': "FUTURE TEMPLE OF THE KEEPER OF SPACE|Roof-raising day: when it's ready!|Mind the falling blocks." });
+  const heard = f => async () => { setf('ht_space'); await f(); };
+  T.use = Object.assign(T.use || {}, {
+    '11,22': () => say('A freshly cut socket, as wide as a cartwheel. Its edges are still sharp.'), '12,22': () => say('A freshly cut socket, as wide as a cartwheel. Its edges are still sharp.'),
+    '14,22': heard(() => say("A purple orb of starglass rests in a padded wooden cradle. Tiny lights drift slowly inside it, like stars.|A tag on the cradle reads: DO NOT TOUCH. FOR THE ROOF-RAISING DAY."))
+  });
+  T.npcs.push(
+    { id: 'tarch', look: 'clerk', x: 9, y: 20, dir: 'down', talk: heard(async () => {
+      await say("ARCHITECT: Welcome to the building site of the Temple of the Keeper of Space!|The Keeper of Time has its temple up north. This one is for its partner, so the two Keepers can watch over Hourwell side by side.");
+      await say("ARCHITECT: Twelve columns, a dome painted like the night sky, and right in the middle, an orb of starglass.|It'll take years, of course. But that's the nice thing about building next to the Keeper of Time. We have all the time in the world!");
+    }) },
+    { id: 'tmason', look: 'worker', x: 15, y: 23, dir: 'right', talk: heard(() => say("MASON: Two columns up, four on the way, and six more after that.|The architect wants a dome like the night sky. I'd settle for a roof that keeps the sand out of my lunch.")) },
+    { id: 'tcarry', look: 'man2', x: 18, y: 22, dir: 'right', talk: heard(() => say("WORKER: Careful, these blocks are heavy! Every one of them is going into the space temple.|When it's finished, folks will come from all over the valley just to stand under that dome.")) },
+    { id: 'tkid', look: 'kid4', x: 5, y: 22, dir: 'right', wander: true, talk: heard(() => say("When the space temple's done, there's going to be a festival with a thousand lanterns!|Mom says I'll be all grown up by then. That's FOREVER.")) });
+  // the caravan elder stood inside the market tent's wall: out in front of it instead
+  const cv = T.npcs.find(n => n.id === 'tcarav'); if (cv) Object.assign(cv, { x: 7, y: 17, dir: 'right' });
 }
 
 </script>
@@ -12309,7 +12640,7 @@ function drawFallow(c, cx, cy) {
 Object.assign(MAPS, {
   fallow_inn: innOf('Fallowmere', 'fallow', 4, 6, [{ id: 'trav', look: 'man', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I came for one night. That was three weeks ago. The pie here is dangerous.") }], 'Guest book: "Woke up to a Nibbit eating my hat. 10/10, would stay again."'),
   fallow_shop: shopOf('Fallowmere', 'fallow', 20, 6, [{ id: 'cust', look: 'lass', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Every Berry Tonic on these shelves was picked a mile from here. That's why they taste so good!") }]),
-  fallow_farm: houseOf("Farmhouse", 'fallow', 9, 17, [{ id: 'fwife', look: 'mom', x: 6, y: 3, dir: 'down', talk: async () => { await say("Come in, come in! You look like you've walked a long way. Sit, have some stew."); await healAll(); await say('A bowl of warm stew later, your whole team feels great!'); } }]),
+  fallow_farm: houseOf("Farmhouse", 'fallow', 9, 17, [{ id: 'fwife', look: 'mom', x: 7, y: 3, dir: 'down', talk: async () => { await say("Come in, come in! You look like you've walked a long way. Sit, have some stew."); await healAll(); await say('A bowl of warm stew later, your whole team feels great!'); } }]),
   fallow_mill: houseOf("Miller's House", 'fallow', 20, 17, [{ id: 'miller', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("Fifty years that mill's been turning. My grandfather built it, and a Galecrest kept the sails spinning when the wind died down.|These days the wind does it alone. But I still leave a seed cake out, just in case.") }])
 });
 TOWNS.push({ id: 'fallow', n: 'Fallowmere', at: ['fallow', 4, 7], ok: () => fl('v_fallow') });
@@ -12325,13 +12656,13 @@ MAPS.oasis = {
     ['=', 0, 8, 5, 1], ['=', 4, 3, 1, 10], ['=', 19, 3, 1, 10], ['=', 4, 3, 16, 1], ['=', 4, 12, 16, 1], ['=', 19, 10, 5, 1],
     ['~', 8, 5, 8, 6], [':', 8, 5], [':', 15, 5], [':', 8, 10], [':', 15, 10], ['+', 11, 11, 2, 1],
     ['J', 7, 5], ['J', 16, 5], ['J', 7, 10], ['J', 16, 10], ['J', 6, 7], ['J', 17, 8], ['J', 21, 4], ['J', 2, 11],
-    ['d', 1, 1, 3, 2], ['d', 20, 1, 3, 2], ['d', 21, 17, 2, 2], ['d', 7, 18, 2, 1], ['o', 2, 5], ['Y', 21, 7], ['Y', 15, 18], ['S', 2, 9]], rectsOf(OASIS_B)),
+    ['d', 1, 1, 3, 2], ['d', 20, 1, 3, 2], ['d', 21, 17, 2, 2], ['o', 2, 5], ['Y', 21, 7], ['Y', 15, 18], ['S', 2, 9]], rectsOf(OASIS_B)),
   buildings: OASIS_B,
   warps: [{ x: 0, y: 8, to: 'glassdune', tx: 44, ty: 6, dir: 'left' }, { x: 23, y: 10, to: 'hourwell', tx: 1, ty: 10, dir: 'right' }],
   signs: { '2,9': "PALMCREST OASIS|The only fresh water between Sandmere and Hourwell.|Drink, rest, trade. And please don't swim with the Sunkoi." },
   paint: c => paintOasis(c),
   npcs: [
-    { id: 'otrade', look: 'nomad', x: 11, y: 3, dir: 'down', talk: async () => say("Welcome to the market! Glass from the dunes, spice from the south, and a cold drink from the pool.|Everyone passes through Palmcrest sooner or later. Even the Gloam stopped for water once. They didn't tip.") },
+    { id: 'otrade', look: 'nomad', x: 14, y: 3, dir: 'down', talk: async () => say("Welcome to the market! Glass from the dunes, spice from the south, and a cold drink from the pool.|Everyone passes through Palmcrest sooner or later. Even the Gloam stopped for water once. They didn't tip.") },
     { id: 'okid', look: 'kid2', x: 13, y: 12, dir: 'up', wander: true, talk: async () => say("There's a golden Sunkoi in the pool! My mom says if you see it, you get a wish.|I've seen it nine times. I'm saving the wishes.") },
     { id: 'oold', look: 'elder', x: 18, y: 6, dir: 'left', talk: async () => say("This pool never dries, not even in the worst summer. They say the Keeper of Time stopped time here once, just to keep it cool.|Whether that's true or not, it's the best water in the valley.") },
     { id: 'ocamel', look: 'nomad', x: 5, y: 6, dir: 'right', talk: async () => say(fl('sunniva') ? "The caravans run again now that the sandstorms have settled. Hourwell's sundial is ticking, they say." : "My caravan's heading to Hourwell. The sandstorms there have been strange lately. Hot one minute, freezing the next.") },
@@ -12415,7 +12746,7 @@ function drawFord(c, cx, cy) {
 Object.assign(MAPS, {
   ford_inn: innOf('Lumen Ford', 'ford', 5, 6, [{ id: 'trav', look: 'stargazer', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I'm on my way up to Starwatch. Everyone says to rest here first. Everyone is right. My legs already hurt.") }], 'Guest book: "Watched the river lanterns from the window all night. Didn\'t sleep a wink. Worth it."'),
   ford_shop: shopOf('Lumen Ford', 'ford', 19, 6, [{ id: 'cust', look: 'hiker', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Climbing Starfall Ridge? Buy more Tonics than you think you need. Then buy a few more.") }]),
-  ford_house: houseOf("Ferryman's House", 'ford', 6, 16, [{ id: 'ferry', look: 'sailor', x: 6, y: 3, dir: 'down', talk: async () => say("Before the bridge, I rowed folks across this river every day. Forty years!|Now I just row for fun. And for the river lanterns, every Lantern Night.") }]),
+  ford_house: houseOf("Ferryman's House", 'ford', 6, 16, [{ id: 'ferry', look: 'sailor', x: 7, y: 3, dir: 'down', talk: async () => say("Before the bridge, I rowed folks across this river every day. Forty years!|Now I just row for fun. And for the river lanterns, every Lantern Night.") }]),
   ford_lamp: houseOf("Lantern Mender's House", 'ford', 21, 17, [{ id: 'mender', look: 'elder', x: 7, y: 3, dir: 'left', talk: async () => say(fl('ch4') ? "When the Gloam fell, every lantern in my workshop lit up at once. All by themselves!|Strangest night of my life. Happiest, too." : "Some of these lanterns floated here from Hollowbrook. Some from Kindle Summit. One even came down from Starwatch.|Every lantern finds its way home eventually. That's what I tell the ones I fix.") }])
 });
 TOWNS.push({ id: 'ford', n: 'Lumen Ford', at: ['ford', 5, 7], ok: () => fl('v_ford') });
@@ -17433,9 +17764,11 @@ for (const k in LOOKS) if (LOOKS[k].fit) for (const s of ['top', 'bottom', 'hat'
     const ex = exitsOf(M), at = (x, y) => ex.get(y * M.w + x);
     const g = ent(Object.assign({}, e, { talk: null, tamer: null, cond: null, wander: false, ghost: 1, mv: null, emote: null, def: null }));
     const here = at(g.x, g.y);
-    if (here && here.door) return; // already in the doorway: in they go
+    if (here && here.door && !e.exitDir) return; // already in the doorway: in they go
     const pass = (x, y) => (!M.solid[y * M.w + x] || !!at(x, y)) && !(World.p.x === x && World.p.y === y);
-    let path = here ? [] : bfs(M, g.x, g.y, (x, y) => !!at(x, y), pass);
+    // a scene can say which way someone is headed (exitDir: 'left' leaves by the west edge); otherwise the nearest way out
+    const want = e.exitDir, toWant = want && bfs(M, g.x, g.y, (x, y) => { const t = at(x, y); return !!t && t.seam === want; }, pass);
+    let path = toWant || (here ? [] : bfs(M, g.x, g.y, (x, y) => !!at(x, y), pass));
     if (!path) path = bfs(M, g.x, g.y, (x, y) => !seenAt(x, y, 8), pass); // no way out: at least get out of sight
     Object.assign(g, { path: path || [], fading: !path, check: 1, out: 0 });
     GH.push(g);
@@ -17481,11 +17814,13 @@ for (const k in LOOKS) if (LOOKS[k].fit) for (const s of ['top', 'bottom', 'hat'
   World.load = function (id, x, y, dir, seamless) {
     const old = this.map, oldN = npcs.slice(), ox = old && old.placed && MAPS[id].placed ? old.gx - MAPS[id].gx : null, oy = ox == null ? 0 : old.gy - MAPS[id].gy;
     loading = 1; let r; try { r = ld.apply(this, arguments); } finally { loading = 0; }
-    if (!seamless || ox == null || old === this.map) { GH.length = 0; return r; }
+    if (!seamless || ox == null || old === this.map) { GH.length = 0; SHOWN.clear(); return r; } // nothing stays in view across a fade or a door
     // stepping into the next area: the view hardly moves, so whoever is walking off keeps walking
     camX = (this.cx || 0) + ox * 16; camY = (this.cy || 0) + oy * 16;
     for (const g of GH) { g.x += ox; g.y += oy; if (g.mv) { g.mv.fx += ox; g.mv.fy += oy; } }
-    for (const e of oldN) if (e.def) SHOWN.set(e.def, true); // the people behind you stay put while you can see them
+    // the people behind you stay as they are while you can see them: whoever is standing there now, and nobody who
+    // already left (a note from an earlier look at this area must not bring them back)
+    for (const n of old.npcs || []) SHOWN.set(n, oldN.some(e => e.def === n));
     // anyone here who was in view a moment ago but is gone now walks off rather than vanishing
     const st = this.stash[id] || {};
     for (const n of this.map.npcs || []) {
@@ -17695,12 +18030,190 @@ mirage = function (c, cx, cy, mx, my) {
       n.x = x; n.y = y; n.dir = 'left';
     }
   }
+  // and everywhere: wanderers keep off doorways, the step in front of a door, doormats and the step inside one,
+  // and the mouths of caves and stairs, so nobody strolls into a wall or parks in your way
+  function doorways(M) {
+    if (M.doorKeep) return M.doorKeep;
+    const K = new Set(M.keepClear || []);
+    for (const b of M.buildings || []) if (b.door) { const [x, y] = b.door; K.add(x + ',' + y); K.add(x + ',' + (y + 1)); }
+    for (const w of M.warps || []) if (!w.seam) K.add(w.x + ',' + w.y);
+    for (const k in M.doors || {}) K.add(k);
+    if (M.indoor && M.rows && typeof M.rows !== 'function') M.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'm') { K.add(x + ',' + y); K.add(x + ',' + (y - 1)); } });
+    return (M.doorKeep = K);
+  }
   const cw0 = canWalk;
   canWalk = function (x, y, e) {
     const M = World.map;
-    if (e && e.wander && M && M.keepClear && M.keepClear.has(x + ',' + y)) return false;
+    if (e && e.wander && M && doorways(M).has(x + ',' + y)) return false;
     return cw0(x, y, e);
   };
+}
+
+/* ---------- nobody in an area has a twin ---------- */
+// After the everyday looks are shared out, two people in one area can still end up looking the same. The second one
+// gets a free look of the same age and kind (one from their own line of work first), or else a recoloured copy of
+// their own look: new hair, new shirt. Uniforms stay uniforms (Gloam grunts, guards, the echoes in the ruins), and
+// one person written in twice for different points in the story keeps one look.
+{
+  const UNIFORM = new Set(['grunt', 'guard', 'echo', 'player']);
+  const FAMS = [
+    ['wmn1', 'wmn2', 'wmn3', 'wmn4', 'wmn5', 'wmn6', 'lass', 'mom', 'girl', 'girl3', 'clerkf', 'hikerf'],
+    ['man', 'man2', 'man3', 'man4', 'man5', 'hiker', 'worker', 'fisher', 'sailor', 'miner', 'nomad', 'clerk'],
+    ['gran', 'gran2'], ['elder', 'gramps', 'gramps2'], ['girl2', 'little'], ['kid', 'kid2', 'kid3', 'kid4']];
+  const ROLE = { hiker: ['man5', 'hikerf'], explorer: ['hikerf'], stargazer: ['wmn2'], nomad: ['wmn6'], miner: ['man2'], worker: ['man2', 'wmn5'],
+    fisher: ['man2'], sailor: ['wmn2'], clerk: ['clerkf'], lass: ['wmn1', 'wmn3', 'wmn6'], mom: ['wmn1', 'wmn3', 'wmn6'] };
+  const HAIR = [['#3a2a1a', '#24180e'], ['#e8cf7a', '#b89a4a'], ['#c8483a', '#8a2a22'], ['#2b2430', '#17121b'], ['#7a4a2c', '#52301c'], ['#9a9aa8', '#6a6a7a'], ['#5a3a7a', '#3a2454']];
+  const SHIRT = [['#4f9ae0', '#2f6aa8'], ['#5fae46', '#3a7a2a'], ['#e8693a', '#a8402a'], ['#9a6ac0', '#6a4890'], ['#f2c443', '#c0901f'], ['#3fa89a', '#2a7a70'], ['#d0506a', '#9a3048']];
+  const fem = l => !!(LOOKS[l] && LOOKS[l].fem);
+  const famOf = l => FAMS.find(f => f.includes(l));
+  const hashId = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const base = id => id.replace(/\d+$/, '');
+  // a recoloured copy of a look (each one made once and shared)
+  function variant(l, used) {
+    for (let k = 1; k < 12; k++) {
+      const id = l + '_v' + k; if (used.has(id)) continue;
+      if (!LOOKS[id]) {
+        const lum = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11; };
+        const L = LOOKS[l], h = HAIR.filter(c => Math.abs(lum(c[0]) - lum(L.h || '#000000')) > 40), s = SHIRT.filter(c => c[0] !== L.c);
+        const q = hashId(l), [hh, HH] = h[(q + k) % h.length], [cc, CC] = s[(Math.floor(q / 7) + k * 3) % s.length];
+        LOOKS[id] = Object.assign({}, L, { h: hh, H: HH, c: cc, C: CC, fit: L.fit ? Object.assign({}, L.fit) : L.fit });
+      }
+      return id;
+    }
+    return l;
+  }
+  let changed = 0; const TW = window.TWINS_LOG = [];
+  for (const mid in MAPS) {
+    const M = MAPS[mid], people = (M.npcs || []).filter(n => n.look && !n.spr && !n.paintE && LOOKS[n.look]);
+    const used = new Map(); // look -> the person wearing it
+    for (const n of people) {
+      if (UNIFORM.has(n.look)) continue;
+      const other = used.get(n.look);
+      // the same person at another point in the story (ned / ned2, juno / juno2): never on screen together
+      if (!other || (base(other.id) === base(n.id) && String(other.cond) !== String(n.cond))) { if (!other) used.set(n.look, n); continue; }
+      const taken = new Set(used.keys()), f = fem(n.look);
+      // a tamer keeps the outfit of their line of work: a colleague's look, or their own in new colours
+      const opts = [...(ROLE[n.look] || []), ...(n.tamer ? [] : famOf(n.look) || [])].filter(l => LOOKS[l] && l !== n.look && !taken.has(l) && fem(l) === f);
+      const pick = opts.length ? opts[hashId(mid + ':' + n.id) % Math.min(opts.length, (ROLE[n.look] || []).filter(l => opts.includes(l)).length || opts.length)] : variant(n.look, taken);
+      TW.push(mid + ':' + n.id + ' ' + n.look + '>' + pick); n.look = pick; used.set(pick, n); changed++;
+    }
+    // a pair of tamers shows both of them in battle: keep each one's picture of the other up to date
+    for (const n of people) if (n.tamer && n.tamer.look2) {
+      const mate = people.find(o => o !== n && o.tamer && o.tamer.flag && o.tamer.flag === n.tamer.flag);
+      if (mate) n.tamer.look2 = mate.look;
+    }
+  }
+  window.TWINS_FIXED = changed;
+}
+
+/* ---------- 'r' is coral only out at sea ---------- */
+// The islands made 'r' (their coral shoals) solid everywhere, which also walled off the rippled glass sand that
+// Glassdune Road is paved with. Now it's solid only on the Gale Sea, where it really is coral.
+SOLID_OUT.delete('r');
+{
+  const M = MAPS.galesea, b0 = M && M.blockAt;
+  if (M) M.blockAt = (x, y) => (M.rows[y] && M.rows[y][x] === 'r') || (b0 ? b0(x, y) : false);
+}
+
+/* ---------- Palmcrest: a mouse in the house ---------- */
+// The Water-Keeper stands on the table because an Excavole has dug up through the floorboards. It dives into the floor
+// and pops up elsewhere the first two times you go for it; the third time it's cornered and fights. Win or catch it,
+// and the Water-Keeper climbs down and gives you a reward.
+{
+  const M = MAPS.oasis_house, wk = M && M.npcs.find(n => n.id === 'wkeep');
+  if (wk) {
+    const HOLES = [[8, 5], [2, 6], [8, 2]], idle = wk.talk;
+    let dodges = 0;
+    async function keeperTalk() {
+      if (!npc('okmouse')) return idle();
+      if (!fl('ok_mouse')) {
+        setf('ok_mouse');
+        await say("WATER-KEEPER: Eek! Don't come any closer! Well, YOU can come closer. IT can't!|There's a mouse in the house! It popped right up through the floorboards!");
+        return say("WATER-KEEPER: I keep the whole oasis clean, you know. Forty-one Sunkoi in that pool, and not one of them has ever dug a hole in my floor.|Please, tamer, get it out of here! I'll make it worth your while, I promise!");
+      }
+      return say(dodges ? "WATER-KEEPER: Corner it! It can't dig forever!" : "WATER-KEEPER: It's still in here! I can hear it scratching! I am NOT coming down until it's gone!");
+    }
+    async function mouseTalk() {
+      const m = npc('okmouse'), p = World.p; if (!m) return;
+      p.moving = false; faceTo(m, p);
+      if (dodges < 2) {
+        dodges++; Snd.cry && Snd.cry('excavole'); await emote(m, '!');
+        await say(dodges === 1 ? "The Excavole squeaks and dives into a hole in the floorboards!|...It pops right back up on the other side of the room, sand all over its whiskers."
+          : "The Excavole squeaks and dives into the floor again!|...It pops up somewhere else. It seems to think this is a game.");
+        const d = ([x, y]) => Math.abs(x - p.x) + Math.abs(y - p.y);
+        const [x, y] = HOLES.filter(([x, y]) => !(x === m.x && y === m.y) && !World.npcs.some(n => n.x === x && n.y === y)).sort((a, b) => d(b) - d(a))[0] || [m.x, m.y];
+        Snd.sfx('crack'); Object.assign(m, { x, y, ox: x, oy: y, mv: null });
+        if (npc('wkeep')) await say(dodges === 1 ? 'WATER-KEEPER: THERE! It went THERE!' : "WATER-KEEPER: Oh, it's so FAST! Corner it, tamer!");
+        return;
+      }
+      await say('The Excavole has dug itself into a corner. It puffs up its cheeks and squares up to you!');
+      const r = await fight({ wild: mkMon('excavole', 36), bg: 'canyon', intro: 'The mouse in the house is a wild EXCAVOLE!' });
+      if (r === 'run') { dodges = 1; return say('The Excavole scurries back under the rug...'); }
+      if (r !== 'win' && r !== 'caught') return;
+      setf('ok_mouse_done'); hide('okmouse');
+      const w = npc('wkeep');
+      if (w) {
+        const spot = [[7, 3], [4, 3], [6, 2], [7, 4]].find(([x, y]) => !(World.p.x === x && World.p.y === y) && !World.npcs.some(n => n !== w && n.x === x && n.y === y)) || [7, 3];
+        Snd.sfx('bump'); Object.assign(w, { x: spot[0], y: spot[1], mv: null }); faceTo(w, World.p);
+      }
+      await say(r === 'caught' ? "WATER-KEEPER: You... caught it? So now it's YOUR mouse?|Well! As long as it lives in your house and not mine." : "WATER-KEEPER: Is it gone? Really, truly gone?|...Phew. Thank you, thank you!");
+      await say("WATER-KEEPER: Here, these are for you. A traveling candy-maker left them as thanks for a cold drink.|I was saving them for something special. This counts!");
+      await give('wickcandy', 2);
+      await say("WATER-KEEPER: Now if you'll excuse me, I have a floor to fix. And forty-one Sunkoi to count.");
+    }
+    Object.assign(wk, { cond: () => !fl('ok_mouse_done'), talk: () => keeperTalk() });
+    M.npcs.push(
+      { id: 'wkeep2', look: wk.look, x: 7, y: 3, dir: 'left', keepLook: 1, cond: () => fl('ok_mouse_done'), talk: () => idle() },
+      { id: 'okmouse', spr: 'excavole', big: 20, x: 8, y: 5, dir: 'left', wander: true, cond: () => !fl('ok_mouse_done'), talk: () => mouseTalk() });
+  }
+}
+
+/* ---------- Dustway Canyon: the jars, before anyone explains them ---------- */
+// A cart lost a crate on the canyon road. Its jars spilled across the sand, all dark except one, and you walk right
+// past it on the way to Sandmere. The grunt guarding the road now sees you whichever lane you take.
+{
+  const M = MAPS.dustway, X = 17 * 16, Y = 12 * 16, K = '#2a1f2a';
+  const jar = (c, x, y, side, lit) => {
+    if (side) { R(c, x, y + 1, 8, 5, K); R(c, x + 1, y + 2, 6, 3, lit ? '#ffe9a0' : '#8fb0c4'); R(c, x + 7, y + 2, 2, 3, '#8a5a3a'); R(c, x + 2, y + 2, 3, 1, '#e8f4ff'); return; }
+    R(c, x, y, 6, 8, K); R(c, x + 1, y + 2, 4, 5, lit ? '#ffe9a0' : '#8fb0c4'); R(c, x + 1, y, 4, 2, '#8a5a3a'); R(c, x + 1, y + 2, 1, 3, '#e8f4ff');
+  };
+  const p0 = M.paint;
+  M.paint = c => {
+    p0 && p0(c);
+    // the crate, split along one side, its lid flung off into the sand
+    R(c, X + 1, Y + 3, 14, 11, K); R(c, X + 2, Y + 4, 12, 9, '#b07a44');
+    for (const yy of [6, 9, 12]) R(c, X + 2, Y + yy, 12, 1, '#7a4e2a');
+    R(c, X + 10, Y + 3, 5, 11, '#d9b27a'); R(c, X + 10, Y + 3, 1, 11, K); R(c, X + 3, Y + 1, 1, 3, K);
+    R(c, X + 3, Y + 15, 12, 1, 'rgba(60,30,10,.25)');
+    R(c, X + 18, Y + 1, 12, 3, K); R(c, X + 19, Y + 1, 10, 2, '#c99660');
+    jar(c, X + 14, Y + 8, true); jar(c, X + 23, Y + 6, false); jar(c, X + 27, Y + 9, true);
+    R(c, X + 20, Y + 13, 2, 1, '#cfe6f2'); R(c, X + 24, Y + 14, 1, 1, '#cfe6f2'); R(c, X + 29, Y + 4, 1, 1, '#cfe6f2'); // shards of glass
+  };
+  const b0 = M.blockAt;
+  M.blockAt = (x, y) => (y === 12 && (x === 17 || x === 18)) || (b0 ? b0(x, y) : false);
+  // the last jar still glows, until you've watched its light slip away
+  const d0 = M.draw;
+  M.draw = (c, cx, cy) => {
+    d0 && d0(c, cx, cy);
+    if (fl('dw_jar')) return;
+    const x = X + 19 - cx, y = Y + 9 - cy, a = 0.55 + Math.sin(G.time * 3) * 0.2;
+    c.fillStyle = `rgba(255,214,110,${(a * 0.22).toFixed(2)})`; c.fillRect(x - 6, y - 6, 18, 16);
+    c.fillStyle = `rgba(255,224,130,${(a * 0.5).toFixed(2)})`; c.fillRect(x - 2, y - 3, 10, 11);
+    jar(c, x, y - 1, false, true);
+  };
+  M.use = Object.assign({}, M.use, { '17,12': () => say(fl('dw_jar') ? 'A split crate of glass jars, every one of them dark. The lids are stamped in purple ink: PROPERTY OF THE GLOAM.' : 'Glass jars spill out of a split crate. One of them still glows.'), '18,12': () => say('A split crate of glass jars. The lids are stamped in purple ink: PROPERTY OF THE GLOAM.') });
+  async function spilled() {
+    if (fl('dw_jar')) return; setf('dw_jar');
+    World.p.moving = false;
+    await say("A broken crate lies by the side of the road. Glass jars have spilled out of it across the sand.|They're all dark... except one. Inside it, a wisp of lantern light swirls around and around.");
+    Snd.sfx('crack');
+    await say("Its lid is cracked. The little light finds the crack, slips out, and drifts away on the wind...|...then fades. Who would bottle up lantern light?");
+  }
+  const dcg = M.npcs.find(n => n.id === 'dcg');
+  M.triggers = (M.triggers || []).concat(
+    [13, 14].flatMap(y => [17, 18, 19].map(x => ({ x, y, run: () => spilled() }))),
+    // the grunt watches both lanes of the road
+    [21, 22, 23, 24].map(x => ({ x, y: 14, run: () => { const n = World.npcs.find(e => e.id === 'dcg'); if (n && dcg && !fl(dcg.tamer.flag)) return tamerSpot(n); } })));
 }
 
 </script>

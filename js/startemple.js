@@ -156,7 +156,7 @@ MAPS.stemple = {
     '13,19': "A plaque of star-glass:|'THE GREAT RING, that holds every world in its place. Every star once. The crown star last.'|'Those who cannot find the way should look at where they cannot go.'" },
   items: [{ x: 15, y: 32, item: 'cometlantern', n: 3, flag: 'i_ot1' }, { x: 6, y: 20, item: 'grandtonic', n: 2, flag: 'i_ot2' }],
   triggers: OT.flatMap(b => b.cells.map(([x, y]) => ({ x, y, run: () => otStep(b, x, y) })).concat([{ x: b.pad[0], y: b.pad[1], run: () => otPad(b) }])),
-  paint: c => paintTemple(c),
+  paint: c => paintOrrery(c),
   draw: (c, cx, cy) => drawTemple(c, cx, cy),
   hud: () => shootingStars(),
   enter: () => templeEnter(),
@@ -204,7 +204,7 @@ async function otSolve(b) {
   if (OT.every(o => fl(o.id))) await say('Far above, the singing swells. The way to the Keeper of Space is open.');
 }
 // the temple's pillars, the dais and the inlaid orrery stay put, so they're painted once
-function paintTemple(c) {
+function paintOrrery(c) {
   const k = '#1a1238';
   for (const [x, y] of OT_PILLARS) {
     const X = x * 16, Y = y * 16;

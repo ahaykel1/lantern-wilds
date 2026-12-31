@@ -315,7 +315,7 @@ Object.assign(MAPS, {
       { id: 'w2', look: 'miner', x: 12, y: 1, dir: 'down', cond: () => !fl('tessa'), talk: async () => say("WORKER: Keeper Tessa's orders. Earn her crest and we'll let you through.") },
       { id: 'smith', look: 'worker', x: 18, y: 8, dir: 'left', wander: true, talk: async () => say(fl('works') ? "Look at those lamps shine! Coppervale feels like home again." : "The Gloam marched into the Works and switched off every lantern core. Without the Works, no new lanterns!") },
       { id: 'fan', look: 'shop2', x: 25, y: 9, dir: 'down', wander: true, talk: async () => say("The Outfitters sells every color you can think of. But the little boutiques in other towns have clothes you can't get here!") },
-      { id: 'kidc', look: 'kid', x: 31, y: 13, dir: 'left', talk: async () => say("I made a wish at the fountain. I wished for Works Goggles!") },
+      { id: 'kidc', look: 'kid', x: 33, y: 13, dir: 'left', talk: async () => say("I made a wish at the fountain. I wished for Works Goggles!") },
       { id: 'girl', look: 'girl', x: 7, y: 15, dir: 'down', talk: async () => say(fl('works') ? "Keeper Tessa's back at her hall! Her SPARK wildlings are faster than lightning." : "It's so dark... My Fizzlet's static is the only light we have left.") }]
   },
   works: {
@@ -521,6 +521,7 @@ async function worksMott() {
     await emote(t, '!'); Snd.sfx('pop'); await say('With the siphon dead, Tessa wriggled out of her ropes!');
     await walkUpTo(t);
     await say("TESSA: Phew! Thanks, kid. Those creeps tied me up when I tried to pull the plug on their siphon.|I'm Tessa, the Keeper of the Coppervale Trial Hall.");
+    await say("TESSA: They were bottling the light from my cores. Glass jars, crate after crate of them, all glowing like little lanterns.|They wheeled a cartload out the back right before you showed up. Who steals a jar of light?");
     await say("TESSA: Let me reset these cores. Come see me at the hall afterward. I owe you a proper battle!");
   }
   const j = npc('juno');
@@ -529,7 +530,7 @@ async function worksMott() {
   saveGame();
 }
 async function talkTessa() {
-  if (fl('tessa')) return say("TESSA: Skyreach Trail is open to you now. Galeholm sits at the top, and Keeper Soren with it.|Hey... the Gloam took a lot of light from my Works. Wherever they're carrying it, it can't be for anything good.");
+  if (fl('tessa')) return say("TESSA: Skyreach Trail is open to you now. Galeholm sits at the top, and Keeper Soren with it.|Hey... the Gloam carted a lot of light out of my Works, jar after jar of it. Wherever they're taking it, it can't be for anything good.");
   await say("TESSA: There's my hero! The cores are humming again, and the whole town's lit up.|Now, as promised, a proper trial. My SPARK wildlings are faster than lightning. Keep up!");
   const r = await fight({ trainer: { name: 'Keeper Tessa', look: 'tessa', team: [['fizzlet', 20], ['stormoth', 21], ['stormstoat', 23]], lose: 'TESSA: Ha! You totally out-sparked me!' }, bg: 'works', music: 'boss', reward: 1800 });
   if (r !== 'win') return;
@@ -582,7 +583,7 @@ async function beaconEvent() {
   const r = await fight({ trainer: { name: 'Vesper', look: 'vesper', team: [['granitusk', 27], ['stormoth', 27], ['kilnhorn', 29]], lose: 'VESPER: ...Interesting. Your light does not flicker.' }, bg: 'peak', music: 'boss', reward: 3000 });
   if (r !== 'win') return;
   Snd.play('peak');
-  await say("VESPER: Your light burns brighter than I expected.|No matter. We have gathered enough.");
+  await say("VESPER: Your light burns brighter than I expected.|No matter. Those tanks will fill a great many jars. We have gathered enough.");
   const jx = p.x === 6 ? 7 : 6, j = spawn({ id: 'juno', look: 'juno', x: jx, y: 11, dir: 'up' });
   await walk(j, 'up', 1, 0.14);
   await say("JUNO: {P}! I came as fast as I could!");
@@ -595,7 +596,8 @@ async function beaconEvent() {
   await fade(1, 160, '#fff8e0'); await wait(150); await fade(0, 700); G.fade.c = '#000';
   Snd.jingle('crest'); await say('With the siphons gone, the Great Lantern roars back to life!');
   await pan(); faceTo(j, p);
-  await say("JUNO: Whoa... it's so bright! You can probably see it from Hollowbrook!|Whatever the Gloam is planning with all that stolen light, we'll stop them. Together, okay?");
+  await say("JUNO: Whoa... it's so bright! You can probably see it from Hollowbrook!|...Did you see what was stacked behind those tanks? Crates of glass jars. They're bottling up the light!");
+  await say("JUNO: Whatever the Gloam is planning with all those jars, we'll stop them. Together, okay?");
   await say("JUNO: I'm going to tell Warden Ivy everything. Keep training, {P}. Something tells me this is just the beginning.");
   await walk(j, 'down', 2, 0.16); hide('juno');
   setf('ch2'); saveGame();

@@ -127,7 +127,7 @@ function drawFallow(c, cx, cy) {
 Object.assign(MAPS, {
   fallow_inn: innOf('Fallowmere', 'fallow', 4, 6, [{ id: 'trav', look: 'man', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I came for one night. That was three weeks ago. The pie here is dangerous.") }], 'Guest book: "Woke up to a Nibbit eating my hat. 10/10, would stay again."'),
   fallow_shop: shopOf('Fallowmere', 'fallow', 20, 6, [{ id: 'cust', look: 'lass', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Every Berry Tonic on these shelves was picked a mile from here. That's why they taste so good!") }]),
-  fallow_farm: houseOf("Farmhouse", 'fallow', 9, 17, [{ id: 'fwife', look: 'mom', x: 6, y: 3, dir: 'down', talk: async () => { await say("Come in, come in! You look like you've walked a long way. Sit, have some stew."); await healAll(); await say('A bowl of warm stew later, your whole team feels great!'); } }]),
+  fallow_farm: houseOf("Farmhouse", 'fallow', 9, 17, [{ id: 'fwife', look: 'mom', x: 7, y: 3, dir: 'down', talk: async () => { await say("Come in, come in! You look like you've walked a long way. Sit, have some stew."); await healAll(); await say('A bowl of warm stew later, your whole team feels great!'); } }]),
   fallow_mill: houseOf("Miller's House", 'fallow', 20, 17, [{ id: 'miller', look: 'man', x: 7, y: 3, dir: 'left', talk: async () => say("Fifty years that mill's been turning. My grandfather built it, and a Galecrest kept the sails spinning when the wind died down.|These days the wind does it alone. But I still leave a seed cake out, just in case.") }])
 });
 TOWNS.push({ id: 'fallow', n: 'Fallowmere', at: ['fallow', 4, 7], ok: () => fl('v_fallow') });
@@ -143,13 +143,13 @@ MAPS.oasis = {
     ['=', 0, 8, 5, 1], ['=', 4, 3, 1, 10], ['=', 19, 3, 1, 10], ['=', 4, 3, 16, 1], ['=', 4, 12, 16, 1], ['=', 19, 10, 5, 1],
     ['~', 8, 5, 8, 6], [':', 8, 5], [':', 15, 5], [':', 8, 10], [':', 15, 10], ['+', 11, 11, 2, 1],
     ['J', 7, 5], ['J', 16, 5], ['J', 7, 10], ['J', 16, 10], ['J', 6, 7], ['J', 17, 8], ['J', 21, 4], ['J', 2, 11],
-    ['d', 1, 1, 3, 2], ['d', 20, 1, 3, 2], ['d', 21, 17, 2, 2], ['d', 7, 18, 2, 1], ['o', 2, 5], ['Y', 21, 7], ['Y', 15, 18], ['S', 2, 9]], rectsOf(OASIS_B)),
+    ['d', 1, 1, 3, 2], ['d', 20, 1, 3, 2], ['d', 21, 17, 2, 2], ['o', 2, 5], ['Y', 21, 7], ['Y', 15, 18], ['S', 2, 9]], rectsOf(OASIS_B)),
   buildings: OASIS_B,
   warps: [{ x: 0, y: 8, to: 'glassdune', tx: 44, ty: 6, dir: 'left' }, { x: 23, y: 10, to: 'hourwell', tx: 1, ty: 10, dir: 'right' }],
   signs: { '2,9': "PALMCREST OASIS|The only fresh water between Sandmere and Hourwell.|Drink, rest, trade. And please don't swim with the Sunkoi." },
   paint: c => paintOasis(c),
   npcs: [
-    { id: 'otrade', look: 'nomad', x: 11, y: 3, dir: 'down', talk: async () => say("Welcome to the market! Glass from the dunes, spice from the south, and a cold drink from the pool.|Everyone passes through Palmcrest sooner or later. Even the Gloam stopped for water once. They didn't tip.") },
+    { id: 'otrade', look: 'nomad', x: 14, y: 3, dir: 'down', talk: async () => say("Welcome to the market! Glass from the dunes, spice from the south, and a cold drink from the pool.|Everyone passes through Palmcrest sooner or later. Even the Gloam stopped for water once. They didn't tip.") },
     { id: 'okid', look: 'kid2', x: 13, y: 12, dir: 'up', wander: true, talk: async () => say("There's a golden Sunkoi in the pool! My mom says if you see it, you get a wish.|I've seen it nine times. I'm saving the wishes.") },
     { id: 'oold', look: 'elder', x: 18, y: 6, dir: 'left', talk: async () => say("This pool never dries, not even in the worst summer. They say the Keeper of Time stopped time here once, just to keep it cool.|Whether that's true or not, it's the best water in the valley.") },
     { id: 'ocamel', look: 'nomad', x: 5, y: 6, dir: 'right', talk: async () => say(fl('sunniva') ? "The caravans run again now that the sandstorms have settled. Hourwell's sundial is ticking, they say." : "My caravan's heading to Hourwell. The sandstorms there have been strange lately. Hot one minute, freezing the next.") },
@@ -233,7 +233,7 @@ function drawFord(c, cx, cy) {
 Object.assign(MAPS, {
   ford_inn: innOf('Lumen Ford', 'ford', 5, 6, [{ id: 'trav', look: 'stargazer', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("I'm on my way up to Starwatch. Everyone says to rest here first. Everyone is right. My legs already hurt.") }], 'Guest book: "Watched the river lanterns from the window all night. Didn\'t sleep a wink. Worth it."'),
   ford_shop: shopOf('Lumen Ford', 'ford', 19, 6, [{ id: 'cust', look: 'hiker', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Climbing Starfall Ridge? Buy more Tonics than you think you need. Then buy a few more.") }]),
-  ford_house: houseOf("Ferryman's House", 'ford', 6, 16, [{ id: 'ferry', look: 'sailor', x: 6, y: 3, dir: 'down', talk: async () => say("Before the bridge, I rowed folks across this river every day. Forty years!|Now I just row for fun. And for the river lanterns, every Lantern Night.") }]),
+  ford_house: houseOf("Ferryman's House", 'ford', 6, 16, [{ id: 'ferry', look: 'sailor', x: 7, y: 3, dir: 'down', talk: async () => say("Before the bridge, I rowed folks across this river every day. Forty years!|Now I just row for fun. And for the river lanterns, every Lantern Night.") }]),
   ford_lamp: houseOf("Lantern Mender's House", 'ford', 21, 17, [{ id: 'mender', look: 'elder', x: 7, y: 3, dir: 'left', talk: async () => say(fl('ch4') ? "When the Gloam fell, every lantern in my workshop lit up at once. All by themselves!|Strangest night of my life. Happiest, too." : "Some of these lanterns floated here from Hollowbrook. Some from Kindle Summit. One even came down from Starwatch.|Every lantern finds its way home eventually. That's what I tell the ones I fix.") }])
 });
 TOWNS.push({ id: 'ford', n: 'Lumen Ford', at: ['ford', 5, 7], ok: () => fl('v_ford') });

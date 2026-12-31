@@ -7,7 +7,7 @@ async function fight(o) {
   try {
     Snd.play(o.music || 'battle');
     await battleIntroFx();
-    const b = push(o.double && o.trainer && o.trainer.team.length > 1 && S.party.filter(m => m.hp > 0).length > 1 && typeof Duo !== 'undefined' ? new Duo(o) : new Battle(o));
+    const b = push(o.double && o.trainer && (o.ally || o.trainer.team.length > 1 && S.party.filter(m => m.hp > 0).length > 1) && typeof Duo !== 'undefined' ? new Duo(o) : new Battle(o));
     await fade(0, 220);
     let r = 'lose';
     try { r = await b.run(); } catch (e) { console.error(e); r = 'run'; }

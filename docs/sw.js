@@ -1,7 +1,7 @@
 // Keeps Lantern Wilds on the device so it plays with no connection.
 // Cache first: the game opens instantly offline; a new version is fetched in the background and
 // takes over from the next launch (or at once, if you are still on the title screen).
-const VER = '9f89c1d8388a', CACHE = 'lantern-wilds-' + VER;
+const VER = '385eadf96bf4', CACHE = 'lantern-wilds-' + VER;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 // every file is fetched fresh, past the phone's own cache and the servers' (the ?v= makes it a new address
 // to them), and the page must carry this build's stamp, or the update is abandoned and tried again next launch

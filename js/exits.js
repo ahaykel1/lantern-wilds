@@ -37,9 +37,11 @@
     const ex = exitsOf(M), at = (x, y) => ex.get(y * M.w + x);
     const g = ent(Object.assign({}, e, { talk: null, tamer: null, cond: null, wander: false, ghost: 1, mv: null, emote: null, def: null }));
     const here = at(g.x, g.y);
-    if (here && here.door) return; // already in the doorway: in they go
+    if (here && here.door && !e.exitDir) return; // already in the doorway: in they go
     const pass = (x, y) => (!M.solid[y * M.w + x] || !!at(x, y)) && !(World.p.x === x && World.p.y === y);
-    let path = here ? [] : bfs(M, g.x, g.y, (x, y) => !!at(x, y), pass);
+    // a scene can say which way someone is headed (exitDir: 'left' leaves by the west edge); otherwise the nearest way out
+    const want = e.exitDir, toWant = want && bfs(M, g.x, g.y, (x, y) => { const t = at(x, y); return !!t && t.seam === want; }, pass);
+    let path = toWant || (here ? [] : bfs(M, g.x, g.y, (x, y) => !!at(x, y), pass));
     if (!path) path = bfs(M, g.x, g.y, (x, y) => !seenAt(x, y, 8), pass); // no way out: at least get out of sight
     Object.assign(g, { path: path || [], fading: !path, check: 1, out: 0 });
     GH.push(g);
@@ -85,11 +87,13 @@
   World.load = function (id, x, y, dir, seamless) {
     const old = this.map, oldN = npcs.slice(), ox = old && old.placed && MAPS[id].placed ? old.gx - MAPS[id].gx : null, oy = ox == null ? 0 : old.gy - MAPS[id].gy;
     loading = 1; let r; try { r = ld.apply(this, arguments); } finally { loading = 0; }
-    if (!seamless || ox == null || old === this.map) { GH.length = 0; return r; }
+    if (!seamless || ox == null || old === this.map) { GH.length = 0; SHOWN.clear(); return r; } // nothing stays in view across a fade or a door
     // stepping into the next area: the view hardly moves, so whoever is walking off keeps walking
     camX = (this.cx || 0) + ox * 16; camY = (this.cy || 0) + oy * 16;
     for (const g of GH) { g.x += ox; g.y += oy; if (g.mv) { g.mv.fx += ox; g.mv.fy += oy; } }
-    for (const e of oldN) if (e.def) SHOWN.set(e.def, true); // the people behind you stay put while you can see them
+    // the people behind you stay as they are while you can see them: whoever is standing there now, and nobody who
+    // already left (a note from an earlier look at this area must not bring them back)
+    for (const n of old.npcs || []) SHOWN.set(n, oldN.some(e => e.def === n));
     // anyone here who was in view a moment ago but is gone now walks off rather than vanishing
     const st = this.stash[id] || {};
     for (const n of this.map.npcs || []) {

@@ -523,7 +523,7 @@ Object.assign(MAPS, {
       { id: 'gdg', look: 'grunt', x: 21, y: 10, dir: 'up', cond: () => !fl('t_gdg'), tamer: { name: ch4g, team: [['shadewick', 39], ['excavole', 39], ['kilnhorn', 40]], sight: 3, flag: 't_gdg', music: 'gloam', reward: 1300, intro: "GRUNT: Hey! Admin Quill said no tourists on the road to Hourwell!", lose: "GRUNT: Quill's gonna lecture me for an HOUR...", then: async () => { await say("GRUNT: You'll never stop him anyway. He's going to read the dials in the old ruins and wake the Keeper of Time!"); hide('gdg'); } } },
       { id: 'tove', look: 'ranger', x: 34, y: 13, dir: 'left', tamer: { name: 'Ranger Tove', team: [['armadune', 39], ['solarisk', 40]], sight: 3, flag: 't_tove', intro: "TOVE: The sun's high and so is my spirit. Let's go!", lose: "TOVE: Sunstroke. Had to be.", after: "TOVE: Hourwell's Keeper Sunniva battles with the heat of high noon. Bring TIDE or GROUND." } },
       { id: 'ossian', look: 'nomad', x: 25, y: 11, dir: 'down', tamer: { name: 'Wanderer Ossian', team: [['sandillo', 39], ['basklet', 39], ['armadune', 40]], sight: 1, flag: 't_ossian', intro: "OSSIAN: Rest by the water if you like. But first, a battle! The desert taught me to never waste a chance.", lose: "OSSIAN: Hah! Like a sandstorm, you are.", after: "OSSIAN: Out here, a waterhole is worth more than gold. Drink up before the storm stretch to the east." } },
-      { id: 'parch', look: 'hiker', x: 33, y: 11, dir: 'right', talk: async () => say(fl('gd_mirage') ? "TRAVELER: The water's gone again... It keeps moving away from me.|The waterhole by the two palms is real, you say? Then that's where I'm going!" : "TRAVELER: Water! Look, a lake with palm trees, just over there!|...Every time I walk toward it, it slides further away. Is the desert playing tricks on me?").then(() => setf('gd_mirage')) },
+      { id: 'parch', look: 'hiker', x: 34, y: 11, dir: 'right', talk: async () => say(fl('gd_mirage') ? "TRAVELER: The water's gone again... It keeps moving away from me.|The waterhole by the two palms is real, you say? Then that's where I'm going!" : "TRAVELER: Water! Look, a lake with palm trees, just over there!|...Every time I walk toward it, it slides further away. Is the desert playing tricks on me?").then(() => setf('gd_mirage')) },
       { id: 'juno', look: 'juno', x: 40, y: 6, dir: 'left', cond: () => fl('ch3') && !fl('rival6'), talk: () => rivalSix(true) }],
     triggers: range(1, 18).map(y => ({ x: 37, y, run: () => rivalSix() }))
   },
@@ -928,7 +928,7 @@ async function rivalSix(talked) {
   if (r !== 'win') return;
   setf('rival6');
   await say("JUNO: I caught a Dialtle on the way here. It has a little sundial on its shell. Isn't that the cutest thing?|I'm heading up to Starwatch. The astronomers there know every old legend about the sky. See you there!");
-  await walkTo(j, j.x + 4, j.y); hide('juno'); saveGame();
+  j.exitDir = 'left'; j.dir = 'left'; hide('juno'); saveGame(); // back west toward Sandmere and the road north to Starwatch
 }
 async function hourIntro() {
   if (fl('hw_in')) return; setf('hw_in');

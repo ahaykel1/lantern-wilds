@@ -485,7 +485,7 @@ Object.assign(MAPS, {
     npcs: [
       { id: 'sg1', look: 'guard', x: 11, y: 1, dir: 'down', cond: () => !fl('ocher'), talk: async () => say("GUARD: The road to Veilmere Shrine is closed. Keeper Ocher's orders.|There's been a strange light up there for two nights now.") },
       { id: 'sg2', look: 'guard', x: 12, y: 1, dir: 'down', cond: () => !fl('ocher'), talk: async () => say("GUARD: Only a tamer with the Dune Crest may pass. Sorry, kid.") },
-      { id: 'well', look: 'ranger', x: 16, y: 15, dir: 'down', wander: true, talk: async () => say("This oasis never dries up, not even in the worst summer. Folks say a wildling sleeps under the sand and keeps it full.") },
+      { id: 'well', look: 'ranger', x: 19, y: 15, dir: 'down', wander: true, talk: async () => say("This oasis never dries up, not even in the worst summer. Folks say a wildling sleeps under the sand and keeps it full.") },
       { id: 'gran', look: 'elder', x: 8, y: 16, dir: 'right', talk: async () => say("The pool at Veilmere is so still it mirrors the stars. My granny used to say: don't stare too long, or the reflection stares back.") },
       { id: 'kid', look: 'kid', x: 19, y: 9, dir: 'left', wander: true, talk: async () => say(fl('ocher') ? "Did you see the pillar of purple light over the shrine? It's giving me goosebumps!" : "Keeper Ocher can lift a boulder with one hand! Well, her Armadune can.") }]
   },
@@ -925,7 +925,7 @@ async function talkMorrow() {
   if (r !== 'win') return;
   setf('morrow'); Snd.jingle('crest'); await say('{P} received the SHADE CREST!');
   await give('dusklantern', 5);
-  await say("MORROW: Dusk Lanterns burn with a violet flame that GHOST wildlings can't resist. The shop will sell them to you now.|The watchman will let you onto the canyon road. The Gloam went that way, carrying their stolen light.|Beyond Sandmere lies Veilmere Shrine. Legend says a wildling there can fold the world itself... Be careful, {P}.");
+  await say("MORROW: Dusk Lanterns burn with a violet flame that GHOST wildlings can't resist. The shop will sell them to you now.|The watchman will let you onto the canyon road. The Gloam went that way, carrying their stolen light sealed up in glass jars.|Beyond Sandmere lies Veilmere Shrine. Legend says a wildling there can fold the world itself... Be careful, {P}.");
   saveGame();
 }
 async function rivalFive(talked) {
@@ -938,7 +938,8 @@ async function rivalFive(talked) {
   const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['granitusk', 32], ['skyray', 33], ['wraithound', 33], [fin, 35]], lose: "JUNO: Nooo! My partner evolved and everything!" }, bg: 'dusk', reward: 1800 });
   if (r !== 'win') return;
   setf('rival5');
-  await say("JUNO: You're amazing, you know that? Okay, I'm heading east. The Gloam came this way, I'm sure of it.|See you on the other side of the canyon!");
+  await say("JUNO: You're amazing, you know that?|Wick the candle-maker saw hooded people wheel a cart of glowing jars out of town last night. Heading east.");
+  await say("JUNO: That's the Gloam, I'm sure of it. I'm going after them!|See you on the other side of the canyon!");
   await walkTo(j, 22, 15); hide('juno'); saveGame();
 }
 async function talkOcher() {
@@ -947,7 +948,8 @@ async function talkOcher() {
     if (!fl('den') && !fl('sh_in')) return say("OCHER: Coppervale, kid! The old smelter on Foundry Row, on the west side of the city.|Find out what the Gloam are filling those jars with. Fly there from any inn!");
     return say("OCHER: Go on, kid! Veilmere Shrine is straight north. Whatever the Gloam is doing up there, put a stop to it!");
   }
-  await say("OCHER: Ha! A challenger! I'm Ocher, Keeper of Sandmere. Solid ground, solid team, solid heart!|My GROUND wildlings have weathered a hundred sandstorms. Let's see if you can shake 'em!");
+  await say("OCHER: Ha! A challenger! I'm Ocher, Keeper of Sandmere. Solid ground, solid team, solid heart!|Good timing, too. Hooded folks keep rolling carts of glowing jars past my town at night. I could use a fight to clear my head.");
+  await say("OCHER: My GROUND wildlings have weathered a hundred sandstorms. Let's see if you can shake 'em!");
   const r = await fight({ trainer: { name: 'Keeper Ocher', look: 'ocher', team: [['sandillo', 34], ['excavole', 35], ['armadune', 37]], lose: 'OCHER: Ha ha! You knocked the sand right out of my boots!' }, bg: 'canyon', music: 'boss', reward: 2900 });
   if (r !== 'win') return;
   setf('ocher'); Snd.jingle('crest'); await say('{P} received the DUNE CREST!');

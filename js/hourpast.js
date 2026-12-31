@@ -62,7 +62,7 @@ MAPS.hour_then = {
     { id: 'ttrade', look: 'nomad', x: 18, y: 8, dir: 'down', talk: async () => say("TRADER: Fresh dates! Spun glass! Lantern oil! Today's the market, so everything's half the price it'll be tomorrow.|What's that? Your coins look funny. Where did you say you were from?") },
     { id: 'tcarav', look: 'elder', x: 5, y: 15, dir: 'right', talk: async () => say("CARAVAN ELDER: We crossed three deserts to reach this oasis. Grass, water, shade... and the strange, kind wildling in the temple.|My grandchildren will grow up here. And theirs, and theirs.") },
     { id: 'ttamsin', look: 'girl', x: 19, y: 11, dir: 'left', talk: () => talkTamsin() },
-    { id: 'tdial', spr: 'dialtle', x: 17, y: 17, dir: 'left', talk: async () => { Snd.sfx('tick'); await say('A Dialtle is dozing in the reeds by the water. Its shell ticks softly, like a little clock.|It peeks at you, yawns, and goes back to sleep.'); } }]
+    { id: 'tdial', spr: 'dialtle', x: 2, y: 17, dir: 'right', talk: async () => { Snd.sfx('tick'); await say('A Dialtle is dozing in the reeds by the water. Its shell ticks softly, like a little clock.|It peeks at you, yawns, and goes back to sleep.'); } }]
 };
 MAPS.hour_then_shop = houseOf("Oren's Workshop", 'hour_then', 18, 16, [{ id: 'oren', look: 'man', x: 7, y: 3, dir: 'left', talk: () => talkOren() }], { '1,1': 'Shelves of chisels, plumb lines and half-carved dial faces.', '2,1': 'Shelves of chisels, plumb lines and half-carved dial faces.' });
 // walking out of the ruins in the past leads here
