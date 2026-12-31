@@ -153,3 +153,26 @@ mirage = function (c, cx, cy, mx, my) {
   for (const [px, s] of [[-22, 1], [18, -1]]) { c.fillStyle = '#4a7a4a'; c.fillRect(X + px, Y - 16, 2, 16); for (let q = 0; q < 5; q++) c.fillRect(X + px - 7 * s + q * 3 * s, Y - 18 + Math.abs(q - 2), 3, 1); c.fillRect(X + px - 5, Y - 17, 12, 1); }
   c.restore();
 };
+
+/* ---------- inns: nobody stands in front of the Lantern Coach desk ---------- */
+// whoever waited in front of the coach desk now stands at its right-hand end, and wanderers keep off the two spots
+// you talk to the clerk from (and the gap behind the counter)
+{
+  const CLEAR = new Set(['8,4', '9,4', '10,3']);
+  for (const id in MAPS) {
+    const M = MAPS[id]; if (!M.coachDesk) continue;
+    M.keepClear = CLEAR;
+    const taken = (x, y) => M.npcs.some(n => n.x === x && n.y === y);
+    for (const n of M.npcs) {
+      if (n.id === 'coach' || !(n.y === 4 && (n.x === 8 || n.x === 9))) continue;
+      const [x, y] = [[10, 4], [11, 4], [10, 5], [11, 5]].find(([x, y]) => !taken(x, y)) || [10, 5];
+      n.x = x; n.y = y; n.dir = 'left';
+    }
+  }
+  const cw0 = canWalk;
+  canWalk = function (x, y, e) {
+    const M = World.map;
+    if (e && e.wander && M && M.keepClear && M.keepClear.has(x + ',' + y)) return false;
+    return cw0(x, y, e);
+  };
+}
