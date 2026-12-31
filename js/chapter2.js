@@ -245,7 +245,7 @@ Object.assign(MAPS, {
       { id: 'dock', look: 'fisher', x: 17, y: 6, dir: 'right', talk: async () => say("DOCKHAND: The lamps along the coast keep going dark, one by one.|Folks say hooded figures were seen near them. They call themselves the Gloam.") },
       { id: 'tam', look: 'kid', x: 6, y: 9, dir: 'down', wander: true, talk: async () => say("Kitefins leap out of the waves and glide for ages! I tried to catch one, but it flew right over my head.") },
       { id: 'nana', look: 'elder', x: 13, y: 17, dir: 'left', talk: async () => say("Keeper Nerys's wildlings are TIDE type, dear. SPARK and LEAF moves will soak them right up!") },
-      { id: 'juno', look: 'juno', x: 7, y: 16, dir: 'up', cond: () => fl('nerys') && !fl('rival3'), talk: () => rivalThree() }]
+      { id: 'juno', look: 'juno', x: 7, y: 16, dir: 'up', cond: () => fl('nerys') && !fl('rival3'), talk: () => rivalThree(true) }]
   },
   rill_inn: innOf('Rillmouth', 'rillmouth', 4, 6, [{ id: 'sailor', look: 'sailor', x: 8, y: 4, dir: 'down', wander: true, talk: async () => say("No ships will sail until the coast lamps are lit again. A sailor without light is a sailor lost at sea.") }]),
   rill_shop: shopOf('Rillmouth', 'rillmouth', 14, 6, [{ id: 'cust', look: 'lass', x: 7, y: 3, dir: 'left', wander: true, talk: async () => say("Once you have the Ripple Crest, shops will sell you Grand Tonics. They heal a whole lot!") }]),
@@ -467,17 +467,30 @@ async function talkNerys() {
   await say("NERYS: With that crest, Ned will let you cross the Ridgeway east of town. Coppervale lies beyond.|Be careful out there. Lamps have been going dark all along the coast.|If anyone knows why, it's the folks at Coppervale's Lantern Works.");
   saveGame();
 }
-async function rivalThree() {
+async function rivalThree(talked) {
   if (!fl('nerys') || fl('rival3')) return;
+  if (fl('j3lost') && !talked) return; // after that ambush, Juno waits for you to come over
   const j = npc('juno'); if (!j) return;
-  await emote(j, '!'); await approach(j);
-  await say("JUNO: {P}! You beat Nerys too? Aw, I wanted to be first!|I got my Ripple Crest this morning. Let's see whose team grew more!");
+  World.p.moving = false;
+  if (fl('j3lost')) { faceTo(j, World.p); await say("JUNO: All rested up? Good.|No jumping out at you this time. A proper match, both teams fresh!"); }
+  else { await emote(j, '!'); await walkUpTo(j); await say("JUNO: {P}! You beat Nerys too? Aw, I wanted to be first!|I got my Ripple Crest this morning. Let's see whose team grew more!"); }
   const rv = RIVAL_OF[S.starter];
   const r = await fight({ trainer: { name: 'Juno', look: 'juno', team: [['pebblin', 16], ['galecrest', 17], [SPECIES[rv].evo[1], 18]], lose: 'JUNO: No way! Again?!' }, bg: 'shore', reward: 900 });
+  if (r === 'lose' && !fl('j3lost')) { setf('j3lost'); await junoSorry(); }
   if (r !== 'win') return;
   setf('rival3');
   await say("JUNO: Okay, okay, you win this round.|Hey, did you hear? The Lantern Works in Coppervale went quiet. No new lanterns for days.|I'm heading there now. Catch up if you can!");
   await walk(j, 'down', 1, 0.16); await walk(j, 'right', 4, 0.16); hide('juno'); saveGame();
+}
+// Juno comes to find you where you recovered, and owns up
+async function junoSorry() {
+  const M = World.map, p = World.p; let mx = -1, my = -1;
+  if (M.indoor) for (let y = M.h - 1; y >= 0 && mx < 0; y--) { const x = M.rows[y].indexOf('m'); if (x >= 0) { mx = x; my = y; } }
+  let j = null;
+  if (mx >= 0 && !(p.x === mx && p.y === my)) { Snd.sfx('door'); j = spawn({ id: 'junoinn', look: 'juno', x: mx, y: my, dir: 'up' }); await wait(250); await walkUpTo(j); }
+  await say("JUNO: {P}! There you are. Hey... sorry about that.|That wasn't fair of me, jumping you the second you walked out of a Trial. Your team must have been exhausted!");
+  await say("JUNO: Let's do it properly this time. Rest up, and come find me in Rillmouth when you're ready.|I'll be waiting right where I was!");
+  if (j) hide('junoinn');
 }
 async function coppervaleIntro() {
   if (fl('cv_intro')) return;

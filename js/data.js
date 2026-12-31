@@ -49,7 +49,7 @@ const MV = {
   rocktoss: { n: 'Rock Toss', t: 'stone', p: 40, a: 95, pp: 25 },
   dustkick: { n: 'Dust Kick', t: 'stone', p: 30, a: 100, pp: 20, foe: ['spd', -1] },
   rockslam: { n: 'Rock Slam', t: 'stone', p: 70, a: 90, pp: 15 },
-  quake: { n: 'Quake', t: 'stone', p: 90, a: 90, pp: 10 },
+  quake: { n: 'Quake', t: 'ground', p: 90, a: 90, pp: 10 },
   stoneskin: { n: 'Stone Skin', t: 'stone', p: 0, pp: 20, me: ['def', 1] },
   peck: { n: 'Peck', t: 'gust', p: 35, a: 100, pp: 35 },
   gale: { n: 'Gale', t: 'gust', p: 60, a: 100, pp: 20 },

@@ -486,8 +486,8 @@ const World = {
       if (X < -16 - big / 2 || Y < -24 || X > W + big / 2 || Y > H + 8 + big) continue;
       if (e.paintE) { e.paintE(ctx, X, Y, e); continue; } // statues and other things that draw themselves
       if (e.spr) {
-        const b = Math.round(Math.sin(G.time * 2.4) * 2), z = big || 32;
-        ctx.fillStyle = 'rgba(20,10,40,.3)'; if (big) { ctx.fillRect(X - 8, Y + 13, 32, 2); ctx.fillRect(X - 4, Y + 12, 24, 4); } else { ctx.fillRect(X + 1, Y + 13, 14, 2); ctx.fillRect(X + 3, Y + 12, 10, 4); }
+        const b = Math.round(Math.sin(G.time * 2.4) * 2), z = big || (typeof owSize === 'function' ? owSize(e.spr) : 32), sw = Math.round(z * 0.44);
+        ctx.fillStyle = 'rgba(20,10,40,.3)'; if (big) { ctx.fillRect(X - 8, Y + 13, 32, 2); ctx.fillRect(X - 4, Y + 12, 24, 4); } else { ctx.fillRect(X + 8 - sw / 2, Y + 13, sw, 2); ctx.fillRect(X + 10 - sw / 2, Y + 12, sw - 4, 4); }
         ctx.globalAlpha = e.alpha == null ? 1 : e.alpha; ctx.drawImage(monSprite(e.spr, z, e.flip ? 'flip' : ''), X + 8 - z / 2, Y + 10 - z + b); ctx.globalAlpha = 1;
         if (e.emote) bubble(ctx, X, Y - 34, e.emote);
         continue;
