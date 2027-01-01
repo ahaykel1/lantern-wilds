@@ -284,3 +284,47 @@ const once = (flag, fn) => async () => { if (fl(flag)) return; setf(flag); await
   });
   openDoor('ford', [9, 5], go, 0); openDoor('ford', [10, 5], go, 1);
 }
+
+/* Starfall Ridge: the climbers' camp. Its fire was a tile that chapter 5 later turned into a cold stone brazier,
+   so it gets a campfire of its own (stones, logs and a flickering flame that lights the dark), and the tent opens */
+{
+  const SF = MAPS.starfall;
+  function campfire(c, X, Y, f) {
+    const k = '#231a2b', g = f % 3, h = [9, 11, 10][g], sway = [0, 1, -1][g];
+    const stone = (x, y) => { R(c, X + x - 1, Y + y - 1, 5, 4, k); R(c, X + x, Y + y, 3, 2, '#8e8896'); R(c, X + x, Y + y, 3, 1, '#c6c0cc'); };
+    R(c, X, Y + 10, 16, 6, 'rgba(255,170,60,.22)'); // warm light on the ground
+    stone(2, 8); stone(11, 8); // the back of the ring
+    R(c, X + 4, Y + 8, 8, 4, k); R(c, X + 5, Y + 9, 6, 2, '#5a3a22'); // the back log
+    // the flame, a little taller or shorter every frame
+    R(c, X + 5, Y + 11 - h, 6, h, '#e8501a'); R(c, X + 4, Y + 14 - h, 8, h - 3, '#e8501a'); R(c, X + 7 + sway, Y + 9 - h, 2, 2, '#e8501a');
+    R(c, X + 6, Y + 14 - h, 4, h - 3, '#ff9a2a'); R(c, X + 7 + sway, Y + 12 - h, 2, 2, '#ff9a2a');
+    R(c, X + 7, Y + 17 - h, 2, h - 6, '#ffe27a');
+    R(c, X + 4 + g * 3, Y + 5 - h + g, 1, 1, '#ffd24a'); R(c, X + 11 - g * 2, Y + 7 - h - g, 1, 1, '#ff9a2a'); // sparks
+    R(c, X + 2, Y + 11, 12, 3, k); R(c, X + 3, Y + 12, 10, 1, '#8a5a32'); R(c, X + 3, Y + 11, 1, 1, '#c8935a'); R(c, X + 12, Y + 11, 1, 1, '#c8935a'); // the front log
+    stone(1, 12); stone(5, 14); stone(10, 14); stone(13, 12); // the front of the ring
+  }
+  ANIM['Φ'] = 1; LIGHTS['Φ'] = 34; SOLID_OUT.add('Φ');
+  const dt = drawTile;
+  drawTile = function (c, M, ch, x, y, X, Y, f = 0) {
+    if (ch === 'Φ' && !M.indoor) { groundT(c, M, x, y, X, Y); return campfire(c, X, Y, f); }
+    return dt.apply(this, arguments);
+  };
+  if (SF) {
+    SF.rows = SF.rows.map((r, y) => y === 18 && r[20] === 'b' ? r.slice(0, 20) + 'Φ' + r.slice(21) : r);
+    SF.signs['20,18'] = "The campfire crackles and pops. Sparks drift up toward the stars.|It's toasty warm. Your wildlings crowd in close to it.";
+    const go = homeOf('sf_tent', "Climbers' Tent", 'starfall', [22, 17], [
+      'WWWWWWWW', 'VVTVVVVV', '.b.SS.b.', '........', '.A...rr.', '...m....'], {
+      wall: 'tent:#c8503a', floor: 'boards', music: 'stars',
+      signs: {
+        '2,1': "A hand-drawn map of the ridge, covered in notes.|'CLOUDGAP BRIDGE: DON'T LOOK DOWN.' 'STARWATCH: HOT COCOA?'",
+        '1,2': "A bedroll. It's still warm.", '6,2': 'A bedroll, with a very worn pillow and a star chart tucked under it.',
+        '3,2': 'Sacks of trail food: dried sunberries, oatcakes and one very squashed sandwich.', '4,2': 'Sacks of trail food: dried sunberries, oatcakes and one very squashed sandwich.',
+        '1,4': 'A crate of climbing gear: ropes, pitons and a spare pair of boots.' },
+      npcs: [{ id: 'pia', look: 'hikerf', x: 6, y: 3, dir: 'left', keepLook: 1, talk: async () => {
+        if (!fl('sf_pia')) { setf('sf_pia'); await say("PIA: Oh! Come in, come in. Mind the gear.|I'm resting up before the last push to Starwatch. The air's so thin up there, even the Lumotes get out of breath.|Here, take this for the climb. The cold at the top bites harder than any wildling."); return give('grandtonic', 1); }
+        return say(fl('ch4') ? "PIA: I saw the sky tear open from right outside this tent. Holt dropped the whole pot of soup.|We still haven't found the ladle." : "PIA: Holt keeps that fire going day and night. He says a mountain camp without a fire is just some rocks.|Go warm up by it. I'll be here, not moving, for at least an hour.");
+      } }]
+    });
+    openDoor('starfall', [22, 17], go);
+  }
+}
