@@ -561,8 +561,17 @@ function sign(c, X, Y) {
   R(c, X + 2, Y + 2, 12, 9, '#3a2618'); R(c, X + 3, Y + 3, 10, 7, '#d8a464'); R(c, X + 3, Y + 3, 10, 1, '#f0c88a'); R(c, X + 3, Y + 9, 10, 1, '#a8743f');
   R(c, X + 5, Y + 5, 6, 1, '#8a5a32'); R(c, X + 5, Y + 7, 4, 1, '#8a5a32'); R(c, X + 4, Y + 15, 8, 1, 'rgba(0,0,0,.18)');
 }
+// palms are drawn every frame (they stand over the animated water and sand), so each of the two ways a palm can
+// lean is drawn once into a little picture, and every palm after that is a single copy of it
+const PALM_IMG = {};
 function palmTree(c, X, Y, tx, ty) {
-  const k = '#2e2016', lean = hash(tx, ty, 77) < 0.5 ? 1 : -1;
+  const lean = hash(tx, ty, 77) < 0.5 ? 1 : -1;
+  let img = PALM_IMG[lean];
+  if (!img) { img = PALM_IMG[lean] = mk(40, 32); palmDraw(img.getContext('2d'), 8, 14, lean); }
+  c.drawImage(img, X - 8, Y - 14);
+}
+function palmDraw(c, X, Y, lean) {
+  const k = '#2e2016';
   R(c, X + 2, Y + 12, 12, 3, 'rgba(150,110,50,.35)');
   const seg = []; for (let i = 0; i < 7; i++) seg.push([X + 6 + Math.round(i * 0.6 * lean) + (lean < 0 ? 2 : 0), Y + 11 - i * 3]);
   for (const [x, y] of seg) R(c, x - 1, y - 1, 5, 5, k);

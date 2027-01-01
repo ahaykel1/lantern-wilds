@@ -294,10 +294,22 @@ function* buildSteps(M) {
   M.img = c; M.built = true;
 }
 // the areas around this one, with where their origin sits in this map's coordinates
-const nearOf = M => !M.indoor && M.placed ? M.near.filter(B => B !== M).map(B => [B, B.gx - M.gx, B.gy - M.gy]) : M.wrapY ? [[M, 0, -M.wrapY], [M, 0, M.wrapY]] : [];
-// harbors, beacons and other moving scenery of the areas around this one
+// (worked out once per area: it is asked several times a frame)
+const nearOf = M => {
+  const src = !M.indoor && M.placed ? M.near : null, n = src ? src.length : -1;
+  if (M.nearC && M.nearC.src === src && M.nearC.n === n && M.nearC.w === M.wrapY) return M.nearC.list;
+  const list = src ? src.filter(B => B !== M).map(B => [B, B.gx - M.gx, B.gy - M.gy]) : M.wrapY ? [[M, 0, -M.wrapY], [M, 0, M.wrapY]] : [];
+  M.nearC = { src, n, w: M.wrapY, list }; return list;
+};
+// harbors, beacons and other moving scenery of the areas around this one. An area well off the screen is skipped:
+// nothing an area draws reaches more than a mast's height past its edge, and most of them are nowhere near the view
 function drawNeighbours(c, M, cx, cy, key = 'draw') {
-  for (const [B, dx, dy] of nearOf(M)) if (B[key]) B[key](c, cx - dx * 16, cy - dy * 16);
+  for (const [B, dx, dy] of nearOf(M)) {
+    if (!B[key]) continue;
+    const X = dx * 16 - cx, Y = dy * 16 - cy;
+    if (X > W + 64 || Y > H + 64 || X + B.w * 16 < -64 || Y + B.h * 16 < -64) continue;
+    B[key](c, cx - dx * 16, cy - dy * 16);
+  }
 }
 // people and treasure of the areas around this one, standing where you left them (or where they start)
 function neighbourEnts(M, cx, cy) {
@@ -317,6 +329,64 @@ function neighbourEnts(M, cx, cy) {
     for (const i of B.items || []) if (!fl(i.flag)) out.push({ item: 1, x: i.x + dx, y: i.y + dy });
   }
   return out;
+}
+
+/* ---------- animated tiles, drawn once per frame of their animation and then copied ----------
+   Machines, lamps, braziers, crystals and the rest used to be drawn from scratch every frame, dozens of little
+   rectangles each. Now each one's few frames are drawn once into a shared sheet and copied from there. Nothing they
+   draw depends on the clock between frames; the sheets are emptied whenever the area, the story flags or the game
+   change, and tiles nobody has looked at for a while make room for new ones, so the sheets stay a few MB at most.
+   Plain water, clouds, star pools and the void are as quick to draw as to copy, so they are still just drawn. */
+const ANIM_DIRECT = { G: 1, v: 1, Z: 1, '~': 1, '%': 1, 'Ψ': 1, N: 1 };
+const ANIM_SMALL = { '*': 1, '+': 1, O: 1 }; // these stay inside their own square
+const AC = {
+  gen: 1, frame: 0, map: null, save: null, nflags: -1, vis: [],
+  // small slots: the tile's own square; big slots: room for what reaches above, to the right and just below
+  cls: [{ w: 16, h: 16, ox: 0, oy: 0, cols: 32, rows: 32, max: 2 }, { w: 24, h: 34, ox: -2, oy: -16, cols: 21, rows: 15, max: 3 }]
+};
+AC.cls.forEach(k => { k.pages = []; k.slots = []; k.free = []; });
+function animReset() {
+  AC.gen++;
+  for (const k of AC.cls) { k.free.length = 0; for (let i = k.slots.length - 1; i >= 0; i--) { k.slots[i].e = null; k.free.push(i); } }
+}
+function animFrame(M) {
+  AC.frame++;
+  let n = 0; if (S && S.flags) for (const k in S.flags) n++;
+  if (M !== AC.map || S !== AC.save || n !== AC.nflags) { AC.map = M; AC.save = S; AC.nflags = n; animReset(); }
+}
+function animSlot(k) {
+  if (k.free.length) return k.free.pop();
+  const per = k.cols * k.rows;
+  if (k.slots.length < k.max * per) {
+    if (k.slots.length >= k.pages.length * per) k.pages.push(mk(k.cols * k.w, k.rows * k.h));
+    const i = k.slots.length, j = i % per;
+    k.slots.push({ pg: k.pages[Math.floor(i / per)], x: (j % k.cols) * k.w, y: Math.floor(j / k.cols) * k.h, e: null, v: 0, used: 0 });
+    return i;
+  }
+  // full: let go of every tile that has not been on screen for a moment
+  for (let i = 0; i < k.slots.length; i++) { const sl = k.slots[i]; if (sl.e && sl.used < AC.frame - 30) { if (sl.e.ag === AC.gen) sl.e.ac[sl.v] = -1; sl.e = null; k.free.push(i); } }
+  return k.free.length ? k.free.pop() : -1;
+}
+const animVar = (O, ch, f) => ch === 'l' ? f * 2 + ((O.lit ? O.lit() : true) ? 1 : 0) : f;
+function animFill(M, vis) {
+  for (let q = 0; q < vis.length; q += 4) {
+    const e = vis[q], [x, y, ch, SM, sx, sy] = e; if (ANIM_DIRECT[ch]) continue;
+    const O = SM || M, f = vis[q + 3], v = animVar(O, ch, f), k = AC.cls[ANIM_SMALL[ch] ? 0 : 1];
+    if (e.ag !== AC.gen) { e.ag = AC.gen; e.ac = e.ac || []; e.ac.fill(-1); }
+    if (e.ac[v] >= 0) continue;
+    const i = animSlot(k); if (i < 0) continue; // no room: drawn directly this time
+    const sl = k.slots[i], g = sl.pg.getContext('2d');
+    g.save(); g.beginPath(); g.rect(sl.x, sl.y, k.w, k.h); g.clip(); g.clearRect(sl.x, sl.y, k.w, k.h);
+    drawTile(g, O, ch, SM ? sx : x, SM ? sy : y, sl.x - k.ox, sl.y - k.oy, f); g.restore();
+    sl.e = e; sl.v = v; sl.used = AC.frame; e.ac[v] = i;
+  }
+}
+function animTile(c, M, e, X, Y, f) {
+  const [x, y, ch, SM, sx, sy] = e, O = SM || M;
+  const i = !ANIM_DIRECT[ch] && e.ag === AC.gen ? e.ac[animVar(O, ch, f)] : -1;
+  if (!(i >= 0)) return drawTile(c, O, ch, SM ? sx : x, SM ? sy : y, X, Y, f);
+  const k = AC.cls[ANIM_SMALL[ch] ? 0 : 1], sl = k.slots[i]; sl.used = AC.frame;
+  c.drawImage(sl.pg, sl.x, sl.y, k.w, k.h, X + k.ox, Y + k.oy, k.w, k.h);
 }
 
 /* ================= entities ================= */
@@ -469,11 +539,15 @@ const World = {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(M.img, cx + PAD * 16, cy + PAD * 16, W, H, 0, 0, W, H);
     const f4 = Math.floor(G.time * 2.4) % 4, f2 = Math.floor(G.time * 1.6) % 2, f3 = Math.floor(G.time * 7) % 3;
-    for (const [x, y, ch, SM, sx, sy] of M.anim) {
+    animFrame(M);
+    const vis = AC.vis; vis.length = 0;
+    for (const e of M.anim) {
+      const [x, y, ch] = e;
       const X = x * 16 - cx, Y = y * 16 - cy; if (X < -16 || Y < -16 || X > W || Y > H) continue;
-      const f = ch === '~' || ch === '+' || ch === '%' ? f4 : ch === '*' || ch === 'v' ? f2 : f3;
-      if (SM) drawTile(ctx, SM, ch, sx, sy, X, Y, f); else drawTile(ctx, M, ch, x, y, X, Y, f);
+      vis.push(e, X, Y, ch === '~' || ch === '+' || ch === '%' ? f4 : ch === '*' || ch === 'v' ? f2 : f3);
     }
+    animFill(M, vis); // every missing frame is drawn into the sheets first: drawing into a sheet between copies is slow
+    for (let i = 0; i < vis.length; i += 4) animTile(ctx, M, vis[i], vis[i + 1], vis[i + 2], vis[i + 3]);
     drawTall(ctx, M, cx, cy);
     drawNeighbours(ctx, M, cx, cy);
     if (M.draw) M.draw(ctx, cx, cy);
